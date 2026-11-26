@@ -1,0 +1,19 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/.local/bin/python /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_ccl.py /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_frozen.npz /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.npz --high-reference /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_high.npz
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Cosmology, tracers and FAST-PT ready
+Shear EE and BB spectra ready
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Non-Limber gg and ggl spectra ready
+CCL matched projection and real-space vector ready
+CCL native projection and real-space vector ready
+CCL limber projection and real-space vector ready
+Saved /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.npz and /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.json
+
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/.local/bin/python /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_ccl.py /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_frozen.npz /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.npz --reuse-fourier --high-reference /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_high.npz
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+CCL matched projection and real-space vector ready
+CCL native projection and real-space vector ready
+CCL limber projection and real-space vector ready
+Saved /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.npz and /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.json

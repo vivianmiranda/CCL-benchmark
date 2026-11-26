@@ -1,0 +1,15 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/.local/bin/python /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_ccl.py /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_nla_wm1_frozen.npz /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_nla_wm1.npz
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+CCL matched projection and real-space vector ready
+CCL native projection and real-space vector ready
+CCL limber projection and real-space vector ready
+Saved /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_nla_wm1.npz and /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_nla_wm1.json
+
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/.local/bin/python /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_ccl.py /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_nla_wm1_frozen.npz /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_nla_wm1.npz --reuse-fourier
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+CCL matched projection and real-space vector ready
+CCL native projection and real-space vector ready
+CCL limber projection and real-space vector ready
+Saved /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_nla_wm1.npz and /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_nla_wm1.json

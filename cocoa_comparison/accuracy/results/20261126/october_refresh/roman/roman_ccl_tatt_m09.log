@@ -1,0 +1,11 @@
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Roman shear spectra ready
+Roman galaxy-shear spectra 10/61
+Roman galaxy-shear spectra 20/61
+Roman galaxy-shear spectra 30/61
+Roman galaxy-shear spectra 40/61
+Roman galaxy-shear spectra 50/61
+Roman galaxy-shear spectra 60/61
+Roman galaxy-shear spectra 61/61
+Roman clustering spectra ready
+Saved /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/roman/roman_ccl_tatt_m09.npz. Transform diagnostics: {"l_limber": 199, "zero_tail_transforms": {"matched": [], "native": [], "limber": []}, "finite_ng_validation": null, "lens_pivot_redshifts": [0.31970505056087817, 0.557810138976121, 0.7517187825901774, 0.9521669708004245, 1.1767884929699959, 1.4578607868439373, 1.8558125734483992, 2.692344488221854], "fk_reference": {"matched": "separable P_lin(k,z) anchored at each native lens zmean", "native": "shared CAMB P_lin(k,z)"}, "rsd": {"clustering": true, "gammat": false}}

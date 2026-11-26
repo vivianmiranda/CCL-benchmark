@@ -1,0 +1,336 @@
+{
+  "case": {
+    "id": "known__pr_original",
+    "cosmology_id": "known",
+    "parameters": {
+      "Omega_b": 0.0492,
+      "h": 0.6727,
+      "n_s": 0.9645,
+      "sigma8": 0.831,
+      "m_nu": 0.0,
+      "w0": -1.0389272675840322,
+      "wa": 0.0,
+      "Omega_m": 0.3156
+    },
+    "family": "pr_original",
+    "arm": "targeted_control",
+    "camb_dark_energy_model": "fluid"
+  },
+  "input_definition": {
+    "name": "pr_original",
+    "kind": "frozen_pr1313",
+    "input_refinement": "original frozen samples retained"
+  },
+  "inputs": {
+    "manifest": {
+      "path": "diagnostics/limber_failure_survey/results/20261007/manifest.json",
+      "sha256": "5824a64ee641d94c7c69ef0d7b951e45116b971d25eadb50daba51d0e319ba62"
+    },
+    "npz": {
+      "path": "diagnostics/limber_failure_survey/results/20261007/inputs/pr_original.npz",
+      "sha256": "e88df63595517624927efd51b6c6a0584507b8dd3e5f2fb6bb88a312f8cf527b"
+    },
+    "text": {
+      "path": "diagnostics/limber_failure_survey/results/20261007/inputs/pr_original.txt",
+      "sha256": "93181e780c55c607930476a45b412d5aae69b2868bcc838ec2f114672dfecd17"
+    }
+  },
+  "ell": 355.655882,
+  "primary_pair_zero_based": [
+    3,
+    4
+  ],
+  "pairs_zero_based": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ]
+  ],
+  "binary": "CCL/pyccl/_ccllib.so",
+  "binary_sha256": "e2ee2e8ff22c112fad7d75d5d2aa44c3fc74a13ea1f0428fa141032aec1e6fe4",
+  "script_sha256": "d3d85906782d977660e26f59a944a8b79e0e14493e53924ad01ace2751651579",
+  "python": "3.12.13",
+  "numpy": "2.4.3",
+  "platform": "macOS-13.7.5-arm64-arm-64bit",
+  "openmp_threads": 1,
+  "thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+  "ccl_version": "3.3.3",
+  "camb_version": "1.6.5",
+  "scipy_version": "1.17.1",
+  "gsl_version": "2.7",
+  "gsl_library": "/Users/vivianmiranda/miniforge/envs/ccl/lib/libgsl.dylib",
+  "helper_sha256": {
+    "diagnostics/limber_failure_survey/scripts/common.py": "65c2bfb2b1a464a3b519022fd3a25d7a07e2d8c42aa44e8f3a2db09e4d68f868",
+    "diagnostics/limber_failure_survey/scripts/ccl_helpers.py": "d9371211c6d22b9af356c38318f577d75646b28ce0301b63df1cf7f0c37e7c37",
+    "diagnostics/limber_failure_survey/scripts/run_ccl.py": "bd977eec898c9d6d8e857baa1aae4c90821f9b5847d928696eb42ebce0e43a1b",
+    "diagnostics/limber_failure_survey/scripts/validate_narrow_support.py": "147f6f99912960c2d72c3c96d164b0f70f2d9978a999009b77abe6f62185f469",
+    "diagnostics/limber_false_success/vendor/validate_limber_bad_point.py": "e2530f6e5fc32b586b67720c56fbc5588d4ecb7c3fdaeda730f1e41bd4d71235"
+  },
+  "redshift_samples": 500,
+  "bias": [
+    1.2925866563960364,
+    1.3967716559412415,
+    1.519854473326647,
+    1.6470071446882328,
+    1.784974013589498
+  ],
+  "independent_reference": {
+    "value": 3.36531547010813e-07,
+    "accepted": true,
+    "cquad_epsrel": 1e-07,
+    "relative_acceptance": 1e-05,
+    "relative_changes": {
+      "whole_interval": -5.901358290927305e-10
+    },
+    "controls": {
+      "whole_interval": {
+        "value": 3.365315468122137e-07,
+        "successful": true,
+        "edges_logk": [
+          -2.8702459908603517,
+          0.21223213085532666
+        ],
+        "segments": [
+          {
+            "value": 3.365315468122137e-07,
+            "estimated_error": 3.34173984075629e-14,
+            "status": [
+              0
+            ],
+            "calls": 7675,
+            "callback_errors": [],
+            "epsrel": 1e-07,
+            "parts": 1
+          }
+        ]
+      },
+      "subdivided": {
+        "value": 3.36531547010813e-07,
+        "successful": true,
+        "edges_logk": [
+          -2.8702459908603517,
+          -2.0996264604314323,
+          -1.3290069300025125,
+          -0.5583873995735926,
+          0.21223213085532666
+        ],
+        "segments": [
+          {
+            "value": 3.090142045223928e-07,
+            "estimated_error": 3.0319684883693526e-14,
+            "status": [
+              0
+            ],
+            "calls": 4957,
+            "callback_errors": [],
+            "epsrel": 1e-07,
+            "parts": 1
+          },
+          {
+            "value": 2.714414074869899e-08,
+            "estimated_error": 2.698345142811694e-15,
+            "status": [
+              0
+            ],
+            "calls": 3173,
+            "callback_errors": [],
+            "epsrel": 1e-07,
+            "parts": 1
+          },
+          {
+            "value": 3.7037161588958275e-10,
+            "estimated_error": 3.627950083026686e-17,
+            "status": [
+              0
+            ],
+            "calls": 1035,
+            "callback_errors": [],
+            "epsrel": 1e-07,
+            "parts": 1
+          },
+          {
+            "value": 2.830123831654525e-12,
+            "estimated_error": 2.7659580150220235e-19,
+            "status": [
+              0
+            ],
+            "calls": 1121,
+            "callback_errors": [],
+            "epsrel": 1e-07,
+            "parts": 1
+          }
+        ]
+      }
+    }
+  },
+  "gsl_iteration_limit": 1000,
+  "readme_limber_settings_sha256": "bc30b542a664cbd486098427f452da3eecd3dc301dd47bc13f3fc0fa291b6084",
+  "spectra": {
+    "archive_qag": {
+      "method": "qag_quad",
+      "values": [
+        1.5301718551737432e-06,
+        4.12410596651314e-07,
+        1.6247823918205052e-07,
+        1.0763922273715193e-07,
+        6.882123782978733e-08,
+        1.1701616988197365e-06,
+        3.5239632785260126e-07,
+        1.461397586904604e-07,
+        1.1471799538268478e-07,
+        1.0282736971745146e-06,
+        3.3775286559306445e-07,
+        1.4884872179464603e-07,
+        9.073714777863854e-07,
+        3.229946964237766e-07,
+        8.855221410296307e-07
+      ],
+      "warnings": [],
+      "primary_relative_error": -0.04022461105734454,
+      "rule": 4,
+      "epsrel": 0.0001,
+      "replay": {
+        "value": 3.229946964237766e-07,
+        "estimated_error": 3.585961488014895e-21,
+        "status": 0,
+        "evaluations": 41,
+        "callback_errors": []
+      },
+      "native_matches_replay": true
+    },
+    "readme_limber_qag": {
+      "method": "qag_quad",
+      "values": [
+        1.530176320880668e-06,
+        4.124095328091572e-07,
+        1.624778866157359e-07,
+        1.0763903144604132e-07,
+        6.882082255570503e-08,
+        1.170174712242068e-06,
+        3.5239884208793397e-07,
+        1.461402490006908e-07,
+        1.1471756652492361e-07,
+        1.0282707312587224e-06,
+        3.377545370087001e-07,
+        1.4884926280897574e-07,
+        9.073753122027397e-07,
+        3.3653469908361227e-07,
+        8.855064156921859e-07
+      ],
+      "warnings": [],
+      "primary_relative_error": 9.366351616302282e-06,
+      "rule": 6,
+      "epsrel": 1e-05,
+      "replay": {
+        "value": 3.365346990836122e-07,
+        "estimated_error": 6.917882455439615e-13,
+        "status": 0,
+        "evaluations": 305,
+        "callback_errors": []
+      },
+      "native_matches_replay": true
+    },
+    "native_spline": {
+      "method": "spline",
+      "values": [
+        1.5301918054734878e-06,
+        4.124074775754526e-07,
+        1.624785627971372e-07,
+        1.0764051904866317e-07,
+        6.88217631644466e-08,
+        1.1701697150651355e-06,
+        3.5238864493426596e-07,
+        1.4613979604139303e-07,
+        1.1471665410367596e-07,
+        1.028280680007858e-06,
+        3.377536203647803e-07,
+        1.4884792418393275e-07,
+        9.073819970050684e-07,
+        3.3652721508951965e-07,
+        8.855140328477083e-07
+      ],
+      "warnings": [],
+      "primary_relative_error": -1.287225917401269e-05
+    }
+  },
+  "shared_power": {
+    "parameters": {
+      "Omega_b": 0.0492,
+      "h": 0.6727,
+      "n_s": 0.9645,
+      "sigma8": 0.831,
+      "m_nu": 0.0,
+      "w0": -1.0389272675840322,
+      "wa": 0.0,
+      "Omega_m": 0.3156
+    },
+    "camb_dark_energy_model": "fluid",
+    "sha256": "839ad1b15081c4f2a21804fbc442e6be30873b0e022c5fed4079f0464c5f4790",
+    "path": "shared/known.npz",
+    "seed_k_nodes": 1500,
+    "cocoa_refinement": 8,
+    "dense_k_nodes": 11993
+  }
+}

@@ -4,7 +4,9 @@ This benchmark compares the adjacent CoCoA/CosmoLike build with DESC-CCL
 PR #1296 for cosmic shear, galaxy–galaxy lensing (ggl), and galaxy clustering
 (gg). It includes a replay on the Firecrown tester’s forecast bandpowers and
 a shared-input comparison on the LSST Y1 full Fourier grid and real-space
-data vector.
+data vector. Fresh LSST Y1 and Roman-Real accuracy tests also revisit the
+October NLA/TATT comparisons and difficult Limber integrals with the current
+CosmoLike build.
 
 ## Firecrown tester versus benchmark TATT preset
 
@@ -115,6 +117,13 @@ matched overrides. [Profiles](cocoa_comparison/accuracy/profiles.json) ·
 | TATT/FAST-PT | 160 k samples per decade over `log10k=[-5,2.3]`, 301 redshifts over 0–6, extrapolation `[-6,3]`, padding 1, `P_window=[0.2,0.2]`, `C_window=0.65` |
 | Shared inputs | Native CoCoA CAMB power and background tables, growth at `k=0.05 Mpc⁻¹`, and sampled effective n(z) |
 
+The October-test refresh below uses `l_limber=199` for real-space vectors,
+matching the native real-space correction through ℓ = 199. The native
+point-spectrum wrapper instead stops at ℓ = 198. The saved timing matrix
+and its accuracy checks retain their original setting of 198; they have
+not been relabeled as measurements of the refreshed configuration.
+[Multipole conventions](cocoa_comparison/accuracy/results/20261126/october_refresh/README.md#multipole-conventions-in-the-real-space-comparisons).
+
 The LSST Y1 matched model uses TATT EE and BB, linear galaxy bias,
 redshift-space distortions in gg, and a ggl split with linear IA in the
 non-Limber term and the additional TATT terms in Limber. Photo-z shifts,
@@ -146,6 +155,52 @@ The forecast uses its 540-bandpower SACC covariance. LSST Y1 real-space scores
 use the fixed M1 mask and precision matrix for **959 retained entries**.
 Full-grid Fourier residuals are checked per spectrum and multipole, outside
 the real-space covariance calculation.
+
+### LSST Y1 and Roman-Real: refreshed October cases
+
+The current-build rerun covers NLA and the October TATT stress point at
+w = −1 and −0.9, with wa = 0, shared CoCoA CAMB tables, and growth at
+`k = 0.05 Mpc⁻¹`. The real-space scores use **959 LSST Y1** and
+**1,950 Roman-Real** retained entries on fixed masks. Each entry below is
+Δχ² against the corresponding frozen CoCoA prediction.
+
+| Survey | IA | w | Native FKEM | Matched reference | Both codes Limber |
+|---|---|---:|---:|---:|---:|
+| LSST Y1 | NLA | -1 | 0.0120778 | 0.0049821 | 0.153489 |
+| LSST Y1 | NLA | -0.9 | 0.0199293 | 0.00391293 | 0.153972 |
+| LSST Y1 | TATT | -1 | 0.0121278 | 0.00503369 | 0.153474 |
+| LSST Y1 | TATT | -0.9 | 0.0199935 | 0.00394816 | 0.153988 |
+| Roman-Real | NLA | -1 | 0.0353356 | 0.0230631 | 0.0289376 |
+| Roman-Real | NLA | -0.9 | 0.0334616 | 0.020735 | 0.0264292 |
+| Roman-Real | TATT | -1 | 0.0354728 | 0.02322 | 0.0291186 |
+| Roman-Real | TATT | -0.9 | 0.0335962 | 0.0208774 | 0.026599 |
+
+All eight cases pass Δχ² < 0.2 for matched FKEM, native FKEM, and all-Limber.
+The native-FKEM control shares the
+matched calculation's tight quadrature and sampling and changes only the
+linear reference. The all-Limber comparison retains different finite-ℓ
+RSD approximations in the two codes, so its residual is not a pure
+quadrature error.
+
+For TATT at w = −0.9, frozen versus high-accuracy CoCoA gives
+**0.003648** for LSST Y1 and **0.017968** for Roman-Real. Matched CCL versus
+those high-accuracy references gives **0.002951** and **0.029335**,
+respectively. These are fixed-point accuracy runs; the timing tables above
+remain the separate five-evaluation measurements.
+For Roman TATT at w = −0.9, jointly refining CCL's FKEM, kernel, multipole
+and PT sampling and tightening quadrature changes the result by only
+**Δχ² = 0.0000202** on the same frozen inputs.
+
+Roman keeps all 13 angular bins for lens-bin 8/source-bin 3, which the
+October CCL comparison omitted. With the current exported n(z), its tiny
+positive high-ℓ tail allows the PR transform to evaluate the pair without
+a workaround. This is an input-dependent result, not a fix to CCL. The
+Roman run uses its native ℓ cutoff of 100,000; the LSST run uses 65,000.
+[Saved vectors, exact settings, convergence controls and conventions](cocoa_comparison/accuracy/results/20261126/october_refresh/README.md).
+
+![Fresh LSST Y1 and Roman-Real NLA/TATT accuracy against CoCoA](cocoa_comparison/accuracy/results/20261126/october_refresh/projection_comparison.png)
+
+### LSST Y1 timing-preset convergence
 
 | LSST Y1 real-space check | Reference | Δχ² |
 |---|---|---:|
@@ -183,6 +238,37 @@ every pair.
 ![LSST Y1 matched real-space residuals normalized by marginal standard deviation](cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.real.png)
 
 ![LSST Y1 matched Fourier spectra and relative residuals with the non-Limber region shaded](cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.fourier.png)
+
+### Limber quadrature on the difficult October inputs
+
+The rerun uses two selected failure cases from October, with current CCL
+and CosmoLike: the frozen PR #1313 distributions and a stress input with a
+15% shared narrow population (σ_z = 0.003). At ℓ = 355.655882, the density-only
+cross-spectrum of lens bins 4 × 5 gives:
+
+| Input | 41-point QAG, `1e-4` | Matched 61-point QAG, `1e-5` | Spline at tested sampling |
+|---|---:|---:|---:|
+| Frozen PR #1313 | −4.02246% | +0.00093664% | −0.00128723% |
+| Narrow stress input | −78.75055% | +0.00001316% | −80.78402% |
+
+These are signed errors against an independent CQUAD integration of the
+same CCL integrand, checked with interval subdivision. Replaying the
+41-point native integrals through the linked GSL library returns status 0
+despite the errors. The matched rule resolves both
+cases. This tests selected difficult inputs, not their frequency in a
+forecast or CCL's recommended configuration.
+
+CoCoA needs a convergence check too. For its ordinary gg auto-spectra with
+RSD, increasing the quadrature to 256 nodes per panel still leaves a
+**37.57%** maximum change from the 16,384-node reference on the narrow
+stress input; 1,024 nodes give **0.7303%**, and 8,192 give **0.002374%**.
+The covariance module's density-only gg cross-spectra use a separate
+quadrature: all 15 stress spectra agree within **0.00237%** at 256 nodes
+against their 4,096-node reference. These are different integrands and
+entry points. A node count alone does not establish accuracy.
+[Methods, complete ladders, saved tables and reproduction](cocoa_comparison/accuracy/results/20261126/october_refresh/limber/README.md).
+
+![CCL adaptive integration errors and CoCoA gg quadrature convergence](cocoa_comparison/accuracy/results/20261126/october_refresh/quadrature_comparison.png)
 
 ## The non-Limber reference
 
@@ -226,6 +312,10 @@ preset. [Formula and controlled comparisons](cocoa_comparison/accuracy/README.md
 4. For the full timing matrix, run the bounded timing driver on a quiet
    machine with all five frozen CoCoA inputs, then summarize the results and
    score the timed vectors. [Five-evaluation timing commands](cocoa_comparison/accuracy/README.md#reproduce-the-five-evaluation-timing-matrix).
+5. For the refreshed October tests, export the four NLA/TATT and w combinations
+   for each survey, run CCL, then score on the unchanged survey masks.
+   The guide also covers strict-reference checks and the quadrature cases.
+   [October-test refresh commands](cocoa_comparison/accuracy/october_refresh/README.md).
 
 The results catalog indexes the saved inputs, vectors, logs, control experiments,
 and figures. The Firecrown source audit records the tester’s pair list, its all-Limber
@@ -243,6 +333,7 @@ exports and timing reports.
 | CoCoA | `8503fe7a9d132e11c05b7e0713eaa37503a4700c` |
 | CosmoLike core | `75238a28f964c2e892f037c874e895dc6bd2cfcf` |
 | LSST Y1 interface source | `bbdd2117aa131d3dfc308b17eadb9ef248028ad2` |
+| Roman-Real interface source | `f23a108b6ad3e8980cc36946eeff20d788ac0076` |
 | LSST Y1 interface binary SHA-256 | `acec0eaf6cb7639b5adb89871e8c5e45f2a1d05054143311e91c388b4ec6e9ec` |
 | DESC-CCL PR #1296 | `647ad4a401f646dec13cebcf32dd0b4d2164eb6b` |
 | Firecrown forecast source | `5df4c7ba27ea524e55c494f2010dd269b1ba5ca0` |
@@ -255,6 +346,8 @@ compiled interface match the recorded revisions and binary hash.
 
 ## Archive
 
+The [current reruns](cocoa_comparison/accuracy/results/20261126/october_refresh/README.md)
+revisit selected accuracy tests with the current build and growth convention.
 The October 2026 study covers LSST Y1 and Roman-Real NLA/TATT comparisons,
 the earlier runtime and growth conventions, and the Limber integration
 diagnostics. Its figures, methods, reproduction commands, and versions

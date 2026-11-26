@@ -1,0 +1,22 @@
+Building Roman-Real tatt w=-0.9 (frozen)
+[RiverSong][[45953,0],0][btl_tcp_component.c:1021:mca_btl_tcp_component_create_listen] bind() failed: Operation not permitted (1)
+
+Classy could not be found in your system.
+Here are some suggestions:
+
+	 -Download the Class from class-code.net and install it
+	  together with its wrapper classy (type 'make' instead of
+	  'make class'
+	 -If you know that Class is installed on your system
+	  and yet classy could not be installed, try re-compiling
+	  Class with just ''make'' instead of ''make class''
+NOTICE: Even without classy you can still use EuclidEmulator2
+        to emulate boost factors. You won't be able to compute
+        full power spectra, though.
+[parameterization] *WARNING* There are repeated parameter labels: {'b_\\mathrm{BMAG-Roman}^1': ['roman_BMAG_1', 'roman_B3NL_1', 'roman_BK_1'], 'b_\\mathrm{BMAG-Roman}^2': ['roman_BMAG_2', 'roman_B3NL_2', 'roman_BK_2'], 'b_\\mathrm{BMAG-Roman}^3': ['roman_BMAG_3', 'roman_B3NL_3', 'roman_BK_3'], 'b_\\mathrm{BMAG-Roman}^4': ['roman_BMAG_4', 'roman_B3NL_4', 'roman_BK_4'], 'b_\\mathrm{BMAG-Roman}^5': ['roman_BMAG_5', 'roman_B3NL_5', 'roman_BK_5'], 'b_\\mathrm{BMAG-Roman}^6': ['roman_BMAG_6', 'roman_B3NL_6', 'roman_BK_6'], 'b_\\mathrm{BMAG-Roman}^7': ['roman_BMAG_7', 'roman_B3NL_7', 'roman_BK_7'], 'b_\\mathrm{BMAG-Roman}^8': ['roman_BMAG_8', 'roman_B3NL_8', 'roman_BK_8']}
+[prior] *WARNING* External prior 'amplitude_cut' loaded. Mind that it might not be normalized!
+[2026-11-26 17:04:23.274] [info] init_ntomo_powerspectra: GGL pair L6-S0 is excluded
+[2026-11-26 17:04:23.275] [info] init_ntomo_powerspectra: GGL pair L7-S0 is excluded
+[2026-11-26 17:04:23.275] [info] init_ntomo_powerspectra: GGL pair L7-S1 is excluded
+Roman-Real production likelihood evaluated
+Saved /Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/roman/roman_cocoa_tatt_m09.npz with 1950/2115 retained entries

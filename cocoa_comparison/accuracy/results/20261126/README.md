@@ -1,10 +1,21 @@
-# LSST Y1 benchmark results · 2026-11-26
+# CoCoA–CCL benchmark results · 2026-11-26
 
 The archive contains the theory vectors, numerical settings, accuracy
 scores, timing samples and logs behind the [benchmark README](../../../../README.md).
 Use the [LSST Y1 reproduction guide](../../README.md) for full-grid spectra
 and masked real-space predictions, and the [forecast guide](../../FORECAST.md)
 for the windowed bandpower comparison.
+
+## Refreshed October accuracy tests
+
+The [October-test reruns](october_refresh/README.md) cover LSST Y1 and
+Roman-Real with NLA and TATT at w = −1 and −0.9, using the current
+CosmoLike build and growth convention. They include all retained Roman
+pairs, native versus matched FKEM, all-Limber controls, strict-reference
+checks, and the two selected Limber integration failures. Saved input
+tables and vectors accompany the [summary](october_refresh/summary.md)
+and [reproduction guide](../../october_refresh/README.md).
+These are accuracy runs, not replacements for the measured timing matrix.
 
 ## Real-space accuracy
 

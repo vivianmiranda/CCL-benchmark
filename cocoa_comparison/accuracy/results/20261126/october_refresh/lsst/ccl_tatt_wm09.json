@@ -1,0 +1,862 @@
+{
+  "meta": {
+    "input_meta": {
+      "project": "lsst_y1",
+      "accuracy": "frozen",
+      "ia": "tatt",
+      "pt": "cfastpt",
+      "point": {
+        "As_1e9": 2.1,
+        "H0": 67.32,
+        "LSST_A1_1": 0.7,
+        "LSST_A1_2": -1.7,
+        "LSST_A2_1": -1.36,
+        "LSST_A2_2": -2.5,
+        "LSST_B1_1": 1.72716,
+        "LSST_B1_2": 1.65168,
+        "LSST_B1_3": 1.61423,
+        "LSST_B1_4": 1.92886,
+        "LSST_B1_5": 2.11633,
+        "LSST_BTA_1": 1.0,
+        "LSST_DZ_L1": 0.0,
+        "LSST_DZ_L2": 0.0,
+        "LSST_DZ_L3": 0.0,
+        "LSST_DZ_L4": 0.0,
+        "LSST_DZ_L5": 0.0,
+        "LSST_DZ_S1": 0.0,
+        "LSST_DZ_S2": 0.0,
+        "LSST_DZ_S3": 0.0,
+        "LSST_DZ_S4": 0.0,
+        "LSST_DZ_S5": 0.0,
+        "LSST_M1": 0.0,
+        "LSST_M2": 0.0,
+        "LSST_M3": 0.0,
+        "LSST_M4": 0.0,
+        "LSST_M5": 0.0,
+        "mnu": 0.06,
+        "ns": 0.96605,
+        "omegab": 0.04,
+        "omegam": 0.3,
+        "w": -0.9,
+        "w0pwa": -0.9
+      },
+      "input_parameters": {
+        "As_1e9": 2.1,
+        "ns": 0.96605,
+        "H0": 67.32,
+        "omegab": 0.04,
+        "omegam": 0.3,
+        "w": -0.9,
+        "w0pwa": -0.9,
+        "wa": 0.0,
+        "mnu": 0.06,
+        "tau": 0.0697186,
+        "As": 2.1e-09,
+        "omegabh2": 0.018127929599999995,
+        "omegach2": 0.11718640399491413,
+        "LSST_A2_1": -1.36,
+        "LSST_A2_2": -2.5,
+        "LSST_BTA_1": 1.0,
+        "LSST_DZ_L1": 0.0,
+        "LSST_DZ_L2": 0.0,
+        "LSST_DZ_L3": 0.0,
+        "LSST_DZ_L4": 0.0,
+        "LSST_DZ_L5": 0.0,
+        "LSST_B1_1": 1.72716,
+        "LSST_B1_2": 1.65168,
+        "LSST_B1_3": 1.61423,
+        "LSST_B1_4": 1.92886,
+        "LSST_B1_5": 2.11633,
+        "LSST_B2_1": 0.0,
+        "LSST_B2_2": 0.0,
+        "LSST_B2_3": 0.0,
+        "LSST_B2_4": 0.0,
+        "LSST_B2_5": 0.0,
+        "LSST_BMAG_1": 0.0,
+        "LSST_BMAG_2": 0.0,
+        "LSST_BMAG_3": 0.0,
+        "LSST_BMAG_4": 0.0,
+        "LSST_BMAG_5": 0.0,
+        "LSST_B3NL_1": 0.0,
+        "LSST_B3NL_2": 0.0,
+        "LSST_B3NL_3": 0.0,
+        "LSST_B3NL_4": 0.0,
+        "LSST_B3NL_5": 0.0,
+        "LSST_BK_1": 0.0,
+        "LSST_BK_2": 0.0,
+        "LSST_BK_3": 0.0,
+        "LSST_BK_4": 0.0,
+        "LSST_BK_5": 0.0,
+        "LSST_PM1": 0.0,
+        "LSST_PM2": 0.0,
+        "LSST_PM3": 0.0,
+        "LSST_PM4": 0.0,
+        "LSST_PM5": 0.0,
+        "LSST_DZ_S1": 0.0,
+        "LSST_DZ_S2": 0.0,
+        "LSST_DZ_S3": 0.0,
+        "LSST_DZ_S4": 0.0,
+        "LSST_DZ_S5": 0.0,
+        "LSST_A1_1": 0.7,
+        "LSST_A1_2": -1.7,
+        "LSST_A1_3": 0.0,
+        "LSST_A1_4": 0.0,
+        "LSST_A1_5": 0.0,
+        "LSST_A2_3": 0.0,
+        "LSST_A2_4": 0.0,
+        "LSST_A2_5": 0.0,
+        "LSST_BTA_2": 0.0,
+        "LSST_BTA_3": 0.0,
+        "LSST_BTA_4": 0.0,
+        "LSST_BTA_5": 0.0,
+        "LSST_M1": 0.0,
+        "LSST_M2": 0.0,
+        "LSST_M3": 0.0,
+        "LSST_M4": 0.0,
+        "LSST_M5": 0.0,
+        "LSST_BARYON_Q1": 0.0,
+        "LSST_BARYON_Q2": 0.0,
+        "LSST_BARYON_Q3": 0.0,
+        "LSST_BARYON_Q4": 0.0
+      },
+      "pars": {
+        "H0": 67.32,
+        "omegam": 0.3,
+        "omegab": 0.04,
+        "ns": 0.96605,
+        "As": 2.1e-09,
+        "mnu": 0.06,
+        "w": -0.9,
+        "wa": 0.0,
+        "omnuh2": 0.000644866570625114
+      },
+      "likelihood": {
+        "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/cocoa/Cocoa/projects/lsst_y1/tests/frozen/data",
+        "data_file": "tatt_lsst_y1.dataset",
+        "accuracyboost": 1,
+        "internal_accuracyboost": 1.0,
+        "nonlimber_accuracyboost": 1.0,
+        "nonlimber_zmax": 4.5,
+        "pk_z_refinement": 1,
+        "nonlimber_tolerance_gg": 0.0,
+        "nonlimber_tolerance_gs": 0.0,
+        "lmax_nonlimber": 200,
+        "integration_accuracy": 3,
+        "photoz_histogram_akima": 0,
+        "photoz_histogram_akima_factor": 3,
+        "photoz_interpolation_type": 0,
+        "photoz_zmid_convention": 0,
+        "adopt_limber_gs": 0,
+        "adopt_limber_gg": 0,
+        "include_HOD_GX": 0,
+        "include_halo_IA": 0,
+        "nonlimber_lowrank_gg": 0,
+        "nonlimber_lowrank_rank": 5,
+        "nonlimber_lowrank_lmax": 200,
+        "lmax": 65000,
+        "kmax_boltzmann": 5.0,
+        "speed": 1,
+        "non_linear_emul": 2,
+        "external_nz_modeling": 0,
+        "use_emulator": 0,
+        "debug": false,
+        "IA_redshift_evolution": 3,
+        "IA_model": 1,
+        "IA_code": 0,
+        "bias_model": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "add_baryons_on_dv": false,
+        "which_bsims_add_on_dv": "antilles-2",
+        "use_baryon_pca": false,
+        "create_baryon_pca": false,
+        "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
+        "filename_baryon_pca": "./projects/lsst_y1/chains/pca.txt",
+        "external_baryon_suppression": false,
+        "print_datavector": false,
+        "print_datavector_file": "./projects/lsst_y1/chains/theory.modelvector",
+        "type": [],
+        "stop_at_error": true,
+        "version": null,
+        "input_params": [
+          "H0",
+          "w",
+          "wa",
+          "mnu",
+          "As",
+          "LSST_A2_1",
+          "LSST_A2_2",
+          "LSST_BTA_1",
+          "LSST_DZ_L1",
+          "LSST_DZ_L2",
+          "LSST_DZ_L3",
+          "LSST_DZ_L4",
+          "LSST_DZ_L5",
+          "LSST_B1_1",
+          "LSST_B1_2",
+          "LSST_B1_3",
+          "LSST_B1_4",
+          "LSST_B1_5",
+          "LSST_B2_1",
+          "LSST_B2_2",
+          "LSST_B2_3",
+          "LSST_B2_4",
+          "LSST_B2_5",
+          "LSST_BMAG_1",
+          "LSST_BMAG_2",
+          "LSST_BMAG_3",
+          "LSST_BMAG_4",
+          "LSST_BMAG_5",
+          "LSST_B3NL_1",
+          "LSST_B3NL_2",
+          "LSST_B3NL_3",
+          "LSST_B3NL_4",
+          "LSST_B3NL_5",
+          "LSST_BK_1",
+          "LSST_BK_2",
+          "LSST_BK_3",
+          "LSST_BK_4",
+          "LSST_BK_5",
+          "LSST_PM1",
+          "LSST_PM2",
+          "LSST_PM3",
+          "LSST_PM4",
+          "LSST_PM5",
+          "LSST_DZ_S1",
+          "LSST_DZ_S2",
+          "LSST_DZ_S3",
+          "LSST_DZ_S4",
+          "LSST_DZ_S5",
+          "LSST_A1_1",
+          "LSST_A1_2",
+          "LSST_A1_3",
+          "LSST_A1_4",
+          "LSST_A1_5",
+          "LSST_A2_3",
+          "LSST_A2_4",
+          "LSST_A2_5",
+          "LSST_BTA_2",
+          "LSST_BTA_3",
+          "LSST_BTA_4",
+          "LSST_BTA_5",
+          "LSST_M1",
+          "LSST_M2",
+          "LSST_M3",
+          "LSST_M4",
+          "LSST_M5",
+          "LSST_BARYON_Q1",
+          "LSST_BARYON_Q2",
+          "LSST_BARYON_Q3",
+          "LSST_BARYON_Q4"
+        ],
+        "output_params": []
+      },
+      "camb_extra_args": {
+        "halofit_version": "takahashi",
+        "AccuracyBoost": 1.05,
+        "lens_potential_accuracy": 1.0,
+        "dark_energy_model": "ppf",
+        "accurate_massive_neutrino_transfers": false,
+        "k_per_logint": 15,
+        "kmax": 7.5
+      },
+      "growth_k_mpc_inverse": 0.05,
+      "real_only": false,
+      "limber_control": {
+        "adopt_limber_gg": 1,
+        "adopt_limber_gs": 1
+      },
+      "data_vector_layout": "xi+, xi-, gamma_t, w; 26 bins per pair",
+      "covariance": "Native fixed LSST Y1 M1 mask and precision",
+      "input_tables": "Captured from set_cosmology; converted to Mpc units",
+      "cocoa_root": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/cocoa/Cocoa",
+      "camb_path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/cocoa/Cocoa/external_modules/code/CAMB/camb/__init__.py",
+      "camb_version": "1.6.7",
+      "commits": {
+        "cocoa": "8503fe7a9d132e11c05b7e0713eaa37503a4700c",
+        "lsst_y1": "bbdd2117aa131d3dfc308b17eadb9ef248028ad2",
+        "cosmolike_core": "75238a28f964c2e892f037c874e895dc6bd2cfcf",
+        "camb": "6c978c716e163157c95191ee1c089e8b36c8adb9"
+      },
+      "sha256": {
+        "projects/lsst_y1/interface/cosmolike_lsst_y1_interface.so": "acec0eaf6cb7639b5adb89871e8c5e45f2a1d05054143311e91c388b4ec6e9ec",
+        "external_modules/code/CAMB/camb/camblib.so": "1d91ca915600e9ff9e72d20e6946c412853400309b1e4346163dac93cf242200",
+        "projects/lsst_y1/tests/cocoa_test_utils.py": "ea5097cde3a9b3ed1241d1d412555d0fbc2b73961b9da8019fc6b5271f5a9299",
+        "projects/lsst_y1/tests/manifest_sha256.json": "54b461e5352301c6295cf1bb7903302e61ea1090e13e03e947888c36f6b8e918",
+        "projects/lsst_y1/tests/frozen/data/lsst_y1_M1_GGLOLAP0.05.mask": "9d28394a2ae9174c53227e5ac1da74c22bdada7344db252efe12684ec93ff481"
+      },
+      "command": [
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/cocoa/Cocoa/.local/bin/python",
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_export.py",
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_frozen.npz",
+        "--ia",
+        "tatt",
+        "--w",
+        "-0.9"
+      ],
+      "threads": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      }
+    },
+    "provenance": {
+      "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+      "pyccl": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/__init__.py",
+      "openmp_max_threads": 1,
+      "python": "3.12.13",
+      "platform": "macOS-13.7.5-arm64-arm-64bit",
+      "threads": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
+    },
+    "shared_settings": {
+      "linear_reference": "lens_pivot",
+      "limber_method": "qag_quad",
+      "limber_rule": 6,
+      "dchi_integration": 5.0,
+      "dlogk_integration": 0.025,
+      "fkem_Nchi": 2000,
+      "fkem_chi_min": null,
+      "kernel_samples": 1024,
+      "limber_epsrel": 1e-05,
+      "integration_epsrel": 1e-05,
+      "pt_nk_per_decade": 160,
+      "pt_z_samples": 301,
+      "ell_log_samples": 1500,
+      "ell_max": 65000,
+      "correlation_samples": 15000,
+      "l_limber": 198,
+      "nonlimber_gg": true,
+      "nonlimber_gs": true,
+      "rsd_gg": true,
+      "rsd_gs": false,
+      "ia_model": "TATT",
+      "pt_log10k_min": -5,
+      "pt_log10k_max": 2.3,
+      "pt_low_extrap": -6,
+      "pt_high_extrap": 3,
+      "pt_pad_factor": 1.0,
+      "pt_P_window": [
+        0.2,
+        0.2
+      ],
+      "pt_C_window": 0.65,
+      "lens_pivot_z": [
+        0.3269670082049729,
+        0.5086885493380977,
+        0.6699437559687912,
+        0.8484729528828906,
+        1.0712458534122349
+      ],
+      "linear_reference_anchor_z": [
+        0.3269670082049729,
+        0.5086885493380977,
+        0.6699437559687912,
+        0.8484729528828906,
+        1.0712458534122349
+      ],
+      "lens_pivot_source": "native zmean"
+    },
+    "cocoa_evaluation_scope": "Fixed-point theory via Cobaya loglikes, without a sampling prior",
+    "verified_cosmology": {
+      "H0": 67.32,
+      "omegam": 0.3,
+      "omegab": 0.04,
+      "ns": 0.96605,
+      "mnu": 0.06,
+      "w": -0.9,
+      "As": 2.1e-09,
+      "wa": 0.0
+    },
+    "projections": {
+      "matched": {
+        "linear_reference": "lens_pivot",
+        "l_limber": 198,
+        "real_space_l_limber": 199
+      },
+      "native": {
+        "linear_reference": "native",
+        "l_limber": 198,
+        "real_space_l_limber": 199
+      },
+      "limber": {
+        "linear_reference": null,
+        "l_limber": -1,
+        "real_space_l_limber": -1
+      }
+    },
+    "command": [
+      "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/.local/bin/python",
+      "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_ccl.py",
+      "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_frozen.npz",
+      "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.npz",
+      "--reuse-fourier",
+      "--high-reference",
+      "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_high.npz"
+    ],
+    "input": {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_frozen.npz",
+      "sha256": "798865abccad69a8aa6c37c9ea01733e0aecb3a1110864606f4f06fb78af715e"
+    },
+    "cached_point_spectra": {
+      "previous_archive_sha256": "adf403d2dba64f5eab30a3baa10a90ef3ae7d44c5f976760a2e02716024ac794",
+      "original_command": [
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/.local/bin/python",
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/october_refresh/lsst_ccl.py",
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_frozen.npz",
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/ccl_tatt_wm09.npz",
+        "--high-reference",
+        "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_high.npz"
+      ]
+    }
+  },
+  "retained_points": 959,
+  "threshold": 0.2,
+  "metric": "delta.T @ precision @ delta on the fixed M1 mask",
+  "matched_vs_cocoa": {
+    "threshold": 0.2,
+    "retained_points": 959,
+    "metric": "(candidate-reference)^T C_masked^-1 (candidate-reference)",
+    "real_space": {
+      "delta_chi2": 0.003948164892708497,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0033101890823892368,
+        "xim": 0.003421439422323239,
+        "gs": 0.0012063152806362492,
+        "gg": 0.003359633180104533
+      },
+      "combined_shear_zero_other_residuals": 0.0007468966058492021
+    },
+    "fourier": {
+      "ee": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 4.362304514081687e-11,
+        "per_pair_relative_l2": [
+          0.0018410633525502,
+          0.0017926679344246483,
+          0.0017342719086892498,
+          0.0016637327864361786,
+          0.001644087546814391,
+          0.0009610724011571606,
+          0.0008155262793203759,
+          0.0007381067835228256,
+          0.0007132150103063464,
+          0.0006063655419713788,
+          0.0005139753300416423,
+          0.0004830325094337496,
+          0.0004040361457752803,
+          0.00036381710022150823,
+          0.00031339697891467905
+        ]
+      },
+      "bb": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 1.1405021207417972e-13,
+        "per_pair_relative_l2": [
+          2.8073880022582848e-05,
+          1.4304883807213442e-05,
+          0.0013457333568212045,
+          0.035723538769263444,
+          1.002105297666433,
+          1.1939187011710475e-05,
+          1.851797396544658e-05,
+          0.0018601650112695987,
+          0.08436801700987742,
+          1.1107043507887747e-05,
+          1.5536471595362596e-05,
+          0.00404616078468669,
+          9.729340938960284e-06,
+          2.8483278020222632e-05,
+          0.00010000627241459891
+        ]
+      },
+      "gs": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 1.1827020182614173e-10,
+        "per_pair_relative_l2": [
+          0.00044714817827414433,
+          5.9968140889369553e-05,
+          2.5983246057357325e-05,
+          1.6774198809505082e-05,
+          4.820078737313191e-05,
+          0.0003744606018977259,
+          0.00039269068511013356,
+          4.322110938056284e-05,
+          2.160226511832085e-05,
+          3.9650258507603034e-05,
+          0.0004961435762610439,
+          0.0007061490010220635,
+          0.0002488809975824901,
+          3.365716205373675e-05,
+          3.366259943618127e-05,
+          0.0004461903547361776,
+          0.0005969708139151695,
+          0.0022129262997816483,
+          0.00010242116476831495,
+          6.375753269071849e-05,
+          0.00042440404400258285,
+          0.00031795671271093664,
+          0.0012425610015318665,
+          0.0013232770315552,
+          0.00028342502334903274
+        ]
+      },
+      "gg": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 8.457786456112816e-09,
+        "per_pair_relative_l2": [
+          2.1345390151684824e-05,
+          2.686364119757127e-05,
+          3.232494988298764e-05,
+          1.6908838446079873e-05,
+          0.0006135721692931785
+        ]
+      }
+    }
+  },
+  "native_vs_cocoa": {
+    "threshold": 0.2,
+    "retained_points": 959,
+    "metric": "(candidate-reference)^T C_masked^-1 (candidate-reference)",
+    "real_space": {
+      "delta_chi2": 0.019993516892249034,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0033101890823892368,
+        "xim": 0.003421439422323239,
+        "gs": 0.0117173479716026,
+        "gg": 0.020477494254620615
+      },
+      "combined_shear_zero_other_residuals": 0.0007468966058492021
+    },
+    "fourier": {
+      "ee": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 4.362304514081687e-11,
+        "per_pair_relative_l2": [
+          0.0018410633525502,
+          0.0017926679344246483,
+          0.0017342719086892498,
+          0.0016637327864361786,
+          0.001644087546814391,
+          0.0009610724011571606,
+          0.0008155262793203759,
+          0.0007381067835228256,
+          0.0007132150103063464,
+          0.0006063655419713788,
+          0.0005139753300416423,
+          0.0004830325094337496,
+          0.0004040361457752803,
+          0.00036381710022150823,
+          0.00031339697891467905
+        ]
+      },
+      "bb": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 1.1405021207417972e-13,
+        "per_pair_relative_l2": [
+          2.8073880022582848e-05,
+          1.4304883807213442e-05,
+          0.0013457333568212045,
+          0.035723538769263444,
+          1.002105297666433,
+          1.1939187011710475e-05,
+          1.851797396544658e-05,
+          0.0018601650112695987,
+          0.08436801700987742,
+          1.1107043507887747e-05,
+          1.5536471595362596e-05,
+          0.00404616078468669,
+          9.729340938960284e-06,
+          2.8483278020222632e-05,
+          0.00010000627241459891
+        ]
+      },
+      "gs": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 9.396709047863811e-10,
+        "per_pair_relative_l2": [
+          0.0005764290100185792,
+          0.00031465574319721796,
+          0.0003559864250178809,
+          0.0003710406971491176,
+          0.00042302033531306515,
+          0.0010445096092105749,
+          0.0007804108705725263,
+          0.0005789968547451224,
+          0.0006004153270074153,
+          0.0006498427064314974,
+          0.0035932777509819045,
+          0.001969899424575114,
+          0.0008562108438558246,
+          0.0007848522006753472,
+          0.0008351198416491594,
+          0.011898006652822254,
+          0.006406100114572378,
+          0.005516905764440827,
+          0.001022597818616992,
+          0.0010574402942997382,
+          0.019012334175123064,
+          0.017085080929662867,
+          0.009969676625224971,
+          0.003361935113474188,
+          0.0014860624785238605
+        ]
+      },
+      "gg": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 8.280203548453858e-08,
+        "per_pair_relative_l2": [
+          0.0003946544064264623,
+          0.0006572705478707626,
+          0.0008735069563983721,
+          0.001102020274739349,
+          0.001902331489773909
+        ]
+      }
+    }
+  },
+  "limber_vs_cocoa": {
+    "threshold": 0.2,
+    "retained_points": 959,
+    "metric": "(candidate-reference)^T C_masked^-1 (candidate-reference)",
+    "real_space": {
+      "delta_chi2": 0.15398839059521763,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0033101890823892368,
+        "xim": 0.003421439422323239,
+        "gs": 0.0005139488095555338,
+        "gg": 0.1536598455158899
+      },
+      "combined_shear_zero_other_residuals": 0.0007468966058492021
+    },
+    "fourier": {
+      "ee": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 4.362304514081687e-11,
+        "per_pair_relative_l2": [
+          0.0018410633525502,
+          0.0017926679344246483,
+          0.0017342719086892498,
+          0.0016637327864361786,
+          0.001644087546814391,
+          0.0009610724011571606,
+          0.0008155262793203759,
+          0.0007381067835228256,
+          0.0007132150103063464,
+          0.0006063655419713788,
+          0.0005139753300416423,
+          0.0004830325094337496,
+          0.0004040361457752803,
+          0.00036381710022150823,
+          0.00031339697891467905
+        ]
+      },
+      "bb": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 1.1405021207417972e-13,
+        "per_pair_relative_l2": [
+          2.8073880022582848e-05,
+          1.4304883807213442e-05,
+          0.0013457333568212045,
+          0.035723538769263444,
+          1.002105297666433,
+          1.1939187011710475e-05,
+          1.851797396544658e-05,
+          0.0018601650112695987,
+          0.08436801700987742,
+          1.1107043507887747e-05,
+          1.5536471595362596e-05,
+          0.00404616078468669,
+          9.729340938960284e-06,
+          2.8483278020222632e-05,
+          0.00010000627241459891
+        ]
+      },
+      "gs": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 1.1143573111678935e-10,
+        "per_pair_relative_l2": [
+          0.0004337757603673442,
+          1.2570188795409016e-05,
+          1.1362102954196035e-05,
+          1.460780569837621e-05,
+          4.0582239477527325e-05,
+          0.00042288498133297126,
+          0.000509942126370013,
+          1.6334259318169947e-05,
+          1.9411711639452412e-05,
+          2.9015422384368478e-05,
+          0.002759007661927464,
+          0.0008332761937140236,
+          0.0002581939186609649,
+          1.5851341812173958e-05,
+          2.8806778700137105e-05,
+          0.21543827798948265,
+          0.00016903387181881407,
+          0.0023793212520851164,
+          0.00010258140240336363,
+          3.74600224908129e-05,
+          0.9977965749234948,
+          0.14319786186841574,
+          0.0010338165264881577,
+          0.0016581495401887308,
+          3.074932665998859e-05
+        ]
+      },
+      "gg": {
+        "ell_min": 2.0,
+        "ell_max": 65000.0,
+        "samples": 1898,
+        "max_absolute_difference": 2.9110225206784168e-06,
+        "per_pair_relative_l2": [
+          0.006685735832010531,
+          0.006551421544746367,
+          0.005748027129515395,
+          0.004161765330067039,
+          0.0038539775799357047
+        ]
+      }
+    }
+  },
+  "cocoa_nonlimber_correction": {
+    "delta_chi2": 156.71215779582568,
+    "passes": false,
+    "per_probe_zero_other_residuals": {
+      "xip": 0.0,
+      "xim": 0.0,
+      "gs": 2.157345188142905,
+      "gg": 148.63498292939994
+    },
+    "combined_shear_zero_other_residuals": 0.0
+  },
+  "nonlimber_correction_mismatch": {
+    "matched": {
+      "delta_chi2": 0.13826015080610005,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0,
+        "xim": 0.0,
+        "gs": 0.00042742982310192066,
+        "gg": 0.13851547532519368
+      },
+      "combined_shear_zero_other_residuals": 0.0
+    },
+    "native": {
+      "delta_chi2": 0.1136078001640324,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0,
+        "xim": 0.0,
+        "gs": 0.008978756206483668,
+        "gg": 0.10455796029975997
+      },
+      "combined_shear_zero_other_residuals": 0.0
+    }
+  },
+  "native_vs_matched_ccl": {
+    "delta_chi2": 0.01199777464209572,
+    "passes": true,
+    "per_probe_zero_other_residuals": {
+      "xip": 0.0,
+      "xim": 0.0,
+      "gs": 0.007475685592480614,
+      "gg": 0.012828525716768251
+    },
+    "combined_shear_zero_other_residuals": 0.0
+  },
+  "cocoa_frozen_vs_high": {
+    "file": {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst/cocoa_tatt_wm09_high.npz",
+      "sha256": "1a287ad439e30fda5c0e8e9afc4c90cb9b621d8dd206453a3dd42e519a50563d"
+    },
+    "hybrid": {
+      "delta_chi2": 0.003647570742780988,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0005476440941326145,
+        "xim": 0.0005659361991665903,
+        "gs": 0.0011850750089445177,
+        "gg": 0.002737703856699076
+      },
+      "combined_shear_zero_other_residuals": 0.0009464258278714624
+    },
+    "limber": {
+      "delta_chi2": 0.001323971444028883,
+      "passes": true,
+      "per_probe_zero_other_residuals": {
+        "xip": 0.0005476440941326145,
+        "xim": 0.0005659361991665903,
+        "gs": 0.000305533051945444,
+        "gg": 0.00046556301334917154
+      },
+      "combined_shear_zero_other_residuals": 0.0009464258278714624
+    }
+  },
+  "matched_vs_high_cocoa": {
+    "delta_chi2": 0.00295143463636225,
+    "passes": true,
+    "per_probe_zero_other_residuals": {
+      "xip": 0.0033182924742764268,
+      "xim": 0.0033751109028694903,
+      "gs": 0.0005648783751389091,
+      "gg": 0.0018917409822868684
+    },
+    "combined_shear_zero_other_residuals": 0.0012248775466734707
+  },
+  "native_vs_high_cocoa": {
+    "delta_chi2": 0.015748406181386777,
+    "passes": true,
+    "per_probe_zero_other_residuals": {
+      "xip": 0.0033182924742764268,
+      "xim": 0.0033751109028694903,
+      "gs": 0.00870867131403277,
+      "gg": 0.016149393227723068
+    },
+    "combined_shear_zero_other_residuals": 0.0012248775466734707
+  },
+  "limber_vs_high_cocoa": {
+    "delta_chi2": 0.1559888521293539,
+    "passes": true,
+    "per_probe_zero_other_residuals": {
+      "xip": 0.0033182924742764268,
+      "xim": 0.0033751109028694903,
+      "gs": 0.00046653762661674617,
+      "gg": 0.15526538565611597
+    },
+    "combined_shear_zero_other_residuals": 0.0012248775466734707
+  }
+}

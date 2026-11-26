@@ -54,7 +54,9 @@ To leave the private environment, run `source stop_ccl.sh`.
 
 Native exports and timings use the compiled CoCoA installation under
 `code_comparison/cocoa/Cocoa`, with the LSST Y1 project and its native
-interface built. See the [recorded revisions and binary hash](../README.md#version-provenance).
+interface built. The Roman-Real accuracy reruns also require the compiled
+`roman_real` project interface in that same checkout.
+See the [recorded revisions and binary hash](../README.md#version-provenance).
 Use the environment configured for that checkout. The recorded runs use a
 Python 3.11 Conda base named `cocoapy311`. In a separate Bash shell, from
 `code_comparison/cocoa/Cocoa`:
