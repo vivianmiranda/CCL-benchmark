@@ -1,0 +1,289 @@
+{
+  "archive_recorded_sha256": {
+    "projects/lsst_y1/interface/cosmolike_lsst_y1_interface.so": "acec0eaf6cb7639b5adb89871e8c5e45f2a1d05054143311e91c388b4ec6e9ec",
+    "projects/lsst_y1/tests/cocoa_test_utils.py": "ea5097cde3a9b3ed1241d1d412555d0fbc2b73961b9da8019fc6b5271f5a9299",
+    "projects/lsst_y1/tests/manifest_sha256.json": "54b461e5352301c6295cf1bb7903302e61ea1090e13e03e947888c36f6b8e918"
+  },
+  "camb_extra_args": {
+    "frozen": {
+      "AccuracyBoost": 1.05,
+      "accurate_massive_neutrino_transfers": false,
+      "dark_energy_model": "ppf",
+      "halofit_version": "takahashi",
+      "k_per_logint": 15,
+      "kmax": 7.5,
+      "lens_potential_accuracy": 1.0
+    },
+    "high": {
+      "AccuracyBoost": 2.0,
+      "accurate_massive_neutrino_transfers": false,
+      "dark_energy_model": "ppf",
+      "halofit_version": "takahashi",
+      "k_per_logint": 50,
+      "kmax": 50.0,
+      "lens_potential_accuracy": 1.0
+    }
+  },
+  "cocoa_checkout_relative_to_benchmark": "../cocoa/Cocoa",
+  "commits": {
+    "cocoa": "8503fe7a9d132e11c05b7e0713eaa37503a4700c",
+    "cosmolike_core": "75238a28f964c2e892f037c874e895dc6bd2cfcf",
+    "lsst_y1": "bbdd2117aa131d3dfc308b17eadb9ef248028ad2"
+  },
+  "forecast_reader_overrides": {
+    "photoz_interpolation_type": 1,
+    "photoz_zmid_convention": 1
+  },
+  "forecast_reports_verified": {
+    "forecast/cocoa_frozen/report.json": {
+      "accuracy": "frozen",
+      "evaluations": 1
+    },
+    "forecast/cocoa_good_1/report.json": {
+      "accuracy": "frozen",
+      "evaluations": 5
+    },
+    "forecast/cocoa_good_4/report.json": {
+      "accuracy": "frozen",
+      "evaluations": 5
+    },
+    "forecast/cocoa_good_8/report.json": {
+      "accuracy": "frozen",
+      "evaluations": 5
+    },
+    "forecast/cocoa_high/report.json": {
+      "accuracy": "high",
+      "evaluations": 1
+    }
+  },
+  "frozen_manifest_files_verified": 59,
+  "gg_auto_limber_base_nodes_per_panel_levels_0_to_7": [
+    128,
+    256,
+    512,
+    1024,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "likelihood_defaults": {
+    "growth_k": 0.05,
+    "integration_accuracy_gg": 1.0,
+    "integration_accuracy_gs": 1.0,
+    "integration_accuracy_ss": 1.0
+  },
+  "likelihood_presets": {
+    "frozen": {
+      "accuracyboost": 1,
+      "adopt_limber_gg": 0,
+      "adopt_limber_gs": 0,
+      "integration_accuracy": 3,
+      "internal_accuracyboost": 1.0,
+      "kmax_boltzmann": 5.0,
+      "lmax": 65000,
+      "lmax_nonlimber": 200,
+      "nonlimber_tolerance_gg": 0.0,
+      "nonlimber_tolerance_gs": 0.0,
+      "photoz_histogram_akima": 0,
+      "photoz_interpolation_type": 0,
+      "photoz_zmid_convention": 0
+    },
+    "high": {
+      "accuracyboost": 3.0,
+      "adopt_limber_gg": 0,
+      "adopt_limber_gs": 0,
+      "integration_accuracy": 10,
+      "internal_accuracyboost": 2.0,
+      "kmax_boltzmann": 40.0,
+      "lmax": 200000,
+      "lmax_nonlimber": 200,
+      "nonlimber_tolerance_gg": 0.0,
+      "nonlimber_tolerance_gs": 0.0,
+      "photoz_histogram_akima": 0,
+      "photoz_interpolation_type": 0,
+      "photoz_zmid_convention": 0
+    }
+  },
+  "lsst_y1_exports": {
+    "cocoa_fid_frozen_cfastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "growth_max_relative_error_from_saved_linear_pk": 4.471245595993878e-11,
+      "native_lens_zmean_saved": false,
+      "sampled_lens_mean_z": [
+        0.3269685980201136,
+        0.5086888129216812,
+        0.6699440452173324,
+        0.8484732543235256,
+        1.071246218923561
+      ],
+      "sha256": "9a30474fcab69066fa158b66d008fee26788d5d1932d41c9322e1ba4c19244a5"
+    },
+    "cocoa_fid_frozen_fastpt-high.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "d6172ff9490d6090bca31297f1af182a69efdc1a4a51400d7fc4161446996662"
+    },
+    "cocoa_fid_frozen_fastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "4b8682d184125b29ad6b56669ee5f46bcbe3ddacc1bd75dd68b36519c90dab2f"
+    },
+    "cocoa_fid_high_cfastpt.npz": {
+      "accuracy": "high",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "growth_max_relative_error_from_saved_linear_pk": 7.114597799784406e-11,
+      "native_lens_zmean_saved": false,
+      "sampled_lens_mean_z": [
+        0.3269685979994188,
+        0.5086888129935747,
+        0.6699440452544511,
+        0.8484732542478767,
+        1.071246218930964
+      ],
+      "sha256": "d546b09c93412ec0d8994f03c4ea6ba341e7a2992ec15fa1f6c6a82545b2343f"
+    },
+    "cocoa_ns_hi_frozen_cfastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "ef0543fd87049be4f28fbf4ce9dc4a5c884bb9ef0d8e6612ab7f050f10af46f7"
+    },
+    "cocoa_ns_lo_frozen_cfastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "3408a8cfce872e62c0179b94f89f342769d7eb0ac05b167497ca90ef6da189c1"
+    },
+    "cocoa_omm_hi_frozen_cfastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "0ae3ca74b72eb3ffcffc7da40ddb62935a8cf7a339904a35c0738dc914cc30df"
+    },
+    "cocoa_omm_lo_frozen_cfastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "f36e43b055d6087d63a5cbc06126f267fd970ad1497bc9b1442eb2b80e9f5d16"
+    },
+    "cocoa_tatt_stress_frozen_cfastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "882abe44289d6e428bfb7ac43d52284297873bb19cd9c4ac5bbd219c61565ac3"
+    },
+    "cocoa_tatt_stress_frozen_fastpt.npz": {
+      "accuracy": "frozen",
+      "defaults_inherited": [
+        "growth_k",
+        "integration_accuracy_ss",
+        "integration_accuracy_gs",
+        "integration_accuracy_gg"
+      ],
+      "native_lens_zmean_saved": false,
+      "sha256": "8fbc0444fa62ae8f298fb76d8f70363272f6a0662634bc348371129cb32b574a"
+    }
+  },
+  "lsst_y1_matched_ccl_pivots": {
+    "ccl_fid_matched_high_inputs.npz": {
+      "cocoa_input": "cocoa_fid_high_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    },
+    "ccl_fid_matched_refined_high_inputs.npz": {
+      "cocoa_input": "cocoa_fid_high_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    },
+    "ccl_ns_hi_matched.npz": {
+      "cocoa_input": "cocoa_ns_hi_frozen_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    },
+    "ccl_ns_lo_matched.npz": {
+      "cocoa_input": "cocoa_ns_lo_frozen_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    },
+    "ccl_omm_hi_matched.npz": {
+      "cocoa_input": "cocoa_omm_hi_frozen_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    },
+    "ccl_omm_lo_matched.npz": {
+      "cocoa_input": "cocoa_omm_lo_frozen_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    },
+    "ccl_tatt_stress_matched.npz": {
+      "cocoa_input": "cocoa_tatt_stress_frozen_cfastpt.npz",
+      "max_absolute_lens_pivot_error": 0.0,
+      "pivot_source": "mean of saved sampled native n(z)"
+    }
+  },
+  "lsst_y1_timing_rows_verified": 12,
+  "method": "Compare pinned source and archive provenance, resolve settings, and check saved tables",
+  "tracked_source_matches_head_sha256": {
+    "external_modules/code/cosmolike_core/cocoa_testing.py": "9123bc4d0b0943b0c4cff3487bedc058afd705a40e1843197eb92c6d422746d1",
+    "external_modules/code/cosmolike_core/cosmolike/basics.c": "d4fa8b38045919a85d946bbefaf892cb12a3be7eaa9cd25e1f360dcd3180b44b",
+    "external_modules/code/cosmolike_core/cosmolike/cosmo2D.c": "b4aab6a5e475138c3f6adbef5d5353c5101bff9c6e84f31c4301404c038562ac",
+    "external_modules/code/cosmolike_core/cosmolike/generic_interface.cpp": "68b0bbdf729f7b36cc6ab7d0a320a1187496e43f2aad209d6b6e614f44895dad",
+    "external_modules/code/cosmolike_core/cosmolike/redshift_spline.c": "c1b34d8d9ffa51c54b6a0c243f3d976b8e239332a18a50a95971e84de89e68aa",
+    "projects/lsst_y1/interface/MakefileCosmolike": "d85d8115ec2a7c106a368e310cbde6c16239090613361bbe7e1bb1afe7b828db",
+    "projects/lsst_y1/interface/interface.cpp": "e605e2b856261b5640cecce190c96a5357ea7f13d5a15ff98f5c7e8456fb3601",
+    "projects/lsst_y1/likelihood/_cosmolike_prototype_base.py": "985379f8a3eb42f950655a8e7679c59554ac5ce3ca618bd062ecc0dc6153fcfd",
+    "projects/lsst_y1/likelihood/combo_3x2pt.yaml": "b6a4e8acf4e9d7eef3c6e1832bc87550f1f2344435cd2b7549be30d4d7753cb4",
+    "projects/lsst_y1/tests/cocoa_test_utils.py": "ea5097cde3a9b3ed1241d1d412555d0fbc2b73961b9da8019fc6b5271f5a9299",
+    "projects/lsst_y1/tests/frozen/frozen_config_example2.py": "c9327e9e6c6bd4b095b4babe0fef17a3e755a491f283b6dbf5434eb9265edde5",
+    "projects/lsst_y1/tests/manifest_sha256.json": "54b461e5352301c6295cf1bb7903302e61ea1090e13e03e947888c36f6b8e918"
+  }
+}
