@@ -1,0 +1,79 @@
+{
+  "provenance": {
+    "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+    "pyccl": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/__init__.py",
+    "openmp_max_threads": 1,
+    "python": "3.12.13",
+    "platform": "macOS-13.7.5-arm64-arm-64bit",
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "settings": {
+    "linear_reference": "lens_pivot",
+    "limber_method": "qag_quad",
+    "limber_rule": 6,
+    "dchi_integration": 5.0,
+    "dlogk_integration": 0.025,
+    "fkem_Nchi": 2000,
+    "fkem_chi_min": null,
+    "kernel_samples": 1024,
+    "limber_epsrel": 1e-05,
+    "integration_epsrel": 1e-05,
+    "pt_nk_per_decade": 160,
+    "pt_z_samples": 301,
+    "ell_log_samples": 1500,
+    "ell_max": 65000,
+    "correlation_samples": 15000,
+    "l_limber": 198,
+    "nonlimber_gg": true,
+    "nonlimber_gs": true,
+    "rsd_gg": true,
+    "rsd_gs": false,
+    "ia_model": "TATT",
+    "pt_log10k_min": -5,
+    "pt_log10k_max": 2.3,
+    "pt_low_extrap": -6,
+    "pt_high_extrap": 3,
+    "pt_pad_factor": 1.0,
+    "pt_P_window": [
+      0.2,
+      0.2
+    ],
+    "pt_C_window": 0.65,
+    "lens_pivot_z": [
+      0.3171550520057179,
+      0.5055667211252288,
+      0.6998635378341347,
+      0.8960361995618019,
+      1.0929473009285564
+    ],
+    "linear_reference_anchor_z": [
+      0.3171550520057179,
+      0.5055667211252288,
+      0.6998635378341347,
+      0.8960361995618019,
+      1.0929473009285564
+    ],
+    "lens_pivot_source": "native zmean"
+  },
+  "evaluations": [
+    {
+      "point": 0,
+      "model_total_s": 34.47483441699296,
+      "includes_fastpt": true,
+      "cosmology_s": 0.07058633305132389,
+      "tracers_s": 1.713131916942075,
+      "fastpt_and_spectra_s": 0.8280541251879185,
+      "angular_s": 31.845942999934778,
+      "fourier_total_s": 34.45771741610952,
+      "transform_s": 0.0
+    }
+  ],
+  "timing_requested": false,
+  "mean_s": 34.47483441699296,
+  "camb_included": false,
+  "window_contraction_included": true
+}

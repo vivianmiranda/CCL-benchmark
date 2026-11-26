@@ -1,4 +1,260 @@
-# CoCoA vs DESC-CCL: real-space 3x2pt code comparison
+# CoCoA vs DESC-CCL: Fourier and real-space 3x2pt comparison
+
+## Original forecast versus good accuracy: timings and Δχ²
+
+**Same M2 Pro, same 540 forecast bandpowers and covariance.** Times below
+are seconds per model, averaged over **five distinct cosmologies after two
+warm-ups**, with BLAS fixed to one thread. Accuracy values are at the fiducial.
+
+| calculation | Δχ² vs strict CoCoA | 1 thread (s) | 4 threads (s) | 8 threads (s) |
+|---|---:|---:|---:|---:|
+| Original forecast | 535.788 | 1.35880 | 0.46681 | 0.32062 |
+| Good-accuracy CCL + FAST-PT | 0.0324528 | 36.12686 | 15.31081 | 11.89604 |
+
+The direct **original-versus-good CCL difference is Δχ² = 529.095853**.
+The accuracy target is 0.2. This is the full model comparison, including
+TATT and non-Limber gg/ggl in the accurate calculation; it is not an isolated
+integration-error measurement.
+
+**FAST-PT is included** in the accurate CCL time; external CAMB generation
+is excluded. The original factory includes its EH/halofit preparation and
+likelihood quadratic. The accurate preset evaluates every active integer
+multipole 20–2000; the original keeps its interpolation scheme. These are
+validated-preset timings, not a minimum achievable CCL runtime.
+
+![Original forecast versus validated CCL: timing and accuracy](cocoa_comparison/accuracy/results/20261126/forecast/comparison.png)
+
+[Reproduce the original and accurate calculations, including settings and timing boundaries](cocoa_comparison/accuracy/FORECAST.md).
+[Five individual timings, all-vector checks and provenance](cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
+All original and accurate vectors, their covariance, windows and scripts
+are saved in this repository. The native CoCoA reference's 1/4/8-thread
+means are **2.99310 / 0.92383 / 0.60500 s**, including CFASTPT and excluding
+CAMB; its full timings are documented in the reproduction guide.
+
+## LSST Y1 real-space and full-grid Fourier timings
+
+**Measured 2026-11-26 on this M2 Pro: means of five distinct cosmologies,
+after two warm-ups; seconds per model.** FAST-PT/CFASTPT is included.
+CAMB is excluded from this shared-input comparison. The actual timed vectors
+pass Δχ² < 0.2 at every point and thread count (largest: **0.00622544**).
+
+| implementation | space | 1 OpenMP thread | 4 threads | 8 threads |
+|---|---|---:|---:|---:|
+| CCL + Python FAST-PT | Fourier stage | 69.65566 | 27.70097 | 20.80261 |
+| CCL + Python FAST-PT | real-space total | 71.01461 | 28.12558 | 21.08586 |
+| CoCoA + CFASTPT | Fourier | 1.51581 | 0.48953 | 0.33989 |
+| CoCoA + CFASTPT | real | 0.56670 | 0.19174 | 0.13806 |
+| CoCoA + Python FAST-PT | Fourier | 1.90137 | 0.88675 | 0.73413 |
+| CoCoA + Python FAST-PT | real | 0.92668 | 0.56798 | 0.52806 |
+
+CCL's Fourier stage and real-space total are measured in the **same model
+evaluation** on the validated transform grid. CoCoA's Fourier row uses its
+native batch wrappers on that identical grid; its real row uses the production
+real-space prediction. The full point grid is much larger than the original
+forecast's bandpower workload; these are not timings of that factory.
+[Five individual measurements, ranges, vectors and thread checks](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/summary.json).
+
+![Five-evaluation timings and OpenMP scaling](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/timing.png)
+
+The current comparison uses **TATT**, **non-Limber gg and ggl**, the
+adjacent `code_comparison/cocoa/Cocoa`, and **CCL PR #1296**. Each complete
+model time includes **Python FAST-PT for CCL**, and **CFASTPT for CoCoA**.
+A separate CoCoA/Python FAST-PT row measures that implementation too.
+CAMB, imports and file I/O are excluded on both sides; the new prediction
+timers also exclude the likelihood quadratic. BLAS stays at one thread.
+
+Run the complete matrix from an activated CoCoA shell, after reserving the
+machine and exporting at least two distinct cosmologies:
+
+```bash
+# Working directory: code_comparison/cocoa/Cocoa; start_cocoa.sh already sourced
+BENCH=../../CCL-benchmark/cocoa_comparison/accuracy
+OUT="$BENCH/results/20261126"
+python "$BENCH/run_reserved_window.py" "$OUT/timing_reproduction" \
+  "$OUT/cocoa_fid_frozen_cfastpt.npz" "$OUT/cocoa_omm_lo_frozen_cfastpt.npz" \
+  "$OUT/cocoa_omm_hi_frozen_cfastpt.npz" "$OUT/cocoa_ns_lo_frozen_cfastpt.npz" \
+  "$OUT/cocoa_ns_hi_frozen_cfastpt.npz" --seconds 1800
+```
+
+Each row starts a fresh process, discards two warm-ups, cycles cosmologies,
+and saves timings **and vectors**. The recorded run measures exactly five evaluations after the warm-ups. The
+summary checks the actual OpenMP thread count and that predictions agree
+across 1/4/8 threads, then reports medians, means, ranges, speedups and
+parallel efficiencies. [Full timing instructions](cocoa_comparison/accuracy/README.md#6-time-a-complete-model-including-fast-pt).
+
+The **Fourier** workload is all 45 LSST Y1 pairs plus 15 TATT BB spectra on
+one common point grid saved as `fourier_ell.txt`. The **real-space** workload
+uses the PR's full-sky bin averages and the fixed 959-entry LSST Y1 mask.
+These Fourier rows are not the forecast's 20 window-averaged bandpowers.
+Use the [validated numerical settings](#validated-settings-for-the-current-timing-runs)
+below; FAST-PT is rebuilt inside each CCL model timer.
+
+The forecast's [0.95 s/thread report](https://github.com/LSSTDESC/firecrown_3x2pt_forecast/blob/main/RESULTS.md)
+describes 27 Fourier spectra with linear alignment and Eisenstein–Hu/halofit.
+The [versioned source audit](cocoa_comparison/accuracy/results/20261126/audit_firecrown.json)
+finds that the posted factory leaves gg and ggl at CCL's **all-Limber** default.
+The older table below describes a different workload and accuracy
+configuration. Compare matched physics, pair lists, multipoles and timing
+boundaries before interpreting their ratio.
+
+## Validated settings for the current timing runs
+
+Start with [`cocoa_comparison/accuracy/README.md`](cocoa_comparison/accuracy/README.md).
+It contains the complete commands, numerical presets, model conventions and
+saved vectors for a fresh **TATT** comparison using the CoCoA checkout beside
+this repository and **CCL PR #1296**, commit `647ad4a401f646dec13cebcf32dd0b4d2164eb6b`.
+Both galaxy clustering and galaxy–galaxy lensing include non-Limber terms.
+The acceptance statistic is the difference of theory vectors under the
+unchanged LSST Y1 mask and covariance: **Δχ² < 0.2**.
+
+The current settings are `baseline` in
+[`profiles.json`](cocoa_comparison/accuracy/profiles.json), overridden by
+[`matched.json`](cocoa_comparison/accuracy/matched.json):
+
+| component | matched setting |
+|---|---|
+| non-Limber gg and ggl | FKEM, `fkem_Nchi=2000`, `fkem_chi_min=None`; `l_limber=198` for the CoCoA cap of 200 |
+| FKEM linear reference | per-lens-bin separable reference, used consistently in exact and Limber terms |
+| tracer lensing kernels | `n_samples=1024` |
+| Limber/general quadrature | `qag_quad`, Gauss–Kronrod rule 6 (61 points per adaptive interval), both relative tolerances `1e-5`; independent refinement controls saved |
+| Fourier grid for the real-space transform | every integer 2–399, then 1500 logarithmic samples to 65000, integer duplicates removed |
+| real-space transform | PR #1296, `method="legendre"`, lower and upper theta edges; `N_ELL_CORR=15000`, `ELL_MAX_CORR=65000` |
+| TATT/FAST-PT | 160 k samples per decade, `log10k=[-5,2.3]`, 301 redshifts from 0 to 6; extrapolation `[-6,3]`, padding 1, `P_window=[0.2,0.2]`, `C_window=0.65` |
+| shared inputs | actual CoCoA CAMB tables, growth at its current 0.05/Mpc convention, sampled effective n(z); no photo-z or shear-calibration shifts |
+
+For a single CCL timing row, from `code_comparison/CCL-benchmark`:
+
+```bash
+OUT=cocoa_comparison/accuracy/results/20261126
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+.local/bin/python cocoa_comparison/accuracy/ccl_model.py \
+  "$OUT/cocoa_fid_frozen_cfastpt.npz" "$OUT/cocoa_omm_lo_frozen_cfastpt.npz" \
+  --profile baseline --settings cocoa_comparison/accuracy/matched.json \
+  --space real --timing-rounds 3 --output "$OUT/timing_ccl_real_1.json"
+```
+
+Repeat with 4 and 8 OpenMP threads, or use the complete matrix above. A
+standalone command refuses high system load unless the machine has been
+explicitly reserved. This guard is not a substitute for an idle machine.
+
+## Accuracy results and plots (2026-11-26)
+
+**Current measured result:** `baseline` plus
+[`matched.json`](cocoa_comparison/accuracy/matched.json) gives
+**Δχ² = 0.00208736** against **high-accuracy CoCoA**, over all **959**
+retained LSST Y1 points. The original CCL calculation with the same shared
+high-accuracy inputs gave 0.0221191. These are fiducial measurements;
+the convergence and parameter checks are recorded separately in the
+[results directory](cocoa_comparison/accuracy/results/20261126/).
+Do not read a preset name as certification across the prior.
+
+The chosen settings also pass the four cosmology variations and the TATT
+stress point. The full refinement raises FKEM sampling to 8000, kernel
+sampling to 2048, doubles PT k sampling, increases the redshift and ell
+grids, tightens quadrature, and extends the real-space cutoff to 200000.
+
+| check | real-space Δχ² | reference |
+|---|---:|---|
+| fiducial, matched CCL | 0.00208736 | high-accuracy CoCoA |
+| fiducial, refined matched CCL | 0.00160115 | high-accuracy CoCoA |
+| matched CCL versus refined CCL | 0.000457124 | fixed LSST covariance |
+| frozen CoCoA versus high CoCoA | 0.00340909 | fixed LSST covariance |
+| Omega_m = 0.25 | 0.00346590 | frozen CoCoA |
+| Omega_m = 0.35 | 0.00622544 | frozen CoCoA |
+| n_s = 0.92 | 0.00400455 | frozen CoCoA |
+| n_s = 1.01 | 0.00379413 | frozen CoCoA |
+| TATT stress point | 0.00393542 | frozen CoCoA |
+
+These are checks at the saved points, not a guarantee over the full prior.
+All comparisons use the original 959 retained entries. The statistic is the
+quadratic of the **difference of the theory vectors**, not the difference
+of two likelihood chi-squared values. [Saved reports and vectors](cocoa_comparison/accuracy/results/20261126/).
+
+The real-space residuals below use the matched timing preset. Marginal
+standard deviations come from inverting the masked precision matrix.
+
+![Matched real-space residuals](cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.real.png)
+
+The Fourier plot shows EE, TATT BB, ggl and gg, with the non-Limber region
+shaded. Its percentage residuals are diagnostics; no real-space covariance
+is applied to Fourier spectra. Representative pairs do not replace the
+all-pair reports.
+
+![Matched Fourier spectra and residuals](cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.fourier.png)
+
+Python FAST-PT versus CFASTPT in the same CoCoA model gives Δχ² =
+**8.18e-9** at the fiducial and **2.49e-6** at the TATT stress point. The
+TATT assembly also passes its NLA-limit check. CoCoA's CFASTPT and Python
+FAST-PT timing callbacks reproduce the saved real/Fourier exports exactly.
+
+## Why the original non-Limber residual was larger
+
+**Diagnosed FKEM subtraction bug and anchor choice.** Stock CCL's exact
+linear term uses `D²(a) P_lin(k,a=1)`, but its default Limber subtraction uses
+the full `P_lin(k,a)`. Those differ with scale-dependent growth, leaving a
+spurious residual even after numerical convergence. A
+[CCL-only reproducer](cocoa_comparison/accuracy/reproduce_fkem_split.py)
+isolates the defect; its measured difference matches the predicted spurious
+term to about **3e-12 relative precision**. The public-API workaround and
+all diagnostic arrays are saved here.
+
+Current CoCoA anchors the separable linear
+spectrum at the **mean redshift of each lens bin**, whereas stock CCL FKEM
+evaluates its exact linear term using **z=0**. With scale-dependent growth,
+such as massive-neutrino cosmologies, increasing FFTLog sampling does not
+remove this approximation difference. The benchmark supplies a per-bin
+`p_of_k_a_lin` to CCL so its exact term **and its Limber subtraction** use
+the same bin-centered separable reference as CoCoA. This is an explicit
+benchmark configuration through CCL's public API, not CCL's default.
+See the [formula, controls and residuals](cocoa_comparison/accuracy/README.md#the-fkem-anchor-and-the-non-limber-residual).
+
+At ell=20, the isolated matched-reference test reduces the displayed
+clustering-bin residual from **+0.03323% to −0.000842%**, and the displayed
+ggl pair from **+0.03118% to −0.00322%**. The full preset also strengthens
+kernel sampling and quadrature; its Δχ² improvement above includes those
+changes. Neither a passing total Δχ² nor a smooth residual alone establishes
+convergence.
+
+![Non-Limber residual before and after matching the reference](cocoa_comparison/accuracy/results/20261126/figures/nonlimber_before_after.png)
+
+### Archived October timing results (macOS, 8 cores) <a name="ccl_time"></a>
+
+Measured on **2026-10-02**, using an **Apple M2 Pro**, macOS 13.7.5 and
+**8 OpenMP threads**. Each entry is a mean time per data-vector evaluation
+at the study's reference settings:
+
+| case | CoCoA, time per evaluation (s) | DESC-CCL, time per evaluation (s) | time ratio DESC-CCL / CoCoA |
+|---|---|---|---|
+| LSST-Y1, NLA | 0.0459 | 10.450 | 228 |
+| LSST-Y1, TATT | 0.0528 | 15.414 | 292 |
+| Roman-Real, NLA | 0.0703 | 17.962 | 256 |
+| Roman-Real, TATT | 0.0764 | 22.747 | 298 |
+
+What is timed:
+
+1. CoCoA: Cobaya's timer of the likelihood (interpolation of the CAMB
+   tables, cosmolike's data vector and $`\chi^2`$).
+2. DESC-CCL: from the CAMB tables to the data vector at the reference
+   sampling (`CosmologyCalculator`, tracers, the TATT PT step, every
+   $`C_\ell`$, the PR #1296 transforms), with table-read time subtracted.
+3. CAMB is excluded on both sides: both codes receive the same CAMB tables.
+
+How it is timed:
+
+1. Two warm-up evaluations are not timed.
+2. Each timed evaluation is a new cosmology (the five models in turn).
+3. CoCoA's time is the mean of 20 evaluations, DESC-CCL's the mean of 10.
+4. Every evaluation is within 9% (CoCoA) and 7% (DESC-CCL) of the mean
+   ([saved timing log](cocoa_comparison/timing_macos.txt)).
+
+Both timed configurations include full-sky, bin-averaged transforms and
+non-Limber galaxy clustering and galaxy–shear spectra below
+$`\ell = 150`$. The older Intel benchmark used different sampling and
+modeling, including Limber galaxy–shear spectra in DESC-CCL; its timings
+are not mixed into this table. These measurements apply to the recorded
+configurations, not to every CCL release or survey likelihood.
+
+## Archived October comparison
 
 This study compares the real-space 3x2pt data vectors from CoCoA `v5.02`
 and the DESC-CCL PR #1296 build for
@@ -717,43 +973,6 @@ blank with TATT ($`\gamma_t/\sigma < 1`$) but not with NLA.
 
 ![Roman-Real xi+ TATT](cocoa_comparison/figures/roman_real_tatt_cosmologies_xip.png)
 ![Roman-Real gamma_t TATT](cocoa_comparison/figures/roman_real_tatt_cosmologies_gammat.png)
-
-## Execution time (macOS, 8 cores) <a name="ccl_time"></a>
-
-Measured on **2026-10-02**, using an **Apple M2 Pro**, macOS 13.7.5 and
-**8 OpenMP threads**. Each entry is a mean time per data-vector evaluation
-at the study's reference settings:
-
-| case | CoCoA, time per evaluation (s) | DESC-CCL, time per evaluation (s) | time ratio DESC-CCL / CoCoA |
-|---|---|---|---|
-| LSST-Y1, NLA | 0.0459 | 10.450 | 228 |
-| LSST-Y1, TATT | 0.0528 | 15.414 | 292 |
-| Roman-Real, NLA | 0.0703 | 17.962 | 256 |
-| Roman-Real, TATT | 0.0764 | 22.747 | 298 |
-
-What is timed:
-
-1. CoCoA: Cobaya's timer of the likelihood (interpolation of the CAMB
-   tables, cosmolike's data vector and $`\chi^2`$).
-2. DESC-CCL: from the CAMB tables to the data vector at the reference
-   sampling (`CosmologyCalculator`, tracers, the TATT PT step, every
-   $`C_\ell`$, the PR #1296 transforms), with table-read time subtracted.
-3. CAMB is excluded on both sides: both codes receive the same CAMB tables.
-
-How it is timed:
-
-1. Two warm-up evaluations are not timed.
-2. Each timed evaluation is a new cosmology (the five models in turn).
-3. CoCoA's time is the mean of 20 evaluations, DESC-CCL's the mean of 10.
-4. Every evaluation is within 9% (CoCoA) and 7% (DESC-CCL) of the mean
-   ([saved timing log](cocoa_comparison/timing_macos.txt)).
-
-Both timed configurations include full-sky, bin-averaged transforms and
-non-Limber galaxy clustering and galaxy–shear spectra below
-$`\ell = 150`$. The older Intel benchmark used different sampling and
-modeling, including Limber galaxy–shear spectra in DESC-CCL; its timings
-are not mixed into this table. These measurements apply to the recorded
-configurations, not to every CCL release or survey likelihood.
 
 ## What it took to run DESC-CCL <a name="ccl_run"></a>
 

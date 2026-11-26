@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "fkem_Nchi": 2000,
+    "fkem_chi_min": null,
+    "kernel_samples": 256,
+    "limber_epsrel": 0.0001,
+    "integration_epsrel": 0.0001,
+    "pt_nk_per_decade": 160,
+    "pt_z_samples": 301,
+    "ell_log_samples": 1500,
+    "ell_max": 65000,
+    "correlation_samples": 15000
+  },
+  "candidate": {
+    "fkem_Nchi": 4000,
+    "fkem_chi_min": null,
+    "kernel_samples": 1024,
+    "limber_epsrel": 0.00001,
+    "integration_epsrel": 0.00001,
+    "pt_nk_per_decade": 160,
+    "pt_z_samples": 601,
+    "ell_log_samples": 3000,
+    "ell_max": 65000,
+    "correlation_samples": 30000
+  },
+  "refined": {
+    "fkem_Nchi": 8000,
+    "fkem_chi_min": null,
+    "kernel_samples": 2048,
+    "limber_epsrel": 0.000001,
+    "integration_epsrel": 0.000001,
+    "pt_nk_per_decade": 320,
+    "pt_z_samples": 1201,
+    "ell_log_samples": 6000,
+    "ell_max": 200000,
+    "correlation_samples": 60000
+  }
+}

@@ -1,0 +1,15 @@
+
+Classy could not be found in your system.
+Here are some suggestions:
+
+	 -Download the Class from class-code.net and install it
+	  together with its wrapper classy (type 'make' instead of
+	  'make class'
+	 -If you know that Class is installed on your system
+	  and yet classy could not be installed, try re-compiling
+	  Class with just ''make'' instead of ''make class''
+NOTICE: Even without classy you can still use EuclidEmulator2
+        to emulate boost factors. You won't be able to compute
+        full power spectra, though.
+[parameterization] *WARNING* There are repeated parameter labels: {'b_\\mathrm{B3NL-LSST}^1': ['LSST_B3NL_1', 'LSST_BK_1'], 'b_\\mathrm{B3NL-LSST}^2': ['LSST_B3NL_2', 'LSST_BK_2'], 'b_\\mathrm{B3NL-LSST}^3': ['LSST_B3NL_3', 'LSST_BK_3'], 'b_\\mathrm{B3NL-LSST}^4': ['LSST_B3NL_4', 'LSST_BK_4'], 'b_\\mathrm{B3NL-LSST}^5': ['LSST_B3NL_5', 'LSST_BK_5']}
+[prior] *WARNING* External prior 'amplitude_cut' loaded. Mind that it might not be normalized!

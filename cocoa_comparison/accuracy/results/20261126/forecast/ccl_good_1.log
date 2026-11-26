@@ -1,0 +1,26 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Finished point 0
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Finished point 1
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Finished point 2
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Finished point 3
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Finished point 4

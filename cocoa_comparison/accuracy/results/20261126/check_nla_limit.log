@@ -1,0 +1,4 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+{"test": "TATT assembly reduces to composite NLA", "ell": [20.0, 60.0, 120.0, 198.0, 250.0, 500.0, 1000.0], "relative_l2_per_pair": [2.0560215795709344e-06, 1.9604367738367243e-06, 4.886901768031557e-06, 1.0418608585707958e-05, 2.3013429306047236e-05, 2.836674874961017e-06, 2.458624305050798e-06, 1.0552186521185287e-05, 1.6051137221647557e-05, 3.7002057431260996e-05, 1.1854483484128733e-05, 5.5151522434287535e-06, 3.3143464510597648e-06, 3.310706671570288e-06, 7.164659314590513e-06], "bb_exactly_zero": true, "tolerance": 0.001, "passed": true}

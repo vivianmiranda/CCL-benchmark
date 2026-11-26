@@ -1,0 +1,7 @@
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+Cosmology, tracers and FAST-PT ready
+Shear EE and BB spectra ready
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Non-Limber gg and ggl spectra ready
+{"output": "cocoa_comparison/accuracy/results/20261126/ccl_omm_hi_baseline.npz", "profile": "baseline", "timing": {"cosmology_s": 0.0796466669999063, "tracers_s": 0.28245887509547174, "fastpt_and_spectra_s": 1.084800957934931, "angular_s": 50.20496000000276, "fourier_total_s": 51.65194183285348, "transform_s": 1.434585209004581, "model_total_s": 53.08652970800176}}

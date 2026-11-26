@@ -1,0 +1,150 @@
+{
+  "provenance": {
+    "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+    "pyccl": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/__init__.py",
+    "openmp_max_threads": 1,
+    "python": "3.12.13",
+    "platform": "macOS-13.7.5-arm64-arm-64bit",
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "settings": {
+    "linear_reference": "lens_pivot",
+    "limber_method": "qag_quad",
+    "limber_rule": 6,
+    "dchi_integration": 5.0,
+    "dlogk_integration": 0.025,
+    "fkem_Nchi": 2000,
+    "fkem_chi_min": null,
+    "kernel_samples": 1024,
+    "limber_epsrel": 1e-05,
+    "integration_epsrel": 1e-05,
+    "pt_nk_per_decade": 160,
+    "pt_z_samples": 301,
+    "ell_log_samples": 1500,
+    "ell_max": 65000,
+    "correlation_samples": 15000,
+    "l_limber": 198,
+    "nonlimber_gg": true,
+    "nonlimber_gs": true,
+    "rsd_gg": true,
+    "rsd_gs": false,
+    "ia_model": "TATT",
+    "pt_log10k_min": -5,
+    "pt_log10k_max": 2.3,
+    "pt_low_extrap": -6,
+    "pt_high_extrap": 3,
+    "pt_pad_factor": 1.0,
+    "pt_P_window": [
+      0.2,
+      0.2
+    ],
+    "pt_C_window": 0.65,
+    "lens_pivot_z": [
+      0.3171550520057179,
+      0.5055667211252288,
+      0.6998635378341347,
+      0.8960361995618019,
+      1.0929473009285564
+    ],
+    "linear_reference_anchor_z": [
+      0.3171550520057179,
+      0.5055667211252288,
+      0.6998635378341347,
+      0.8960361995618019,
+      1.0929473009285564
+    ],
+    "lens_pivot_source": "native zmean"
+  },
+  "evaluations": [
+    {
+      "point": 0,
+      "model_total_s": 35.08585516596213,
+      "includes_fastpt": true,
+      "cosmology_s": 0.06725837499834597,
+      "tracers_s": 2.0142595421057194,
+      "fastpt_and_spectra_s": 0.5337060419842601,
+      "angular_s": 32.454099625116214,
+      "fourier_total_s": 35.06932416697964,
+      "transform_s": 0.0
+    },
+    {
+      "point": 1,
+      "model_total_s": 37.726169999921694,
+      "includes_fastpt": true,
+      "cosmology_s": 0.06698208302259445,
+      "tracers_s": 1.9755662088282406,
+      "fastpt_and_spectra_s": 0.5275204160716385,
+      "angular_s": 35.13851779210381,
+      "fourier_total_s": 37.708590666996315,
+      "transform_s": 0.0
+    },
+    {
+      "point": 2,
+      "model_total_s": 38.96594208292663,
+      "includes_fastpt": true,
+      "cosmology_s": 0.06734362500719726,
+      "tracers_s": 2.0339748330879956,
+      "fastpt_and_spectra_s": 0.5290022089611739,
+      "angular_s": 36.317096000071615,
+      "fourier_total_s": 38.947417583083734,
+      "transform_s": 0.0
+    },
+    {
+      "point": 3,
+      "model_total_s": 34.88784833392128,
+      "includes_fastpt": true,
+      "cosmology_s": 0.06686749984510243,
+      "tracers_s": 2.545649250037968,
+      "fastpt_and_spectra_s": 0.5267738751135767,
+      "angular_s": 31.729661916848272,
+      "fourier_total_s": 34.86895599984564,
+      "transform_s": 0.0
+    },
+    {
+      "point": 4,
+      "model_total_s": 33.96846591611393,
+      "includes_fastpt": true,
+      "cosmology_s": 0.06684200000017881,
+      "tracers_s": 1.7571649998426437,
+      "fastpt_and_spectra_s": 0.5248384170699865,
+      "angular_s": 31.600176125066355,
+      "fourier_total_s": 33.94902208307758,
+      "transform_s": 0.0
+    }
+  ],
+  "timing_requested": true,
+  "mean_s": 36.12685629976913,
+  "camb_included": false,
+  "window_contraction_included": true,
+  "warmups": 2,
+  "inputs": [
+    {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/forecast/original_1.npz",
+      "sha256": "44a5bf44d033b406eef82fac74d0a21e39fc093619735eb769b815a42d239cbb"
+    },
+    {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/point0.npz",
+      "sha256": "f3494287f50036f57ccc95c881fd34731a74450e309f3d19cee19aa87276cba7"
+    },
+    {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/point1.npz",
+      "sha256": "f82061eb050269626c1c5e05590f19a815bc833d88cd646ec874666ab6b7de89"
+    },
+    {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/point2.npz",
+      "sha256": "8a9c705d8bcb586b79de508a03888f20752e3c702f05c5fe321f773cc9518f99"
+    },
+    {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/point3.npz",
+      "sha256": "862177993ccdbadf2f25510897441784e0859794dbb12467f5d90ab20c2fb469"
+    },
+    {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/point4.npz",
+      "sha256": "47fb736492d8a315be800c38833eb075cb8e0233d83210587f9f0a768c9d22c3"
+    }
+  ]
+}

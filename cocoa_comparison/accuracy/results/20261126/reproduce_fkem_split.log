@@ -1,0 +1,3 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+{"gg_lens1_rsd": 2.490809609992738e-12, "gs_lens1_source5_no_ia": 2.87036544762178e-12}

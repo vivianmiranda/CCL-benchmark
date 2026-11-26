@@ -1,0 +1,4 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+{"output": "cocoa_comparison/accuracy/results/20261126/ccl_fid_baseline.npz", "profile": "baseline", "timing": {"cosmology_s": 0.09065379202365875, "tracers_s": 0.33619974995963275, "fastpt_and_spectra_s": 1.1001851668115705, "angular_s": 50.162226791959256, "fourier_total_s": 51.689268625108525, "transform_s": 1.464602791937068, "model_total_s": 53.15387441706844}}

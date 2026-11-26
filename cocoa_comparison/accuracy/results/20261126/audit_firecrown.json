@@ -1,0 +1,22 @@
+{
+  "firecrown_version": "1.16.2",
+  "sources": {
+    "firecrown_1.16.2_two_point.py": {
+      "url": "https://raw.githubusercontent.com/LSSTDESC/firecrown/v1.16.2/firecrown/likelihood/_two_point.py",
+      "sha256": "3ad54c1280695bb91d5797c056650126e0674d7c90da8885d52804b585355651"
+    },
+    "firecrown_1.16.2_theory.py": {
+      "url": "https://raw.githubusercontent.com/LSSTDESC/firecrown/v1.16.2/firecrown/models/two_point/_theory.py",
+      "sha256": "37411a094cfb08e87d304b42b291c7527c689128a8f44457cbae54e090c24f3b"
+    }
+  },
+  "forecast_factory": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/firecrown_3x2pt_forecast/forecast_3x2pt.py",
+  "factory_sha256": "49e295855116311a04ac20f57b1261ea320617edc0d97a6b287daa8c8676f523",
+  "factory_sets_int_options": false,
+  "two_point_default_int_options": null,
+  "theory_preserves_int_options": true,
+  "absent_options_angular_cl_kwargs": {},
+  "ccl_l_limber_default": -1,
+  "conclusion": "The posted factory uses the all-Limber CCL default for gg and ggl; RSD does not enable non-Limber.",
+  "scope": "Source audit; the reported runtime environment was not independently reproduced."
+}

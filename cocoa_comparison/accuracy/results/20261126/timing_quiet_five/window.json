@@ -1,0 +1,27 @@
+{
+  "start_epoch": 1795715335.6332958,
+  "deadline_epoch": 1795716165.6332958,
+  "completed": [
+    "cocoa_cfastpt_real_1",
+    "cocoa_cfastpt_fourier_1",
+    "cocoa_cfastpt_real_4",
+    "cocoa_cfastpt_fourier_4",
+    "cocoa_cfastpt_real_8",
+    "cocoa_cfastpt_fourier_8",
+    "ccl_both_8",
+    "ccl_both_4",
+    "ccl_both_1",
+    "cocoa_fastpt_real_1",
+    "cocoa_fastpt_fourier_1",
+    "cocoa_fastpt_real_4",
+    "cocoa_fastpt_fourier_4",
+    "cocoa_fastpt_real_8",
+    "cocoa_fastpt_fourier_8"
+  ],
+  "interrupted": null,
+  "samples_per_row": 5,
+  "warmups": 2,
+  "preliminary": true,
+  "fourier_scope": "CCL intermediate Fourier stage on the real transform grid",
+  "end_epoch": 1795715989.603595
+}

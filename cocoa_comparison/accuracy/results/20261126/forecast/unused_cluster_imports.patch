@@ -1,0 +1,26 @@
+--- original/likelihood/__init__.py
++++ isolated/likelihood/__init__.py
+@@ -28,13 +28,6 @@
+     - :mod:`factories`: Factory functions for creating likelihood components
+ """
+ 
+-from firecrown.likelihood._binned_cluster import BinnedCluster
+-from firecrown.likelihood._binned_cluster_number_counts import (
+-    BinnedClusterNumberCounts,
+-)
+-from firecrown.likelihood._binned_cluster_number_counts_shear import (
+-    BinnedClusterShearProfile,
+-)
+ from firecrown.likelihood._cmb import (
+     CMBConvergence,
+     CMBConvergenceArgs,
+@@ -80,9 +73,6 @@
+     "PointMassData",
+     "TwoPoint",
+     "TwoPointFactory",
+-    "BinnedCluster",
+-    "BinnedClusterNumberCounts",
+-    "BinnedClusterShearProfile",
+     "Supernova",
+     "Source",
+     "SourceGalaxy",

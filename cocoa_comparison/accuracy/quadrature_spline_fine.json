@@ -1,0 +1,10 @@
+{
+  "linear_reference": "lens_pivot",
+  "kernel_samples": 1024,
+  "limber_method": "spline",
+  "limber_rule": 6,
+  "limber_epsrel": 0.0000001,
+  "integration_epsrel": 0.0000001,
+  "dchi_integration": 0.25,
+  "dlogk_integration": 0.00125
+}

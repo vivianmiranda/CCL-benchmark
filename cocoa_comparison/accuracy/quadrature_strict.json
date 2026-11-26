@@ -1,0 +1,6 @@
+{
+  "linear_reference": "lens_pivot",
+  "limber_rule": 6,
+  "limber_epsrel": 0.000001,
+  "integration_epsrel": 0.000001
+}

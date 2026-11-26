@@ -1,0 +1,9 @@
+{
+  "original_sha256": "fe1ff117c61cb561fa4667deef26b95c40ce6028dcacf73904080510ab638edf",
+  "patched_sha256": "8a3a64d56bd38393e486d50022de148bba727f1ea136eb028b5dddd48ce119ed",
+  "removed_imports": [
+    "BinnedCluster",
+    "BinnedClusterNumberCounts",
+    "BinnedClusterShearProfile"
+  ]
+}

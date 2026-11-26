@@ -1,0 +1,56 @@
+{
+  "strict": {
+    "ee": {
+      "max_pair_relative_l2": 3.6090605668595656e-07,
+      "max_absolute_difference_over_largest_signal": 3.92846981208323e-07
+    },
+    "bb": {
+      "max_pair_relative_l2": 4.381954026397234e-06,
+      "max_absolute_difference_over_largest_signal": 4.556212933942536e-08
+    },
+    "gs": {
+      "max_pair_relative_l2": 3.3596061449125847e-07,
+      "max_absolute_difference_over_largest_signal": 4.1467019706886e-07
+    },
+    "gg": {
+      "max_pair_relative_l2": 2.586898843565232e-07,
+      "max_absolute_difference_over_largest_signal": 1.4471689780179467e-07
+    }
+  },
+  "spline": {
+    "ee": {
+      "max_pair_relative_l2": 3.6516019205704833e-07,
+      "max_absolute_difference_over_largest_signal": 3.6377187663542417e-07
+    },
+    "bb": {
+      "max_pair_relative_l2": 0.0032845758997187818,
+      "max_absolute_difference_over_largest_signal": 7.513881800774238e-07
+    },
+    "gs": {
+      "max_pair_relative_l2": 1.004776328207917e-06,
+      "max_absolute_difference_over_largest_signal": 4.146990999108974e-07
+    },
+    "gg": {
+      "max_pair_relative_l2": 1.3541436188678036e-06,
+      "max_absolute_difference_over_largest_signal": 2.2573969060404185e-07
+    }
+  },
+  "spline_fine": {
+    "ee": {
+      "max_pair_relative_l2": 3.655888430874394e-07,
+      "max_absolute_difference_over_largest_signal": 3.856557146051904e-07
+    },
+    "bb": {
+      "max_pair_relative_l2": 8.268177830864188e-05,
+      "max_absolute_difference_over_largest_signal": 5.530416449618546e-08
+    },
+    "gs": {
+      "max_pair_relative_l2": 3.3585845405905614e-07,
+      "max_absolute_difference_over_largest_signal": 4.1467019706886e-07
+    },
+    "gg": {
+      "max_pair_relative_l2": 2.5643668159148333e-07,
+      "max_absolute_difference_over_largest_signal": 1.434733185117302e-07
+    }
+  }
+}

@@ -1,0 +1,40 @@
+Processes: 554 total, 3 running, 551 sleeping, 3455 threads
+2026/11/26 13:13:42
+Load Avg: 2.40, 2.20, 3.11
+CPU usage: 11.49% user, 8.55% sys, 79.95% idle
+SharedLibs: 507M resident, 94M data, 31M linkedit.
+MemRegions: 425014 total, 5165M resident, 146M private, 2503M shared.
+PhysMem: 27G used (3385M wired, 9853M compressor), 4045M unused.
+VM: 235T vsize, 4316M framework vsize, 3706560(0) swapins, 6875880(0) swapouts.
+Networks: packets: 85667611/41G in, 213931410/259G out.
+Disks: 339360122/10T read, 83242638/3095G written.
+
+PID    COMMAND          %CPU TIME     #TH
+99685  claude           0.0  26:13.35 1
+99682  sed              0.0  00:00.00 1
+99681  tail             0.0  01:15.40 1
+98853  IDriveDaemon     0.0  44:02.96 20
+98312  UserNotification 0.0  00:07.39 3
+98134  plugin_host-3.8  0.0  00:04.04 4
+98133  plugin_host-3.3  0.0  00:01.43 3
+98127  crash_handler    0.0  00:00.45 4
+Processes: 554 total, 3 running, 551 sleeping, 3439 threads
+2026/11/26 13:13:43
+Load Avg: 2.29, 2.18, 3.10
+CPU usage: 9.49% user, 2.2% sys, 88.48% idle
+SharedLibs: 507M resident, 94M data, 31M linkedit.
+MemRegions: 425014 total, 5165M resident, 146M private, 2503M shared.
+PhysMem: 27G used (3383M wired, 9853M compressor), 4125M unused.
+VM: 235T vsize, 4316M framework vsize, 3706560(0) swapins, 6875880(0) swapouts.
+Networks: packets: 85667629/41G in, 213931422/259G out.
+Disks: 339360122/10T read, 83242640/3095G written.
+
+PID    COMMAND          %CPU TIME     #TH
+49018  python3.12       79.0 01:12.46 1/1
+152    WindowServer     13.3 72:36:59 21
+49140  top              5.0  00:00.40 1/1
+16864  iTerm2           4.3  20:40:38 9
+0      kernel_task      3.0  40:17:38 801/12
+3290   Codex (Aperitif  2.0  08:44:40 26
+3237   Codex (Aperitif) 1.9  04:33:56 30
+38408  claude           1.6  47:45.68 24

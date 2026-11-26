@@ -1,0 +1,92 @@
+[
+  {
+    "threads": 1,
+    "point": "fid",
+    "delta_chi2": 0.0038937849197037506,
+    "passes": true
+  },
+  {
+    "threads": 1,
+    "point": "omm_lo",
+    "delta_chi2": 0.003465897887089906,
+    "passes": true
+  },
+  {
+    "threads": 1,
+    "point": "omm_hi",
+    "delta_chi2": 0.00622543860473776,
+    "passes": true
+  },
+  {
+    "threads": 1,
+    "point": "ns_lo",
+    "delta_chi2": 0.0040045471268415535,
+    "passes": true
+  },
+  {
+    "threads": 1,
+    "point": "ns_hi",
+    "delta_chi2": 0.003794131271532556,
+    "passes": true
+  },
+  {
+    "threads": 4,
+    "point": "fid",
+    "delta_chi2": 0.0038937849197037506,
+    "passes": true
+  },
+  {
+    "threads": 4,
+    "point": "omm_lo",
+    "delta_chi2": 0.003465897887089906,
+    "passes": true
+  },
+  {
+    "threads": 4,
+    "point": "omm_hi",
+    "delta_chi2": 0.00622543860473776,
+    "passes": true
+  },
+  {
+    "threads": 4,
+    "point": "ns_lo",
+    "delta_chi2": 0.0040045471268415535,
+    "passes": true
+  },
+  {
+    "threads": 4,
+    "point": "ns_hi",
+    "delta_chi2": 0.003794131271532556,
+    "passes": true
+  },
+  {
+    "threads": 8,
+    "point": "fid",
+    "delta_chi2": 0.0038937849197037506,
+    "passes": true
+  },
+  {
+    "threads": 8,
+    "point": "omm_lo",
+    "delta_chi2": 0.003465897887089906,
+    "passes": true
+  },
+  {
+    "threads": 8,
+    "point": "omm_hi",
+    "delta_chi2": 0.00622543860473776,
+    "passes": true
+  },
+  {
+    "threads": 8,
+    "point": "ns_lo",
+    "delta_chi2": 0.0040045471268415535,
+    "passes": true
+  },
+  {
+    "threads": 8,
+    "point": "ns_hi",
+    "delta_chi2": 0.003794131271532556,
+    "passes": true
+  }
+]

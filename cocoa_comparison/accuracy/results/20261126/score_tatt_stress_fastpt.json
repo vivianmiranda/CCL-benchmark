@@ -1,0 +1,123 @@
+{
+  "threshold": 0.2,
+  "retained_points": 959,
+  "metric": "(candidate-reference)^T C_masked^-1 (candidate-reference)",
+  "real_space": {
+    "delta_chi2": 2.4869362118936156e-06,
+    "passes": true,
+    "per_probe_zero_other_residuals": {
+      "xip": 2.137611216685811e-06,
+      "xim": 1.8293402549027873e-06,
+      "gs": 7.653628838466211e-07,
+      "gg": 0.0
+    }
+  },
+  "fourier": {
+    "ee": {
+      "ell_min": 2.0,
+      "ell_max": 65000.0,
+      "samples": 1898,
+      "max_absolute_difference": 3.097612170483487e-14,
+      "per_pair_relative_l2": [
+        5.006264023882346e-06,
+        3.27307630053137e-06,
+        3.9684458842163474e-06,
+        4.501777301020212e-06,
+        4.98300600031571e-06,
+        7.372081690671331e-07,
+        5.763245388952031e-07,
+        7.482048216286914e-07,
+        9.344624842537217e-07,
+        2.049527860826495e-07,
+        2.1116667727700184e-07,
+        3.217448709147741e-07,
+        6.796002775937537e-08,
+        9.858605371440573e-08,
+        2.3171597390195003e-08
+      ]
+    },
+    "bb": {
+      "ell_min": 2.0,
+      "ell_max": 65000.0,
+      "samples": 1898,
+      "max_absolute_difference": 1.826769401371528e-14,
+      "per_pair_relative_l2": [
+        1.3531188275297367e-05,
+        1.304941231987055e-05,
+        1.2756807689004797e-05,
+        1.2552296653294178e-05,
+        1.2333604157351756e-05,
+        1.270134097354333e-05,
+        1.2450707624795136e-05,
+        1.2283680780048492e-05,
+        1.2161696790354325e-05,
+        1.2255956692263706e-05,
+        1.2122463989809392e-05,
+        1.2019966155599663e-05,
+        1.200157137605747e-05,
+        1.1940566042076132e-05,
+        1.18909367854984e-05
+      ]
+    },
+    "gs": {
+      "ell_min": 2.0,
+      "ell_max": 65000.0,
+      "samples": 1898,
+      "max_absolute_difference": 2.2103402357208324e-12,
+      "per_pair_relative_l2": [
+        2.3548394558649694e-05,
+        6.479212471021503e-07,
+        5.780087544914057e-09,
+        2.4175378730610957e-12,
+        0.0,
+        2.012065060909957e-05,
+        1.7232412458580955e-05,
+        4.793857331396708e-07,
+        2.1198366905274893e-09,
+        5.155156762416416e-15,
+        8.770092351977281e-06,
+        2.8576119696239434e-05,
+        6.639440143055938e-06,
+        1.2111024012587937e-07,
+        1.9375846821303893e-11,
+        1.0363113982291167e-07,
+        1.2250848527475302e-05,
+        4.8953145553292e-05,
+        1.677059427728183e-06,
+        3.522028305841457e-09,
+        2.3570035441241235e-12,
+        1.3981778577867808e-07,
+        1.2212770141675905e-05,
+        1.3594602400535227e-05,
+        1.3503491851923277e-07
+      ]
+    },
+    "gg": {
+      "ell_min": 2.0,
+      "ell_max": 65000.0,
+      "samples": 1898,
+      "max_absolute_difference": 0.0,
+      "per_pair_relative_l2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "files": {
+    "reference": {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/cocoa_tatt_stress_frozen_cfastpt.npz",
+      "sha256": "882abe44289d6e428bfb7ac43d52284297873bb19cd9c4ac5bbd219c61565ac3"
+    },
+    "candidate": {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/cocoa_tatt_stress_frozen_fastpt.npz",
+      "sha256": "8fbc0444fa62ae8f298fb76d8f70363272f6a0662634bc348371129cb32b574a"
+    },
+    "covariance": {
+      "path": "/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL-benchmark/cocoa_comparison/accuracy/results/20261126/cocoa_tatt_stress_frozen_cfastpt.npz",
+      "sha256": "882abe44289d6e428bfb7ac43d52284297873bb19cd9c4ac5bbd219c61565ac3"
+    }
+  }
+}

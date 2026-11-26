@@ -1,0 +1,42 @@
+annotated-doc==0.0.7
+annotated-types==0.8.0
+astropy==8.0.3
+astropy-iers-data==0.2026.11.23.0.35.53
+camb @ file:///Users/runner/miniforge3/conda-bld/camb_1762789676544/work
+clmm==1.16.10
+contourpy @ file:///Users/runner/miniforge3/conda-bld/bld/rattler-build_contourpy_1769156157/work
+cycler @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_cycler_1764466758/work
+fast-pt @ file:///home/conda/feedstock_root/build_artifacts/fast-pt_1790253691936/work
+firecrown @ https://github.com/LSSTDESC/firecrown/archive/refs/tags/v1.16.2.tar.gz#sha256=86437205f3ec2214608f789d65f74eced7056a80cfd866b9ac10b49ddee1ce87
+fonttools @ file:///Users/runner/miniforge3/conda-bld/fonttools_1776708245347/work
+gmpy2 @ file:///Users/runner/miniforge3/conda-bld/gmpy2_1773245168083/work
+kiwisolver @ file:///Users/runner/miniforge3/conda-bld/bld/rattler-build_kiwisolver_1773067215/work
+lsstdesc-crow==1.0.12
+markdown-it-py==4.3.0
+matplotlib==3.10.9
+mdurl==0.1.2
+mpmath @ file:///home/conda/feedstock_root/build_artifacts/mpmath_1773661943568/work
+munkres==1.1.4
+numpy==2.3.5
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1777103621/work
+pillow @ file:///Users/runner/miniforge3/conda-bld/bld/rattler-build_pillow_1775060469/work
+pyccl @ file:///Users/runner/miniforge3/conda-bld/pyccl_1775696006894/work
+pydantic==2.14.4
+pydantic_core==2.50.5
+pyerfa==2.0.1.5
+Pygments==2.21.0
+pyparsing @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pyparsing_1769003998/work
+python-dateutil @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_python-dateutil_1751104122/work
+PyYAML @ file:///Users/runner/miniforge3/conda-bld/pyyaml_1770223459631/work
+rich==15.0.0
+sacc==2.4
+scipy @ file:///Users/runner/miniforge3/conda-bld/scipy-split_1771879268266/work/dist/scipy-1.17.1-cp312-cp312-macosx_11_0_arm64.whl#sha256=2a58ef7f13308c8e4b5dba4897a92c7df6c80d681c6a2a8661b6a0ca68eca564
+setuptools==82.0.1
+shellingham==1.5.4
+six @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_six_1753199211/work
+sympy @ file:///home/conda/feedstock_root/build_artifacts/sympy_1771952240620/work
+typer==0.29.3
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+unicodedata2 @ file:///Users/runner/miniforge3/conda-bld/unicodedata2_1770909247161/work
+wheel==0.47.0

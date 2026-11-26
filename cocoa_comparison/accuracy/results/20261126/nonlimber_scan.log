@@ -1,0 +1,16 @@
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+native_2000 ell20 gs(l1,s5), gg(l1), percent: 0.03118201108194274 0.03322778909480295
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+pivot_2000 ell20 gs(l1,s5), gg(l1), percent: -0.0032205102898141824 -0.0008416031756497411
+/Users/vivianmiranda/data/COCOA/november2026/code_comparison/CCL/pyccl/errors.py:22: CCLWarning: chi_min must be greater than zero.Setting to default 1e-6 Mpc.
+  warnings_builtin.warn(*args, **kwargs)
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+pivot_4000_kernel1024 ell20 gs(l1,s5), gg(l1), percent: 0.005255538713888619 -0.0008472314533602976
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+pivot_2000_chimin_kernel1024 ell20 gs(l1,s5), gg(l1), percent: 0.0052574098838409355 -0.0008555609453897439
+Warning: to_do list is no longer needed for FAST-PT initialization. Terms will now be calculated as needed. It may still be used to pre-compute matrices for faster initial runs.
+pivot_8000_chimin_kernel2048 ell20 gs(l1,s5), gg(l1), percent: 0.005655674996951632 -0.0008622670556790446

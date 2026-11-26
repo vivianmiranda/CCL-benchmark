@@ -1,0 +1,14 @@
+{
+  "start_epoch": 1795714765.857471,
+  "deadline_epoch": 1795715545.857471,
+  "completed": [
+    "cocoa_cfastpt_real_1"
+  ],
+  "interrupted": null,
+  "samples_per_row": 2,
+  "warmups": 2,
+  "preliminary": true,
+  "fourier_scope": "CCL intermediate Fourier stage on the real transform grid",
+  "discarded": true,
+  "reason": "Superseded by user requirement: average five evaluations"
+}
