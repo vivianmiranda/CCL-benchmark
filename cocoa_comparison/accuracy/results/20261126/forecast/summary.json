@@ -2222,6 +2222,7 @@
     1999,
     2000
   ],
-  "scope": "540 original forecast bandpowers and original covariance; full model difference",
-  "timing_boundary": "Original includes EH/halofit and likelihood; accurate CCL includes FASTPT but excludes external CAMB and likelihood"
+  "scope": "540 Firecrown tester bandpowers and its covariance; full model difference between two CCL configurations",
+  "interpretation": "The tester factory is not treated as CCL-recommended defaults. The 0.2 numerical agreement target applies to the matched benchmark CCL-CoCoA calculation.",
+  "timing_boundary": "Firecrown tester includes EH/halofit and likelihood; benchmark CCL TATT includes FASTPT but excludes external CAMB and likelihood"
 }

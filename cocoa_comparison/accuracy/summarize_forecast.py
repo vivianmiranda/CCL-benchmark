@@ -64,29 +64,31 @@ def main():
     report=dict(fiducial_delta_chi2=fid,timing=rows,cocoa_timing=native_rows,
         accuracy_all_timed_vectors=accuracy,inputs_sha256=inputs,
         accurate_ell_grid=original['ell'][(original['ell']>=2)&np.any(original['weights']!=0,axis=0)].tolist(),
-        scope='540 original forecast bandpowers and original covariance; full model difference',
-        timing_boundary='Original includes EH/halofit and likelihood; accurate CCL includes FASTPT but excludes external CAMB and likelihood')
+        scope='540 Firecrown tester bandpowers and its covariance; full model difference between two CCL configurations',
+        interpretation='The tester factory is not treated as CCL-recommended defaults. The 0.2 numerical agreement target applies to the matched benchmark CCL-CoCoA calculation.',
+        timing_boundary='Firecrown tester includes EH/halofit and likelihood; benchmark CCL TATT includes FASTPT but excludes external CAMB and likelihood')
     (root/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     lines=['| calculation | Δχ² vs strict CoCoA | 1 thread (s) | 4 threads (s) | 8 threads (s) |',
            '|---|---:|---:|---:|---:|']
-    for name,key,chi in [('Original forecast','original_mean_s',fid['original_vs_high_cocoa']),
-                         ('Good-accuracy CCL + FAST-PT','good_ccl_mean_s',fid['good_ccl_vs_high_cocoa'])]:
+    for name,key,chi in [('Firecrown tester (as configured)','original_mean_s',fid['original_vs_high_cocoa']),
+                         ('Benchmark TATT preset (CCL + FAST-PT)','good_ccl_mean_s',fid['good_ccl_vs_high_cocoa'])]:
         lines.append(f'| {name} | {chi:.6g} | '+' | '.join(f'{r[key]:.5f}' for r in rows)+' |')
-    (root/'summary.md').write_text('\n'.join(lines)+'\n\nDirect original versus good-accuracy CCL: Δχ² = '+f"{fid['original_vs_good_ccl']:.6f}.\n")
+    (root/'summary.md').write_text('\n'.join(lines)+'\n\nDirect Firecrown tester versus benchmark TATT: Δχ² = '+f"{fid['original_vs_good_ccl']:.6f}.\n\n"+report['interpretation']+'\n')
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     fig,axes=plt.subplots(1,2,figsize=(11,4),layout='constrained')
-    for label,key,color in [('Original forecast','original_mean_s','#d88422'),('Good accuracy + FAST-PT','good_ccl_mean_s','#2566a1')]:
+    for label,key,color in [('Firecrown tester','original_mean_s','#d88422'),('Benchmark TATT + FAST-PT','good_ccl_mean_s','#2566a1')]:
         axes[0].plot([r['threads'] for r in rows],[r[key] for r in rows],'o-',label=label,color=color)
     axes[0].set(yscale='log',xticks=[1,4,8],xlabel='OpenMP threads',ylabel='Seconds per model (mean of five)',title='Same 540 bandpowers, same M2 Pro')
     axes[0].legend(); axes[0].grid(alpha=.2)
     values=[fid['original_vs_high_cocoa'],fid['good_ccl_vs_high_cocoa']]
-    axes[1].bar(['Original forecast','Good-accuracy CCL'],values,color=['#d88422','#2566a1'])
-    axes[1].axhline(.2,color='black',linestyle='--',label='Target 0.2')
+    axes[1].bar(['Firecrown tester','Benchmark CCL TATT'],values,color=['#d88422','#2566a1'])
+    axes[1].axhline(.2,color='black',linestyle='--',label='Benchmark target 0.2')
     for i,value in enumerate(values): axes[1].text(i,value*1.3,f'{value:.4g}',ha='center')
-    axes[1].set(yscale='log',ylim=(.01,2000),ylabel=r'$\Delta\chi^2$ against strict CoCoA',title='Original forecast covariance')
+    axes[1].set(yscale='log',ylim=(.01,2000),ylabel=r'$\Delta\chi^2$ against strict CoCoA',title='Firecrown tester covariance')
     axes[1].legend(); axes[1].grid(axis='y',alpha=.2)
+    fig.suptitle('Two CCL configurations; the tester is not presented as CCL-recommended defaults',fontsize=10)
     fig.savefig(root/'comparison.png',dpi=180)
     print((root/'summary.md').read_text())
 

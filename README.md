@@ -2,26 +2,33 @@
 
 This benchmark compares the adjacent CoCoA/CosmoLike build with DESC-CCL
 PR #1296 for cosmic shear, galaxy–galaxy lensing (ggl), and galaxy clustering
-(gg). It includes a replay on the original Firecrown forecast bandpowers and
+(gg). It includes a replay on the Firecrown tester’s forecast bandpowers and
 a shared-input comparison on the LSST Y1 full Fourier grid and real-space
 data vector.
 
-## Original forecast versus good accuracy
+## Firecrown tester versus benchmark TATT preset
 
-Both calculations use the original forecast's **540 Fourier bandpowers**
-from 15 shear EE, 7 ggl, and 5 gg spectra with 20 windows each. The accuracy
+This compares the specific factory in
+[`LSSTDESC/firecrown_3x2pt_forecast`](https://github.com/LSSTDESC/firecrown_3x2pt_forecast/blob/5df4c7ba27ea524e55c494f2010dd269b1ba5ca0/forecast_3x2pt.py)
+with this benchmark's validated TATT preset. **Both calculations use CCL.**
+The tester's choices are not presented as CCL's recommended defaults, and
+this comparison does not assess those recommendations.
+
+Both calculations use the tester's **540 Fourier bandpowers**
+from 15 shear EE, 7 ggl, and 5 gg spectra with 20 windows each. The Δχ²
 column uses the forecast SACC covariance at the fiducial cosmology and the
 strict CoCoA reference from the LSST Y1 test harness.
 
 | Calculation | Δχ² vs strict CoCoA | 1 thread (s) | 4 threads (s) | 8 threads (s) |
 |---|---:|---:|---:|---:|
-| Original Firecrown forecast | 535.787902 | 1.35880 | 0.46681 | 0.32062 |
-| Good-accuracy CCL + FAST-PT | 0.0324528 | 36.12686 | 15.31081 | 11.89604 |
+| Firecrown tester (as configured) | 535.787902 | 1.35880 | 0.46681 | 0.32062 |
+| Benchmark TATT preset (CCL + FAST-PT) | 0.0324528 | 36.12686 | 15.31081 | 11.89604 |
 
-The direct original-versus-good-accuracy CCL difference is **Δχ² =
-529.095853**, with a target of **0.2**. The original forecast uses linear
+The direct tester-versus-benchmark difference is **Δχ² = 529.095853**.
+The **0.2** numerical agreement target applies to the matched benchmark
+CCL–CoCoA calculation. The Firecrown tester uses linear
 alignment (NLA), all-Limber projection, and Eisenstein–Hu plus halofit.
-Good-accuracy CCL uses exported CAMB tables, tidal alignment and tidal
+The benchmark TATT preset uses exported CAMB tables, tidal alignment and tidal
 torquing (TATT), and non-Limber gg and ggl. The reported difference combines
 the physics and numerical settings of the complete models.
 [Forecast setup and parameter mapping](cocoa_comparison/accuracy/FORECAST.md).
@@ -33,8 +40,8 @@ one thread. Imports, disk reads, and saving predictions are outside the timers.
 
 | Timer | Work included |
 |---|---|
-| Original Firecrown | Evaluation of the original factory's likelihood, including Eisenstein–Hu/halofit preparation, parameter updates, spectra, bandpower windows, and the likelihood quadratic. Factory construction and reset are outside the timer. |
-| Good-accuracy CCL | Calculator construction from in-memory CAMB tables, tracers, Python FAST-PT, spectra, and bandpower windows. CAMB generation and the likelihood quadratic are outside the timer. |
+| Firecrown tester | Evaluation of the original factory's likelihood, including Eisenstein–Hu/halofit preparation, parameter updates, spectra, bandpower windows, and the likelihood quadratic. Factory construction and reset are outside the timer. |
+| Benchmark TATT preset | Calculator construction from in-memory CAMB tables, tracers, Python FAST-PT, spectra, and bandpower windows. CAMB generation and the likelihood quadratic are outside the timer. |
 | Native CoCoA forecast | Native projection, CFASTPT, bandpower windows, and the likelihood quadratic. The CAMB-inclusive posterior evaluation is recorded separately. |
 
 Native CoCoA at the frozen timing preset takes **2.99310 / 0.92383 /
@@ -43,14 +50,14 @@ Native CoCoA at the frozen timing preset takes **2.99310 / 0.92383 /
 accuracy reference. CoCoA computes all 25 ggl pairs internally before
 selecting the 7 forecast pairs.
 
-The forecast replay retains Firecrown's sparse logarithmic multipole
-interpolation. The good-accuracy calculation evaluates every integer
+The tester replay retains Firecrown's sparse logarithmic multipole
+interpolation. The benchmark TATT calculation evaluates every integer
 multipole with a nonzero window weight from 20 to 2000 before applying the
 windows. Its runtime gives the cost of that validated preset. The benchmark
 leaves open how much the grid can be thinned while satisfying the 0.2 target.
 [Individual timings, saved vectors and numerical checks](cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
 
-![Original Firecrown and good-accuracy CCL timing and accuracy on 540 bandpowers](cocoa_comparison/accuracy/results/20261126/forecast/comparison.png)
+![Firecrown tester and benchmark TATT configurations on 540 bandpowers](cocoa_comparison/accuracy/results/20261126/forecast/comparison.png)
 
 ## LSST Y1 full-grid Fourier and real space
 
@@ -221,8 +228,8 @@ preset. [Formula and controlled comparisons](cocoa_comparison/accuracy/README.md
    score the timed vectors. [Five-evaluation timing commands](cocoa_comparison/accuracy/README.md#reproduce-the-five-evaluation-timing-matrix).
 
 The results catalog indexes the saved inputs, vectors, logs, control experiments,
-and figures. The Firecrown source audit records the original pair list,
-all-Limber default, and versioned sources.
+and figures. The Firecrown source audit records the tester’s pair list, its all-Limber
+projection through the pinned API, and versioned sources.
 [Results catalog](cocoa_comparison/accuracy/results/20261126/README.md) ·
 [Firecrown source audit](cocoa_comparison/accuracy/results/20261126/audit_firecrown.json).
 

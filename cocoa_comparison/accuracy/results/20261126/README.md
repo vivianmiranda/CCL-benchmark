@@ -51,13 +51,15 @@ from the timing table.
 
 ## Forecast bandpowers
 
-The forecast archive uses the original Firecrown factory's 540 bandpowers,
+The forecast archive uses the Firecrown tester factory's 540 bandpowers,
 windows and covariance. Its fiducial Δχ² is 535.787902 against high-accuracy
-CoCoA TATT. Good-accuracy CCL TATT scores 0.0324528 against that reference.
-The direct original-to-TATT CCL comparison gives 529.095853. The
+CoCoA TATT. The benchmark CCL TATT preset scores 0.0324528 against that reference.
+The direct tester-to-benchmark CCL comparison gives 529.095853. The
 [forecast timing table](forecast/summary.md) uses five cosmologies after
 two warm-ups for this workload.
 [Forecast vectors, samples and covariance checks](forecast/summary.json).
+Both configurations use CCL; the tester is not treated as CCL’s recommended
+default configuration. These are full model differences.
 
 - The `original_{1,4,8}.npz` files contain the original predictions,
   windows, tracers, covariance and observed mean from the input SACC.
@@ -65,7 +67,7 @@ two warm-ups for this workload.
   contain the TATT predictions used for timing. The high-accuracy CoCoA
   reference is [`cocoa_high/point0.npz`](forecast/cocoa_high/point0.npz).
 - The versioned [Firecrown source audit](audit_firecrown.json) records
-  the all-Limber default. Environment files include the
+  how the tester reaches the pinned API’s all-Limber default. Environment files include the
   [package list](forecast_requirements.txt), [cluster import diff](forecast/unused_cluster_imports.patch)
   and [NumCosmo import diff](forecast/unused_nz_generator_imports.patch).
 
