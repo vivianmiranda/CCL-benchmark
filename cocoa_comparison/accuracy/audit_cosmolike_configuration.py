@@ -14,7 +14,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 COCOA = HERE.parents[2] / "cocoa" / "Cocoa"
-RESULTS = HERE / "results/20261126"
+RESULTS = HERE.parents[1] / "archive/cocoa_comparison/accuracy/results/20261126"
 CORE = "external_modules/code/cosmolike_core"
 LSST = "projects/lsst_y1"
 REPOSITORIES = {"cocoa": ".", "cosmolike_core": CORE, "lsst_y1": LSST}

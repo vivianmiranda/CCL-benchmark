@@ -27,7 +27,7 @@ start = time.time(); deadline = start+a.seconds
 state = dict(start_epoch=start, deadline_epoch=deadline, completed=[], interrupted=None,
              samples_per_row=5, warmups=2, preliminary=True,
              fourier_scope='CCL intermediate Fourier stage on the real transform grid')
-with np.load(s/'results/20261126/ccl_fid_matched_high_inputs.npz') as z:
+with np.load(s.parents[1]/'archive/cocoa_comparison/accuracy/results/20261126/ccl_fid_matched_high_inputs.npz') as z:
     np.savetxt(out/'fourier_ell.txt', z['ell'], fmt='%.17g')
 jobs = []
 for threads in (1,4,8):

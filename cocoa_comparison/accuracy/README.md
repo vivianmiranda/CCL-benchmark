@@ -3,7 +3,7 @@
 The LSST Y1 benchmark compares the full-grid Fourier spectra and masked
 real-space predictions of CCL PR #1296 and CoCoA. The matched CCL preset gives
 **Δχ² = 0.00208736496** against high-accuracy CoCoA on all **959** retained
-M1 entries. The [result archive](results/20261126/README.md) contains the
+M1 entries. The [result archive](../../archive/cocoa_comparison/accuracy/results/20261126/README.md) contains the
 vectors, convergence checks and five-evaluation timing matrix. The
 [Firecrown forecast replay](FORECAST.md) uses the forecast's own 540
 windowed Fourier bandpowers and covariance.
@@ -143,7 +143,7 @@ Both vectors use the same fixed M1 mask and precision. Per-probe entries
 zero the residuals of other probes. Cross-probe covariance terms make
 the full statistic nonadditive. Fourier reports give residual norms on the
 common ell domain. A score below 0.2 passes for the evaluated point.
-The [saved checks](results/20261126/README.md#real-space-accuracy) include
+The [saved checks](../../archive/cocoa_comparison/accuracy/results/20261126/README.md#real-space-accuracy) include
 the matched CCL refinement, frozen-to-high CoCoA comparison, other
 cosmologies and the TATT stress point. Their scope is the tested points.
 
@@ -241,8 +241,8 @@ A nearly zero BB cross-bin tail has a larger fractional residual.
 Across BB, the largest absolute change is 5.53e-8 times the largest
 BB signal in the fine spline control. The full real-space refinement
 also checks the covariance-weighted impact.
-[Quadrature arrays and settings](results/20261126/quadrature_scan/scan.json) ·
-[Convergence summary](results/20261126/quadrature_scan/convergence_summary.json).
+[Quadrature arrays and settings](../../archive/cocoa_comparison/accuracy/results/20261126/quadrature_scan/scan.json) ·
+[Convergence summary](../../archive/cocoa_comparison/accuracy/results/20261126/quadrature_scan/convergence_summary.json).
 
 From the benchmark root in the same CCL shell:
 
@@ -257,7 +257,7 @@ INPUT="$OUT/cocoa_fid_high_cfastpt.npz"
 
 ## Reproduce the five-evaluation timing matrix
 
-The recorded [timing matrix](results/20261126/timing_quiet_five/summary.md)
+The recorded [timing matrix](../../archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/summary.md)
 uses exactly **five distinct cosmologies after two warm-ups** for every
 row at 1, 4 and 8 OpenMP threads, with BLAS fixed at 1. CCL's Fourier
 stage and real-space total come from the same `--space both` evaluation.
@@ -273,11 +273,11 @@ includes CFASTPT. For Python FAST-PT it adds the separate Cobaya
 `fastpt` theory timer to the prediction timer. CAMB generation, the
 likelihood quadratic, disk I/O and imports are outside these timers.
 The timing callbacks can be checked with `time_cocoa.py --validate-only`.
-[Saved callback validation](results/20261126/README.md#files-and-provenance).
+[Saved callback validation](../../archive/cocoa_comparison/accuracy/results/20261126/README.md#files-and-provenance).
 
 Reserve an idle machine and start in the active `code_comparison/cocoa/Cocoa`
 shell. Use the five frozen CFASTPT files from the [export step](#reproduce-and-score-an-accuracy-run),
-or set `OUT="$BENCH/results/20261126"` to use the saved exports.
+or set `OUT="$BENCH/../../archive/cocoa_comparison/accuracy/results/20261126"` to use the saved exports.
 
 ```bash
 BENCH=../../CCL-benchmark/cocoa_comparison/accuracy
@@ -303,8 +303,8 @@ medians, ranges and speedups. Look for `completed_matrix: true` in
 `summary.json` for all 18 timing rows. The score script uses the actual
 timed CCL and CoCoA+CFASTPT real-space vectors. The largest score in the
 recorded matrix was 0.00622544.
-[Timing reports](results/20261126/timing_quiet_five/summary.json) ·
-[Timed-vector scores](results/20261126/timing_quiet_five/accuracy_timed_vectors.json).
+[Timing reports](../../archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/summary.json) ·
+[Timed-vector scores](../../archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/accuracy_timed_vectors.json).
 
 For exploratory runs, `run_timing_matrix.sh` defaults to three passes
 over the supplied points after two warm-ups. Use the five-point reserved
@@ -317,7 +317,7 @@ From `code_comparison/CCL-benchmark`:
 
 ```bash
 BENCH=cocoa_comparison/accuracy
-OUT="$BENCH/results/20261126"
+OUT="$BENCH/../../archive/cocoa_comparison/accuracy/results/20261126"
 .local/bin/python "$BENCH/plot_results.py" \
   "$OUT/cocoa_fid_high_cfastpt.npz" "$OUT/ccl_fid_matched_high_inputs.npz" \
   --output "$OUT/figures/fid_matched_high"
@@ -330,4 +330,4 @@ OUT="$BENCH/results/20261126"
 
 The first command writes `.fourier.png` and `.real.png`. The
 non-Limber figure includes a magnified view of the remaining residual.
-The archive guide documents the [vector layout and metadata](results/20261126/README.md#files-and-provenance).
+The archive guide documents the [vector layout and metadata](../../archive/cocoa_comparison/accuracy/results/20261126/README.md#files-and-provenance).

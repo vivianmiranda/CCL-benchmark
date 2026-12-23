@@ -33,7 +33,7 @@ fiducial under the forecast covariance. The matched CCL–CoCoA TATT
 comparisons pass the 0.2 target at the fiducial, and the actual timed
 CCL vectors also pass against the corresponding frozen CoCoA vectors
 at all five cosmologies and three thread counts.
-[Saved vectors and checks](results/20261126/forecast/summary.json).
+[Saved vectors and checks](../../archive/cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
 
 ## Forecast and reference models
 
@@ -46,7 +46,7 @@ hashes. This documents how that factory reaches the API default; it does
 not establish a recommended production configuration. The local replay
 uses the tester factory itself.
 [Forecast factory](https://github.com/LSSTDESC/firecrown_3x2pt_forecast/blob/5df4c7ba27ea524e55c494f2010dd269b1ba5ca0/forecast_3x2pt.py) ·
-[Source audit](results/20261126/audit_firecrown.json).
+[Source audit](../../archive/cocoa_comparison/accuracy/results/20261126/audit_firecrown.json).
 
 ### Matching the forecast inputs
 
@@ -108,7 +108,7 @@ bandpowers while the work inside the timers differs. The table measures
 these specific presets. The forecast repository's published 0.95 s
 one-thread figure describes its posted measurement.
 [Posted forecast timing](https://github.com/LSSTDESC/firecrown_3x2pt_forecast/blob/5df4c7ba27ea524e55c494f2010dd269b1ba5ca0/RESULTS.md) ·
-[Recorded timing samples](results/20261126/forecast/summary.json).
+[Recorded timing samples](../../archive/cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
 
 ## Reproduce the forecast comparison
 
@@ -140,7 +140,7 @@ The setup script installs Firecrown into `work/forecast_env`. It omits
 unused eager cluster imports and an unused NumCosmo n(z) generator
 import from that isolated environment. It records the installed
 package list and the import-only diffs alongside the saved benchmark
-results. [Recorded import patches](results/20261126/README.md#forecast-bandpowers).
+results. [Recorded import patches](../../archive/cocoa_comparison/accuracy/results/20261126/README.md#forecast-bandpowers).
 
 From `code_comparison/cocoa/Cocoa` in its active Conda environment,
 source `start_cocoa.sh` before exporting the reference and timed points:

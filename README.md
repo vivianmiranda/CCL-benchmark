@@ -57,9 +57,9 @@ interpolation. The benchmark TATT calculation evaluates every integer
 multipole with a nonzero window weight from 20 to 2000 before applying the
 windows. Its runtime gives the cost of that validated preset. The benchmark
 leaves open how much the grid can be thinned while satisfying the 0.2 target.
-[Individual timings, saved vectors and numerical checks](cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
+[Individual timings, saved vectors and numerical checks](archive/cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
 
-![Firecrown tester and benchmark TATT configurations on 540 bandpowers](cocoa_comparison/accuracy/results/20261126/forecast/comparison.png)
+![Firecrown tester and benchmark TATT configurations on 540 bandpowers](archive/cocoa_comparison/accuracy/results/20261126/forecast/comparison.png)
 
 ## LSST Y1 full-grid Fourier and real space
 
@@ -82,7 +82,7 @@ The Fourier workload computes all 45 LSST Y1 pairs (15 shear, 25 ggl and
 and real-space times come from the same evaluation. The first stops after
 the spectra and the second includes the full-sky, theta-bin-averaged transform.
 CoCoA uses its native batch functions for Fourier and its production
-prediction for real space. [Shared Fourier grid](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/fourier_ell.txt).
+prediction for real space. [Shared Fourier grid](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/fourier_ell.txt).
 
 All six rows include the relevant FAST-PT or CFASTPT computation. CCL
 rebuilds its cosmology calculator, tracers, and FAST-PT calculation for each
@@ -94,10 +94,10 @@ The saved real-space CCL and CoCoA+CFASTPT predictions pass Δχ² < 0.2
 at every timed cosmology and thread count, with a maximum of **0.00622544**.
 The timing report also checks the OpenMP runtime's thread count and vector
 consistency across 1/4/8 threads.
-[Individual timings and thread checks](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/summary.json) ·
-[Timed-vector accuracy](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/accuracy_timed_vectors.json).
+[Individual timings and thread checks](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/summary.json) ·
+[Timed-vector accuracy](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/accuracy_timed_vectors.json).
 
-![LSST Y1 full-grid Fourier and real-space timings by OpenMP thread count](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/timing.png)
+![LSST Y1 full-grid Fourier and real-space timings by OpenMP thread count](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/timing.png)
 
 ## Numerical settings
 
@@ -122,7 +122,7 @@ matching the native real-space correction through ℓ = 199. The native
 point-spectrum wrapper instead stops at ℓ = 198. The saved timing matrix
 and its accuracy checks retain their original setting of 198; they have
 not been relabeled as measurements of the refreshed configuration.
-[Multipole conventions](cocoa_comparison/accuracy/results/20261126/october_refresh/README.md#multipole-conventions-in-the-real-space-comparisons).
+[Multipole conventions](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md#multipole-conventions-in-the-real-space-comparisons).
 
 The LSST Y1 matched model uses TATT EE and BB, linear galaxy bias,
 redshift-space distortions in gg, and a ggl split with linear IA in the
@@ -196,9 +196,9 @@ October CCL comparison omitted. With the current exported n(z), its tiny
 positive high-ℓ tail allows the PR transform to evaluate the pair without
 a workaround. This is an input-dependent result, not a fix to CCL. The
 Roman run uses its native ℓ cutoff of 100,000; the LSST run uses 65,000.
-[Saved vectors, exact settings, convergence controls and conventions](cocoa_comparison/accuracy/results/20261126/october_refresh/README.md).
+[Saved vectors, exact settings, convergence controls and conventions](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md).
 
-![Fresh LSST Y1 and Roman-Real NLA/TATT accuracy against CoCoA](cocoa_comparison/accuracy/results/20261126/october_refresh/projection_comparison.png)
+![Fresh LSST Y1 and Roman-Real NLA/TATT accuracy against CoCoA](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/projection_comparison.png)
 
 ### LSST Y1 timing-preset convergence
 
@@ -222,22 +222,22 @@ and the real-space cutoff to 200000, doubles PT k sampling, raises redshift
 and multipole sampling, and tightens quadrature. A separate quadrature scan
 varies adaptive tolerances and tests an independent spline integration.
 These checks quantify numerical sensitivity at the saved points.
-[Convergence reports, settings and saved vectors](cocoa_comparison/accuracy/results/20261126/README.md).
+[Convergence reports, settings and saved vectors](archive/cocoa_comparison/accuracy/results/20261126/README.md).
 
 Python FAST-PT and CFASTPT in the same CoCoA model agree at Δχ² =
 **8.18×10⁻⁹** at the fiducial and **2.49×10⁻⁶** at the TATT stress point.
 The TATT assembly passes its NLA-limit check, and both CoCoA timing
 callbacks reproduce the saved real-space and Fourier exports.
-[Implementation checks](cocoa_comparison/accuracy/results/20261126/README.md#files-and-provenance).
+[Implementation checks](archive/cocoa_comparison/accuracy/results/20261126/README.md#files-and-provenance).
 
 The real-space plot normalizes residuals by marginal standard deviations
 from the masked precision matrix. The Fourier plot illustrates EE, BB,
 ggl, and gg residuals for representative pairs. The saved reports cover
 every pair.
 
-![LSST Y1 matched real-space residuals normalized by marginal standard deviation](cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.real.png)
+![LSST Y1 matched real-space residuals normalized by marginal standard deviation](archive/cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.real.png)
 
-![LSST Y1 matched Fourier spectra and relative residuals with the non-Limber region shaded](cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.fourier.png)
+![LSST Y1 matched Fourier spectra and relative residuals with the non-Limber region shaded](archive/cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.fourier.png)
 
 ### Limber quadrature on the difficult October inputs
 
@@ -266,9 +266,9 @@ The covariance module's density-only gg cross-spectra use a separate
 quadrature: all 15 stress spectra agree within **0.00237%** at 256 nodes
 against their 4,096-node reference. These are different integrands and
 entry points. A node count alone does not establish accuracy.
-[Methods, complete ladders, saved tables and reproduction](cocoa_comparison/accuracy/results/20261126/october_refresh/limber/README.md).
+[Methods, complete ladders, saved tables and reproduction](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/limber/README.md).
 
-![CCL adaptive integration errors and CoCoA gg quadrature convergence](cocoa_comparison/accuracy/results/20261126/october_refresh/quadrature_comparison.png)
+![CCL adaptive integration errors and CoCoA gg quadrature convergence](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/quadrature_comparison.png)
 
 ## The non-Limber reference
 
@@ -296,7 +296,7 @@ the subtraction consistent. At ℓ=20, the clustering example changes from
 and kernel sampling. The figure shows the combined change to the matched
 preset. [Formula and controlled comparisons](cocoa_comparison/accuracy/README.md#the-fkem-anchor-and-the-non-limber-residual).
 
-![Non-Limber clustering and lensing residuals before and after matching the reference](cocoa_comparison/accuracy/results/20261126/figures/nonlimber_before_after.png)
+![Non-Limber clustering and lensing residuals before and after matching the reference](archive/cocoa_comparison/accuracy/results/20261126/figures/nonlimber_before_after.png)
 
 ## Reproduce
 
@@ -320,8 +320,8 @@ preset. [Formula and controlled comparisons](cocoa_comparison/accuracy/README.md
 The results catalog indexes the saved inputs, vectors, logs, control experiments,
 and figures. The Firecrown source audit records the tester’s pair list, its all-Limber
 projection through the pinned API, and versioned sources.
-[Results catalog](cocoa_comparison/accuracy/results/20261126/README.md) ·
-[Firecrown source audit](cocoa_comparison/accuracy/results/20261126/audit_firecrown.json).
+[Results catalog](archive/cocoa_comparison/accuracy/results/20261126/README.md) ·
+[Firecrown source audit](archive/cocoa_comparison/accuracy/results/20261126/audit_firecrown.json).
 
 ## Version provenance
 
@@ -341,12 +341,12 @@ exports and timing reports.
 
 The adjacent CoCoA checkout, its CosmoLike core and LSST Y1 source, and the
 compiled interface match the recorded revisions and binary hash.
-[Native LSST Y1 run metadata](cocoa_comparison/accuracy/results/20261126/timing_quiet_five/cocoa_cfastpt_real_1.json) ·
-[Native forecast run metadata](cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/report.json).
+[Native LSST Y1 run metadata](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/cocoa_cfastpt_real_1.json) ·
+[Native forecast run metadata](archive/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/report.json).
 
 ## Archive
 
-The [current reruns](cocoa_comparison/accuracy/results/20261126/october_refresh/README.md)
+The [current reruns](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md)
 revisit selected accuracy tests with the current build and growth convention.
 The October 2026 study covers LSST Y1 and Roman-Real NLA/TATT comparisons,
 the earlier runtime and growth conventions, and the Limber integration

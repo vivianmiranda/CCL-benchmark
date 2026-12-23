@@ -31,11 +31,11 @@ errors, convergence ladder and native timing tables.
   returns it costs 2.93× and 5.32×. These are warmed angular-spectrum
   timings, not full covariance or MCMC runtimes.
 
-![Quadrature refinement resolves the narrow-input CoCoA error](figures/20261007/narrow_width_0p003__integration_accuracy_convergence.png)
+![Quadrature refinement resolves the narrow-input CoCoA error](../../archive/diagnostics/limber_failure_survey/figures/20261007/narrow_width_0p003__integration_accuracy_convergence.png)
 
-The complete [result archive](results/20261007/publication_manifest.json)
+The complete [result archive](../../archive/diagnostics/limber_failure_survey/results/20261007/publication_manifest.json)
 records input/source hashes, accepted references, unsuccessful controls and
-the preserved failed search attempt. The [timing archive](timing_results/20261007/summary.json)
+the preserved failed search attempt. The [timing archive](../../archive/diagnostics/limber_failure_survey/timing_results/20261007/summary.json)
 includes nine interleaved batch samples per method and separate unmodified
 QAG controls. Production source code is unchanged.
 
@@ -54,7 +54,7 @@ by a search, so their counts do not estimate failure frequency.
 | −0.9777639303 | 0.0 | 0.3300 | −4.07706% | −0.001609% |
 | −0.9719411756 | 0.1 | 0.3300 | −4.10755% | −0.001606% |
 
-![Paired cosmology diagnostics](figures/20261007/pr_original_triangle.png)
+![Paired cosmology diagnostics](../../archive/diagnostics/limber_failure_survey/figures/20261007/pr_original_triangle.png)
 
 ### Redshift-overlap atlas
 
@@ -64,12 +64,12 @@ when cosmology changes; their distance mapping does.
 
 | Figure | Input/bin pairs |
 |---|---|
-| [Page 1](figures/20261007/overlap_error_atlas_01.png) | Narrow width 0.003: 1×1, 1×2, 1×3, 1×4 |
-| [Page 2](figures/20261007/overlap_error_atlas_02.png) | Narrow width 0.003: 1×5, 2×2, 2×3, 2×4 |
-| [Page 3](figures/20261007/overlap_error_atlas_03.png) | Narrow width 0.003: 2×5, 3×3, 3×4, 3×5 |
-| [Page 4](figures/20261007/overlap_error_atlas_04.png) | Narrow width 0.003: 4×4, 4×5, 5×5; width 0.01: 4×5 |
-| [Page 5](figures/20261007/overlap_error_atlas_05.png) | Width 0.03: 4×5; original 4×5; uniform shared peak 1×2 and 2×2 |
-| [Page 6](figures/20261007/overlap_error_atlas_06.png) | Uniform shared peak: 2×3 and primary 4×5 |
+| [Page 1](../../archive/diagnostics/limber_failure_survey/figures/20261007/overlap_error_atlas_01.png) | Narrow width 0.003: 1×1, 1×2, 1×3, 1×4 |
+| [Page 2](../../archive/diagnostics/limber_failure_survey/figures/20261007/overlap_error_atlas_02.png) | Narrow width 0.003: 1×5, 2×2, 2×3, 2×4 |
+| [Page 3](../../archive/diagnostics/limber_failure_survey/figures/20261007/overlap_error_atlas_03.png) | Narrow width 0.003: 2×5, 3×3, 3×4, 3×5 |
+| [Page 4](../../archive/diagnostics/limber_failure_survey/figures/20261007/overlap_error_atlas_04.png) | Narrow width 0.003: 4×4, 4×5, 5×5; width 0.01: 4×5 |
+| [Page 5](../../archive/diagnostics/limber_failure_survey/figures/20261007/overlap_error_atlas_05.png) | Width 0.03: 4×5; original 4×5; uniform shared peak 1×2 and 2×2 |
+| [Page 6](../../archive/diagnostics/limber_failure_survey/figures/20261007/overlap_error_atlas_06.png) | Uniform shared peak: 2×3 and primary 4×5 |
 
 The comparisons distinguish two quantities:
 

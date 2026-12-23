@@ -3,7 +3,7 @@
 This guide reproduces the fixed-point LSST Y1 and Roman-Real comparisons
 with the current compiled CoCoA and CCL PR #1296. The separate [LSST Y1
 benchmark guide](../README.md) describes the performance presets and timing
-runs. [Refresh results](../results/20261126/october_refresh/README.md) ·
+runs. [Refresh results](../../../archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md) ·
 [Archived October study](../../../docs/archive/2026-10.md).
 
 ## Environments and builds
@@ -85,7 +85,7 @@ recomputed from a CCL shell using its saved inputs.
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-archived="$bench/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst"
+archived="$bench/archive/cocoa_comparison/accuracy/results/20261126/october_refresh/lsst"
 "$bench/.local/bin/python" "$refresh/lsst_ccl.py" \
   "$archived/cocoa_tatt_wm09_frozen.npz" "$run/lsst/ccl_tatt_wm09.npz" \
   --high-reference "$archived/cocoa_tatt_wm09_high.npz"
@@ -139,7 +139,7 @@ high-accuracy convergence export uses its own CoCoA settings.
 
 ## Reproduce the Limber tests and combined summary
 
-Follow the [Limber reproduction guide](../results/20261126/october_refresh/limber/README.md#reproduction)
+Follow the [Limber reproduction guide](../../../archive/cocoa_comparison/accuracy/results/20261126/october_refresh/limber/README.md#reproduction)
 to create the `limber` subdirectory alongside `lsst` and `roman`.
 Once all score reports are present, use the CCL shell to generate the
 Markdown and JSON summary.
@@ -153,5 +153,5 @@ execute this from the repository root. The manifest covers this refresh's
 scripts, tables, vectors, reports, logs and figures.
 
 ```bash
-shasum -a 256 -c cocoa_comparison/accuracy/results/20261126/october_refresh/SHA256SUMS
+(cd archive && shasum -a 256 -c cocoa_comparison/accuracy/results/20261126/october_refresh/SHA256SUMS)
 ```

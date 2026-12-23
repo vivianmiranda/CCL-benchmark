@@ -6,7 +6,7 @@ CosmoLike core, and LSST Y1 revisions, compiled interface, test helper,
 and frozen manifest. The five forecast reports also match the core
 revision and binary. These checks found no configuration change requiring
 new timings or accuracy measurements for the November results.
-[Saved source and configuration audit](../cocoa_comparison/accuracy/results/20261126/source_configuration_audit.json)
+[Saved source and configuration audit](../archive/cocoa_comparison/accuracy/results/20261126/source_configuration_audit.json)
 
 ## Frozen and high references
 

@@ -20,7 +20,7 @@ CCL = REPO.parent / "CCL"
 COCOA = REPO.parent / "cocoa" / "Cocoa"
 CORE = COCOA / "external_modules/code/cosmolike_core"
 ARCHIVE = REPO / "diagnostics/limber_failure_survey"
-SAVED = ARCHIVE / "results/20261007"
+SAVED = REPO / "archive/diagnostics/limber_failure_survey/results/20261007"
 CASES = {
     "original": (SAVED, "known__pr_original"),
     "narrow": (SAVED / "targeted/narrow_width_0p003", "peak_0p003_0"),
