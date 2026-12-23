@@ -1,1 +1,1 @@
-../README.md
+../docs/archive/2026-11.md
