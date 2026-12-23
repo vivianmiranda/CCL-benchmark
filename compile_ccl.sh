@@ -54,7 +54,7 @@ import sys
 import pyccl
 
 assert Path(pyccl.__file__).resolve().parent == Path(sys.argv[1]) / "pyccl"
-print("CCL:", pyccl.__version__, pyccl.__file__)
+print("CCL:", getattr(pyccl, "__version__", "source build"), pyccl.__file__)
 PY
   echo "Compilation complete. Next: source start_ccl.sh"
 ) || return 1

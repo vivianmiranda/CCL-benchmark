@@ -1,0 +1,62 @@
+{
+  "accuracy": "fisher",
+  "covariance_sha256": "77ae0e412c641ff7cfc37e4efbf53b34c91dc98fda604c20e9038ae865f954e6",
+  "delta_chi2": {
+    "nla": {
+      "dropped_R_dv": 0.1702792021065287,
+      "dropped_bb_dv": 1.3389311640825047e-05,
+      "dropped_ell1_dv": 0.2254661564162407,
+      "quadrature_change": 4.905171956791402e-19,
+      "refined_dv": 1.3389311382868795e-05,
+      "round_trip_dv": 1.3389311640825047e-05
+    },
+    "tatt": {
+      "dropped_R_dv": 0.17049017094184657,
+      "dropped_bb_dv": 0.00012083789681618431,
+      "dropped_ell1_dv": 0.22546618471114496,
+      "quadrature_change": 4.8714077636087485e-19,
+      "refined_dv": 1.3399176241708613e-05,
+      "round_trip_dv": 1.3399176496849765e-05
+    },
+    "tatt_stress": {
+      "dropped_R_dv": 0.3568861633555991,
+      "dropped_bb_dv": 1531.9487577387486,
+      "dropped_ell1_dv": 0.2254659619340519,
+      "quadrature_change": 5.333807822159934e-19,
+      "refined_dv": 1.3384328708678513e-05,
+      "round_trip_dv": 1.3384328967022037e-05
+    }
+  },
+  "ell_range": [
+    1,
+    99999
+  ],
+  "nodes": [
+    64,
+    128
+  ],
+  "package": {
+    "binary_sha256": "2839b1d82bca4fee4003750ac9d96e6c37148e9c27ba9132af47b511be84c988",
+    "dependencies": {
+      "camb": "1.6.7",
+      "cosmolike-core": null,
+      "numpy": "1.26.3",
+      "scipy": "1.12.0"
+    },
+    "module_sha256": "1fcf18a2a6d0290f33b99f544cd69e600503cbff0a3a5df0652d61ee702a68d9",
+    "package": "cosmolike_core",
+    "python_sources": {
+      "__init__.py": "1fcf18a2a6d0290f33b99f544cd69e600503cbff0a3a5df0652d61ee702a68d9",
+      "_state.py": "de16047a4fd447df50a4d2177c7ad3fa8555d2e82b0bfdefaede686d872951f3",
+      "accuracy.py": "41df9f59330e545e17657ca2dab9074eda25696655afbbb3d3c24d0cbadd2f41",
+      "analytic_nz.py": "01d03293e72d0c844c5788a9d5c48db6d298dd79e10d5aff804d9d3d1af227b4"
+    }
+  },
+  "retained": 959,
+  "scope": "Local CMake projection self-check only. CCL settings require separate tests.",
+  "survey_sources": {
+    "compare.py": "6fdd04d6805627d8a7f2635422cabb72d0bb1cbe3384ae1246186d0c6e9de640",
+    "cosmolike_side.py": "13b2fd19fb5e954fad4d6941f32e8d7af8504506b58b979c1258785ca8333126",
+    "survey.py": "f1f26b32e298a000b0e23d5e8437686d3de113fd56767eec626e09783ddc95ef"
+  }
+}
