@@ -1,0 +1,270 @@
+{
+  "covariance": {
+    "retained_entries": 959,
+    "sha256": "77ae0e412c641ff7cfc37e4efbf53b34c91dc98fda604c20e9038ae865f954e6"
+  },
+  "forecast_and_banks": {
+    "NLA": {
+      "actual_camb_sigma8_screen_recorded": true,
+      "bank": {
+        "sha256": "e75fa2c71eff0c1d18f14d1a46562b3b8b1c41a0f9d41ffe4effc0d4c425e631"
+      },
+      "banks": {
+        "broad": {
+          "attempts": 57,
+          "count": 25,
+          "max_amplitude_cut_value": 4.603497268969284,
+          "sigma8_range": [
+            0.6019200363304634,
+            0.9999716394603023
+          ]
+        },
+        "focused": {
+          "attempts": 40,
+          "count": 25,
+          "joint_68_95_strata": [
+            13,
+            12
+          ],
+          "max_amplitude_cut_value": 1.2434145867299544,
+          "max_joint_cdf": 0.9424640694894869,
+          "sigma8_range": [
+            0.7397695350180645,
+            0.8294724581045024
+          ]
+        },
+        "held": {
+          "attempts": 49,
+          "count": 25,
+          "max_amplitude_cut_value": 1.0,
+          "sigma8_range": [
+            0.6077326526877604,
+            0.9918047264682649
+          ]
+        }
+      },
+      "cosmolike_core_binary_sha256": "2839b1d82bca4fee4003750ac9d96e6c37148e9c27ba9132af47b511be84c988",
+      "fisher_dimension": 29,
+      "fisher_rank": 29,
+      "forecast": {
+        "sha256": "0ad6b70440f337641715dbc1682f9f9f05c97b793395bcd98c1423d26af81235"
+      },
+      "half_step_stencils_verified": false,
+      "package_dependencies": {
+        "camb": "1.6.7",
+        "cosmolike-core": null,
+        "numpy": "1.26.3",
+        "scipy": "1.12.0"
+      },
+      "package_origin": "local_CMake_build",
+      "seed": 1296,
+      "unique_points": 75
+    },
+    "TATT": {
+      "actual_camb_sigma8_screen_recorded": true,
+      "bank": {
+        "sha256": "49d14ffc656c31481be5301733351dfb4ae61f182cd8272c40b10d050af8178b"
+      },
+      "banks": {
+        "broad": {
+          "attempts": 59,
+          "count": 25,
+          "max_amplitude_cut_value": 5.099918647651398,
+          "sigma8_range": [
+            0.6297821161596414,
+            0.9859553658061401
+          ]
+        },
+        "focused": {
+          "attempts": 251,
+          "count": 25,
+          "joint_68_95_strata": [
+            13,
+            12
+          ],
+          "max_amplitude_cut_value": 1.330864764377423,
+          "max_joint_cdf": 0.9365506221977667,
+          "sigma8_range": [
+            0.7497827566670805,
+            0.8334638372097756
+          ]
+        },
+        "held": {
+          "attempts": 30,
+          "count": 25,
+          "max_amplitude_cut_value": 1.0,
+          "sigma8_range": [
+            0.6309639393544555,
+            0.9583786125352024
+          ]
+        }
+      },
+      "cosmolike_core_binary_sha256": "2839b1d82bca4fee4003750ac9d96e6c37148e9c27ba9132af47b511be84c988",
+      "fisher_dimension": 32,
+      "fisher_rank": 32,
+      "forecast": {
+        "sha256": "eeba03bafa9efcb86bcf09c76d9431de70c217f457bef542ecbf37fef2374f24"
+      },
+      "half_step_stencils_verified": false,
+      "package_dependencies": {
+        "camb": "1.6.7",
+        "cosmolike-core": null,
+        "numpy": "1.26.3",
+        "scipy": "1.12.0"
+      },
+      "package_origin": "local_CMake_build",
+      "seed": 1296,
+      "unique_points": 75
+    }
+  },
+  "full_ell_projection_self_check": {
+    "ell_range": [
+      1,
+      99999
+    ],
+    "environment": "local_CMake_build",
+    "nla": {
+      "dropped_BB_delta_chi2": 1.3389311640825047e-05,
+      "dropped_R_delta_chi2": 0.1702792021065287,
+      "dropped_ell1_delta_chi2": 0.2254661564162407,
+      "nquad64_vs_128_delta_chi2": 4.905171956791402e-19,
+      "round_trip_delta_chi2": 1.3389311640825047e-05
+    },
+    "quadrature_nodes": [
+      64,
+      128
+    ],
+    "tatt": {
+      "dropped_BB_delta_chi2": 0.00012083789681618431,
+      "dropped_R_delta_chi2": 0.17049017094184657,
+      "dropped_ell1_delta_chi2": 0.22546618471114496,
+      "nquad64_vs_128_delta_chi2": 4.8714077636087485e-19,
+      "round_trip_delta_chi2": 1.3399176496849765e-05
+    },
+    "tatt_stress": {
+      "dropped_BB_delta_chi2": 1531.9487577387486,
+      "dropped_R_delta_chi2": 0.3568861633555991,
+      "dropped_ell1_delta_chi2": 0.2254659619340519,
+      "nquad64_vs_128_delta_chi2": 5.333807822159934e-19,
+      "round_trip_delta_chi2": 1.3384328967022037e-05
+    },
+    "record": "lsst_operator_check.json"
+  },
+  "remaining_gates": [
+    "Fisher half-step derivative checks are absent from saved forecasts",
+    "No 25-point focused reference check or fixed-order Test A selection",
+    "No PR 1296 own-transform Test B across 25 focused and 25 broad points",
+    "No released-CCL flat-sky advisory row, broad/held advisory scores, four physical negative controls, or final reports",
+    "No full three-environment CCL campaign; local CMake forecasts and installed-wheel pilot have distinct package identities"
+  ],
+  "schema_version": 1,
+  "scope": "Local LSST Y1 validation on Apple arm64. The forecast and sample checks used the local CMake build. The single NLA prediction used the installed Python wheel.",
+  "single_point_pilot": {
+    "ell_note": "The shared operator has indices 0..99999, CCL settings request ell_max=100000, and saved diagnostic ell samples include 1 and 99999. Full output spectra were not persisted.",
+    "operator": {
+      "sha256": "922fdc6ede2b7b8d6c3514064a87f519aa346898c1b563b0f3473169107a0f9e",
+      "shape": [
+        4,
+        26,
+        100000
+      ],
+      "sidecar": {
+        "sha256": "e87a9cc9bd5471825c1502f0eebba43f9afd9a0635388c3cc335983a2e171c16"
+      }
+    },
+    "pip_binary_sha256": "51ad1dd981a6d046fe2063d272d98a68ac297cc836277bb8e310bc496f454c51",
+    "pip_dependencies": {
+      "camb": "1.6.5",
+      "cosmolike-core": "0.1.0",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1"
+    },
+    "pip_environment": "installed_cosmolike_core_wheel_0.1.0",
+    "pip_inputs": {
+      "mcmc": {
+        "artifact": {
+          "sha256": "7c20e046c0661181f648a0f602756418c13a5026173272856ea338b73fa52aa8"
+        },
+        "input_lmax": 100000
+      },
+      "post": {
+        "artifact": {
+          "sha256": "5acef3ca663f0b714bb21288e4b6ac37e07008c91f075166a4d62488aac29171"
+        },
+        "input_lmax": 200000
+      }
+    },
+    "release_ccl": {
+      "c2": {
+        "artifact": {
+          "sha256": "dc07d2e44afc3b444557b34e63ab39d0fdae67fdf4d5a74a21d687cb7df91d2e"
+        },
+        "binary_sha256": "1d5c7ee7f2018a91353c9be42478ce125db01c1ba38621e441a377b65b32ec0a",
+        "diagnostic_ell": [
+          1,
+          2,
+          10,
+          50,
+          100,
+          224,
+          1000,
+          10000,
+          99999
+        ],
+        "pyccl_version": "3.3.3"
+      },
+      "c3": {
+        "artifact": {
+          "sha256": "729370f6976482f127d2cf257c6b5d074c6cbc28c1c913d863ee1fb33c9f4092"
+        },
+        "binary_sha256": "1d5c7ee7f2018a91353c9be42478ce125db01c1ba38621e441a377b65b32ec0a",
+        "diagnostic_ell": [
+          1,
+          2,
+          10,
+          50,
+          100,
+          224,
+          1000,
+          10000,
+          99999
+        ],
+        "pyccl_version": "3.3.3"
+      }
+    },
+    "release_warning": "c2/c3 logs warn that chi_min was reset to CCL default 1e-6 Mpc",
+    "scope": "Focused NLA point 0 only. Candidate selection requires the entire focused sample.",
+    "score_threshold": 0.2,
+    "scores_delta_chi2": {
+      "c2_vs_c3": 8.431755667229558e-06,
+      "mcmc_vs_c2": 0.009366903968740558,
+      "mcmc_vs_c3": 0.009179937233278767,
+      "mcmc_vs_post": 0.01043251513605987
+    }
+  },
+  "smoke_checks": {
+    "branch": {
+      "NLA_ell_range": [
+        1,
+        3
+      ],
+      "binary_sha256": "e2ee2e8ff22c112fad7d75d5d2aa44c3fc74a13ea1f0428fa141032aec1e6fe4",
+      "git_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+      "passed": true,
+      "pyccl_version": "source"
+    },
+    "release": {
+      "NLA_ell_range": [
+        1,
+        3
+      ],
+      "binary_sha256": "1d5c7ee7f2018a91353c9be42478ce125db01c1ba38621e441a377b65b32ec0a",
+      "git_commit": null,
+      "passed": true,
+      "pyccl_version": "3.3.3"
+    }
+  },
+  "source": {
+    "commit": "b6d943e756de0032e467ef683ddb606b568955a2"
+  }
+}
