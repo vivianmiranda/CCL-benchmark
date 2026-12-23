@@ -130,9 +130,11 @@ with respect to $`\eta_2`$ is zero, and the Fisher matrix is singular. The
 prior boxes and Gaussian prior widths are in `points.py`.
 
 The covariance is an input file, read from `BENCH_COVARIANCE`. The
-repository does not ship it. The run refuses a file whose n(z) tables,
-angular bins or 1560-entry layout differ from this sample. The recorded
-local checks used the covariance whose SHA-256 is in
+repository does not ship it. The LSST Y1 example of the standalone
+CosmoLike core computes it
+([Make the synthetic covariance](#make-covariance)). The run refuses a file
+whose n(z) tables, angular bins or 1560-entry layout differ from this
+sample. The recorded local checks used the covariance whose SHA-256 is in
 [`records/local_validation.json`](records/local_validation.json).
 
 ## Results <a name="results"></a>
@@ -278,9 +280,11 @@ The scripts and stages check the environments:
 
 ## Run the benchmark <a name="run"></a>
 
-We assume Bash, Conda, a local Git checkout of CCL PR #1296 at `647ad4a4`
-and a local folder of wheels. Run every command from the `CCL-benchmark`
-folder.
+We assume Bash, Conda, a local Git checkout of CCL PR #1296 at `647ad4a4`,
+a local folder of wheels and a checkout of the standalone CosmoLike core
+with its pip environment. Run every command from the `CCL-benchmark`
+folder, except the two steps of
+[Make the synthetic covariance](#make-covariance).
 
 ### Build the environments
 
@@ -349,7 +353,8 @@ PYTHONPATH="$PWD" "$BENCH_PIP_PY" -m pytest tests
 ```
 
 The unit tests check the shared transform, the scoring, the point samples,
-the run's file records and the input checks of `setup.sh`.
+the run's file records, the readers of the project covariance and mask, and
+the input checks of `setup.sh`.
 
 **Step :two:**: run the smoke check with released CCL.
 
@@ -365,6 +370,35 @@ PYTHONPATH="$BENCH_BRANCH_SOURCE:$PWD" "$BENCH_BRANCH_PY" tests/smoke_ccl.py
 
 Each smoke check prints the CCL provenance and `NLA ell=1..3 smoke passed`.
 
+### Make the synthetic covariance <a name="make-covariance"></a>
+
+The standalone CosmoLike core computes the covariance archive with its
+LSST Y1 example. Its guide `python/examples/README.md` (in the core
+checkout) creates the pip environment `.venv` and installs `cosmolike-core`
+with CAMB.
+
+**Step :one:**: open a shell at the root of the core checkout and activate
+its pip environment.
+
+```bash
+source .venv/bin/activate
+```
+
+**Step :two:**: compute the archive, with the mean at the `fisher` key.
+
+```bash
+python python/examples/lsst_y1_3x2pt.py --settings fisher --threads 2 --output /absolute/path/to/lsst-fisher.npz
+```
+
+- `--settings fisher` names CosmoLike's `fisher` setting for the mean. The
+  projection self-check and the project-covariance cross-check accept only
+  an archive made at this key.
+- `--threads 2` sets two OpenMP workers.
+- `--output` must name a new `.npz` file. The script refuses a file that
+  exists.
+- The archive holds the 1560 × 1560 covariance, the n(z) tables, the 26
+  angular bins and the LSST Y1 M1 scale mask, which keeps 959 entries.
+
 ### Run the campaign
 
 The full campaign runs on one cluster node.
@@ -372,10 +406,11 @@ The full campaign runs on one cluster node.
 5 CPUs for 18 hours and runs `scripts/run_end_to_end.sh`. Edit its
 partition, QOS and account lines for another cluster.
 
-**Step :one:**: name the covariance and the output folder.
+**Step :one:**: name the covariance archive of
+[Make the synthetic covariance](#make-covariance) and the output folder.
 
 ```bash
-export BENCH_COVARIANCE="/absolute/path/to/covariance.npz"
+export BENCH_COVARIANCE="/absolute/path/to/lsst-fisher.npz"
 ```
 
 ```bash
@@ -449,6 +484,66 @@ round trip exceeds $`\Delta\chi^2 = 0.005`$, or when the stress point gives
 $`\Delta\chi^2 < 0.2`$ with $`R(\ell)`$, $`\ell = 1`$ or $`C^{BB}_\ell`$ left
 out. It accepts only a covariance built at the `fisher` key with 959
 retained entries.
+
+### Cross-check a saved pair with the project covariance <a name="project-covariance"></a>
+
+This optional check scores one saved pair again with the covariance of the
+Cocoa `lsst_y1` project in place of the synthetic one. A pair is a saved
+CosmoLike vector and the CCL vector built from it. The check is advisory:
+
+- It prints the scores and gives no pass or fail.
+- It selects no setting, and the campaign does not run it.
+- It writes no file and does not change the synthetic archive. The
+  synthetic covariance stays the covariance of every gate.
+
+It reads two files from the `data` folder of the Cocoa `lsst_y1` project:
+
+- `lsst_y1_cov`: the project covariance as ten-column CosmoCov text. As in
+  CosmoLike, the covariance of an entry pair is the sum of columns 8 and 9
+  (counted from 0).
+- `lsst_y1_M1_GGLOLAP0.05.mask`: the full LSST Y1 M1 mask, 1560 rows of an
+  index and 0 or 1.
+
+**Step :one:**: score a matching saved pair with the CosmoLike interpreter.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" -m cclbench.project_covariance "$BENCH_COVARIANCE" PIP_POINT.npz CCL_POINT.npz --covariance /absolute/path/to/lsst_y1/data/lsst_y1_cov --mask /absolute/path/to/lsst_y1/data/lsst_y1_M1_GGLOLAP0.05.mask
+```
+
+The names `PIP_POINT.npz` and `CCL_POINT.npz` are placeholders for one
+matching saved pair in `BENCH_RUNS`:
+
+- `PIP_POINT.npz`: a CosmoLike vector of the `pip` stage, for example
+  `pip/nla/focused/000_mcmc.npz` (focused NLA point 0 at `mcmc`).
+- `CCL_POINT.npz`: the CCL vector built from that file, for example
+  `ccl/release/nla/focused/000_c2_shared.npz` (released CCL, candidate
+  `c2`, shared transform). A focused CCL vector is built from the `mcmc`
+  file of its point, a broad or held one from the `post` file. A negative
+  control is refused.
+
+Before it scores, the command checks all 1560 entries:
+
+- The synthetic archive has the n(z) tables, angular bins and layout of
+  this sample, was made at the `fisher` key with
+  $`\ell_\mathrm{max} = 100000`$, and keeps 959 entries.
+- The mask lists the 1560 entries in order and keeps the same 959 entries
+  as the synthetic mask.
+- The covariance holds every entry pair. A row $`(j, i)`$ that repeats the
+  pair $`(i, j)`$ must carry the same values. The 959 × 959 retained block
+  must be positive definite.
+- The two vectors have the same IA model, sample and point. The CosmoLike
+  file was made with this synthetic archive and the current `survey.py`,
+  and the CCL vector was built from this CosmoLike file.
+
+It prints one JSON line with these keys:
+
+    advisory_only:        true
+    delta_chi2:           the total Delta chi2 over the 959 retained entries
+    marginal_delta_chi2:  the marginal Delta chi2 of xip, xim, gs and gg
+    sha256:               the SHA-256 of the five input files
+
+The probe names `xip`, `xim`, `gs` and `gg` stand for $`\xi_+`$, $`\xi_-`$,
+$`\gamma_t`$ and $`w`$.
 
 ## What each stage decides <a name="stages"></a>
 
@@ -622,6 +717,10 @@ $`\Delta\chi^2`$ exceeds 0.10 (`synthetic_w_covariance_cushion_flag` in
 the report files). Read a flagged row as a warning about $`w(\theta)`$,
 not as a clean pass.
 
+The optional [project-covariance cross-check](#project-covariance) scores
+a saved pair with the covariance of the LSST Y1 project itself, in total
+and per probe. It is advisory and changes no row of the report.
+
 ## Repository layout <a name="layout"></a>
 
 | Path | Content |
@@ -633,6 +732,7 @@ not as a clean pass.
 | [`cclbench/compare.py`](cclbench/compare.py) | the shared transform and the $`\Delta\chi^2`$ scores |
 | [`cclbench/settings.py`](cclbench/settings.py) | the four CCL candidates and the thresholds |
 | [`cclbench/run.py`](cclbench/run.py) | the stages and their file records |
+| [`cclbench/project_covariance.py`](cclbench/project_covariance.py) | the optional cross-check with the LSST Y1 project covariance |
 | [`scripts/`](scripts/) | environment setup, the campaign driver, the completeness check and the Slurm file |
 | [`tests/`](tests/) | unit tests, smoke checks and the projection self-check |
 | [`records/`](records/) | committed records of the local checks |

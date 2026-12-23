@@ -1,7 +1,18 @@
-"""Advisory score against the LSST Y1 project M1 covariance.
+"""Advisory score of one saved LSST Y1 pair with the project M1 covariance.
 
-Run separately from the synthetic-covariance selection and receipt gates.
-The project covariance uses ten legacy columns; columns 8 and 9 are added.
+The command scores a saved CosmoLike vector and the CCL vector built from it with
+the covariance of the Cocoa lsst_y1 project, on the 959 entries that the M1 mask
+keeps. It prints one JSON line: the total Delta chi2, the marginal Delta chi2 of
+each probe and the SHA-256 of the five input files. It gives no pass or fail,
+selects no setting and writes no file. The campaign does not run it, and the
+synthetic covariance stays the covariance of every gate.
+
+Arguments: synthetic is the synthetic covariance archive that the campaign read,
+made at the fisher key; its covariance matrix is not used. cosmolike is a saved
+pip vector made with that archive. ccl is the CCL vector built from that pip file,
+not a negative control. --covariance is the ten-column CosmoCov text file, whose
+covariance is the sum of columns 8 and 9 (counted from 0). --mask is the complete
+indexed M1 mask; it must keep the same entries as the synthetic mask.
 """
 from __future__ import annotations
 
@@ -17,6 +28,12 @@ from .run import _covariance, _load_npz, _score_files, fingerprint, sha
 
 
 def project_mask(path: Path, synthetic_mask: np.ndarray) -> np.ndarray:
+    """Return the project M1 mask as booleans.
+
+    The file must have 1560 rows of (index, 0 or 1), with the indices 0 to 1559 in
+    order. It must keep 959 entries, the same entries as synthetic_mask. Otherwise
+    the function raises ValueError.
+    """
     rows = np.loadtxt(path, ndmin=2)
     n = len(synthetic_mask)
     if (rows.shape != (n, 2) or n != 1560 or
@@ -104,6 +121,13 @@ def matching_saved_point(synthetic: dict, pip_path: Path, ccl_path: Path) -> Non
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Check the five inputs, score the saved pair and print the JSON line.
+
+    argv is the list of command-line arguments; None reads sys.argv. The function
+    raises ValueError when an input differs from the canonical LSST Y1 layout or the
+    two vectors do not match, and numpy.linalg.LinAlgError when the retained project
+    covariance is not positive definite.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("synthetic", type=Path)
     parser.add_argument("cosmolike", type=Path)
