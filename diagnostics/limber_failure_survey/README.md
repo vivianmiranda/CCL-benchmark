@@ -11,7 +11,7 @@ and the recorded CoCoA core `959bb1d` with 11,993 power-grid nodes.
 
 ## Results
 
-The [main comparison README](../../README.md#ccl_qag) contains the measured
+The [October study](../../docs/archive/2026-10.md#ccl_qag) contains the measured
 errors, convergence ladder and native timing tables.
 
 - **Uniform sample:** 0/30 primary errors above 0.01% in either code, for

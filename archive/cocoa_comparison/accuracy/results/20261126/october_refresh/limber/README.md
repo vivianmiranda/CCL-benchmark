@@ -2,7 +2,7 @@
 
 The current CCL build at PR #1296 (`647ad4a`) reproduced false convergence with
 the 41-point QAG default. The 61-point QAG rule and `1e-5` relative tolerance
-used in the [current benchmark](../../../../../../README.md#numerical-settings)
+used in the [November benchmark](../../../../../../../docs/archive/2026-11.md#numerical-settings)
 resolved both selected overlaps. Both tests use the original multipole
 ℓ = 355.655882 and lens bins 4 × 5, with nonlinear power and density-only
 tracers. The input families are the frozen PR #1313 distributions and the

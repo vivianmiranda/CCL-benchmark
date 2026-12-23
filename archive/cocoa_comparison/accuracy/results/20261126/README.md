@@ -1,7 +1,7 @@
 # CoCoA–CCL benchmark results · 2026-11-26
 
 The archive contains the theory vectors, numerical settings, accuracy
-scores, timing samples and logs behind the [benchmark README](../../../../README.md).
+scores, timing samples and logs behind the [November study](../../../../../docs/archive/2026-11.md).
 Use the [LSST Y1 reproduction guide](../../README.md) for full-grid spectra
 and masked real-space predictions, and the [forecast guide](../../FORECAST.md)
 for the windowed bandpower comparison.

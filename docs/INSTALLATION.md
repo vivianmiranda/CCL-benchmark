@@ -1,6 +1,11 @@
 # Install the benchmark environments
 
-The benchmark uses separate environments for CCL, the adjacent CoCoA build,
+This guide installs the environments of the [November study](archive/2026-11.md)
+and its October reruns. The current CCL settings benchmark builds three other
+environments with `scripts/setup.sh`; see the
+[README](../README.md#environments).
+
+The November study uses separate environments for CCL, the adjacent CoCoA build,
 and the Firecrown replay. Run the CCL commands in a fresh Bash shell with
 Conda installed. The repository scripts use Bash's `source`, so run them
 in the shell where the corresponding Conda base is active.
@@ -56,7 +61,7 @@ Native exports and timings use the compiled CoCoA installation under
 `code_comparison/cocoa/Cocoa`, with the LSST Y1 project and its native
 interface built. The Roman-Real accuracy reruns also require the compiled
 `roman_real` project interface in that same checkout.
-See the [recorded revisions and binary hash](../README.md#version-provenance).
+See the [recorded revisions and binary hash](archive/2026-11.md#version-provenance).
 Use the environment configured for that checkout. The recorded runs use a
 Python 3.11 Conda base named `cocoapy311`. In a separate Bash shell, from
 `code_comparison/cocoa/Cocoa`:

@@ -1,6 +1,6 @@
 # CCL Limber false-success diagnostic
 
-The [main comparison README](../../README.md#ccl_qag) explains the result.
+The [October study](../../docs/archive/2026-10.md#ccl_qag) explains the result.
 This archive preserves the completed 2026-10-07 investigation and its
 reproduction scripts. It is separate from the October 1–2 PR #1296
 data-vector comparison.

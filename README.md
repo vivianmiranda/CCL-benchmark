@@ -1,354 +1,664 @@
-# CoCoA and DESC-CCL 3×2pt benchmark
+# CCL settings against the CosmoLike LSST Y1 3x2pt prediction
 
-This benchmark compares the adjacent CoCoA/CosmoLike build with DESC-CCL
-PR #1296 for cosmic shear, galaxy–galaxy lensing (ggl), and galaxy clustering
-(gg). It includes a replay on the Firecrown tester’s forecast bandpowers and
-a shared-input comparison on the LSST Y1 full Fourier grid and real-space
-data vector. Fresh LSST Y1 and Roman-Real accuracy tests also revisit the
-October NLA/TATT comparisons and difficult Limber integrals with the current
-CosmoLike build.
+This repository tests which numerical settings of DESC-CCL (the LSST DESC
+Core Cosmology Library) reproduce the LSST Y1 real-space 3x2pt prediction
+of CosmoLike at its fixed `mcmc` settings. Only CCL settings change.
+CosmoLike's named settings `mcmc`, `post` and `fisher` are never modified.
 
-## Firecrown tester versus benchmark TATT preset
+**Status:** the full Test A, Test B and released flat-sky results are
+pending the three-environment campaign. No CCL setting is selected. The
+[local checks](#local-checks) test the code, the point samples and the
+projection; they are not a Test A or Test B result.
 
-This compares the specific factory in
-[`LSSTDESC/firecrown_3x2pt_forecast`](https://github.com/LSSTDESC/firecrown_3x2pt_forecast/blob/5df4c7ba27ea524e55c494f2010dd269b1ba5ca0/forecast_3x2pt.py)
-with this benchmark's validated TATT preset. **Both calculations use CCL.**
-The tester's choices are not presented as CCL's recommended defaults, and
-this comparison does not assess those recommendations.
+## Contents
 
-Both calculations use the tester's **540 Fourier bandpowers**
-from 15 shear EE, 7 ggl, and 5 gg spectra with 20 windows each. The Δχ²
-column uses the forecast SACC covariance at the fiducial cosmology and the
-strict CoCoA reference from the LSST Y1 test harness.
+1. [The question](#question)
+2. [The LSST Y1 sample](#sample)
+3. [Results](#results)
+4. [Three Python environments](#environments)
+5. [Run the benchmark](#run)
+6. [What each stage decides](#stages)
+7. [The w(θ) covariance cushion](#cushion)
+8. [Repository layout](#layout)
+9. [Earlier studies](#earlier)
 
-| Calculation | Δχ² vs strict CoCoA | 1 thread (s) | 4 threads (s) | 8 threads (s) |
-|---|---:|---:|---:|---:|
-| Firecrown tester (as configured) | 535.787902 | 1.35880 | 0.46681 | 0.32062 |
-| Benchmark TATT preset (CCL + FAST-PT) | 0.0324528 | 36.12686 | 15.31081 | 11.89604 |
+## The question <a name="question"></a>
 
-The direct tester-versus-benchmark difference is **Δχ² = 529.095853**.
-The **0.2** numerical agreement target applies to the matched benchmark
-CCL–CoCoA calculation. The Firecrown tester uses linear
-alignment (NLA), all-Limber projection, and Eisenstein–Hu plus halofit.
-The benchmark TATT preset uses exported CAMB tables, tidal alignment and tidal
-torquing (TATT), and non-Limber gg and ggl. The reported difference combines
-the physics and numerical settings of the complete models.
-[Forecast setup and parameter mapping](cocoa_comparison/accuracy/FORECAST.md).
+CosmoLike computes the LSST Y1 3x2pt data vector: cosmic shear
+$`\xi_\pm(\theta)`$, galaxy-galaxy lensing $`\gamma_t(\theta)`$ and galaxy
+clustering $`w(\theta)`$. The benchmark asks which CCL settings give the
+same vector, measured by
 
-The timings were measured on an Apple M2 Pro on 2026-11-26. Each value
-is the mean seconds per model across five distinct cosmologies after two
-untimed warm-ups. The columns are OpenMP thread counts, with BLAS fixed at
-one thread. Imports, disk reads, and saving predictions are outside the timers.
+```math
+\Delta\chi^2 = \left(d_\mathrm{CCL} - d_\mathrm{CL}\right)^T C^{-1}
+               \left(d_\mathrm{CCL} - d_\mathrm{CL}\right) < 0.2 ,
+```
 
-| Timer | Work included |
+where $`d_\mathrm{CCL}`$ and $`d_\mathrm{CL}`$ are the CCL and CosmoLike
+vectors and $`C`$ is the covariance of the retained entries. Both codes
+use one CAMB run per point: CosmoLike installs its tables, and CCL receives
+the same power spectra, distances, expansion rate and growth through
+`pyccl.CosmologyCalculator`.
+
+Each score also gives the marginal $`\Delta\chi^2`$ of each probe $`k`$
+($`\xi_+`$, $`\xi_-`$, $`\gamma_t`$ or $`w`$):
+
+```math
+\Delta\chi^2_k = \delta_k^T \left(C_{kk}\right)^{-1} \delta_k .
+```
+
+Here $`\delta_k`$ is the part of the difference that belongs to probe $`k`$,
+and $`C_{kk}`$ is that probe's block of the covariance. This is the
+$`\Delta\chi^2`$ the probe would have if it were analysed alone.
+
+Three rows answer the question:
+
+| Row | CCL build | Real-space transform | Pass rule |
+|---|---|---|---|
+| Test A | released CCL 3.3.3 | CosmoLike's bin-averaged operator applied to CCL's $`C_\ell`$ (the shared transform) | $`\Delta\chi^2 < 0.2`$ against CosmoLike `mcmc` at all 25 focused points |
+| Test B | CCL PR #1296 at `647ad4a4` | CCL's own full-sky, bin-averaged Legendre transform | $`\Delta\chi^2 < 0.2`$ against CosmoLike `mcmc` at all 25 focused points |
+| Released flat-sky | released CCL 3.3.3 | CCL's flat-sky FFTLog transform at area-weighted bin centers | none |
+
+- **Test A** selects the CCL settings of the harmonic spectra $`C_\ell`$.
+  Released CCL 3.3.3 has no bin-averaged transform (its `pyccl.correlation`
+  has no `theta_max` argument), so CosmoLike's operator projects its
+  spectra.
+- **Test B** runs at the setting that Test A selects. It checks CCL's own
+  transform, independently of the shared transform.
+- **Released flat-sky** shows users of released CCL the size of the
+  real-space difference with its built-in transform.
+
+## The LSST Y1 sample <a name="sample"></a>
+
+[`cclbench/survey.py`](cclbench/survey.py) defines the synthetic LSST Y1
+sample. It follows the standalone LSST Y1 3x2pt example, and the TJPCov
+benchmark receives the same arrays. The forecast, operator and CosmoLike
+stages record the SHA-256 of `survey.py`, and the unit tests pin it.
+
+| Quantity | Value |
 |---|---|
-| Firecrown tester | Evaluation of the original factory's likelihood, including Eisenstein–Hu/halofit preparation, parameter updates, spectra, bandpower windows, and the likelihood quadratic. Factory construction and reset are outside the timer. |
-| Benchmark TATT preset | Calculator construction from in-memory CAMB tables, tracers, Python FAST-PT, spectra, and bandpower windows. CAMB generation and the likelihood quadratic are outside the timer. |
-| Native CoCoA forecast | Native projection, CFASTPT, bandpower windows, and the likelihood quadratic. The CAMB-inclusive posterior evaluation is recorded separately. |
+| Area | 12300 deg² |
+| Lens density | 18 galaxies per arcmin² |
+| Source density | 10 galaxies per arcmin² |
+| Shape noise | $`\sigma_e = 0.26`$ per ellipticity component |
+| Lens bins | 5, photo-z edges 0.2, 0.4, 0.6, 0.8, 1.0, 1.2 |
+| Lens parent n(z) | $`z_0 = 0.26`$, $`\alpha = 0.94`$, $`\sigma_{z0} = 0.03`$ |
+| Source bins | 5, equal numbers of galaxies |
+| Source parent n(z) | $`z_0 = 0.13`$, $`\alpha = 0.78`$, $`\sigma_{z0} = 0.05`$ |
+| Angular bins | 26 logarithmic bins from 2.5 to 900 arcmin |
+| Data vector | 15 $`\xi_+`$ pairs, 15 $`\xi_-`$ pairs, 25 $`\gamma_t`$ pairs and 5 $`w`$ autocorrelations: 1560 entries |
+| Retained entries | 959 after the scale mask ([`records/local_validation.json`](records/local_validation.json)) |
 
-Native CoCoA at the frozen timing preset takes **2.99310 / 0.92383 /
-0.60500 s** at 1/4/8 threads. Its CAMB-inclusive evaluation takes **4.76588 /
-1.62961 / 1.13063 s**. The strict CoCoA export supplies the fiducial
-accuracy reference. CoCoA computes all 25 ggl pairs internally before
-selecting the 7 forecast pairs.
+The parent density is proportional to $`z^2 \exp[-(z/z_0)^\alpha]`$. At
+true redshift $`z`$ the photo-z is Gaussian with standard deviation
+$`\sigma_{z0}(1+z)`$.
 
-The tester replay retains Firecrown's sparse logarithmic multipole
-interpolation. The benchmark TATT calculation evaluates every integer
-multipole with a nonzero window weight from 20 to 2000 before applying the
-windows. Its runtime gives the cost of that validated preset. The benchmark
-leaves open how much the grid can be thinned while satisfying the 0.2 target.
-[Individual timings, saved vectors and numerical checks](archive/cocoa_comparison/accuracy/results/20261126/forecast/summary.json).
+The sample center (from `survey.py` and [`cclbench/points.py`](cclbench/points.py)):
 
-![Firecrown tester and benchmark TATT configurations on 540 bandpowers](archive/cocoa_comparison/accuracy/results/20261126/forecast/comparison.png)
-
-## LSST Y1 full-grid Fourier and real space
-
-The shared-input LSST Y1 comparison measures complete TATT predictions with
-non-Limber gg and ggl, using the same CoCoA CAMB tables on both sides.
-Times are seconds per model on the same M2 Pro, averaged over five distinct
-cosmologies after two warm-ups, with BLAS fixed to one thread.
-
-| Implementation | Workload | 1 OpenMP thread (s) | 4 threads (s) | 8 threads (s) |
-|---|---|---:|---:|---:|
-| CCL + Python FAST-PT | Fourier stage | 69.65566 | 27.70097 | 20.80261 |
-| CCL + Python FAST-PT | Real-space total | 71.01461 | 28.12558 | 21.08586 |
-| CoCoA + CFASTPT | Fourier | 1.51581 | 0.48953 | 0.33989 |
-| CoCoA + CFASTPT | Real space | 0.56670 | 0.19174 | 0.13806 |
-| CoCoA + Python FAST-PT | Fourier | 1.90137 | 0.88675 | 0.73413 |
-| CoCoA + Python FAST-PT | Real space | 0.92668 | 0.56798 | 0.52806 |
-
-The Fourier workload computes all 45 LSST Y1 pairs (15 shear, 25 ggl and
-5 gg), plus 15 shear BB spectra, on a common point grid. The CCL Fourier
-and real-space times come from the same evaluation. The first stops after
-the spectra and the second includes the full-sky, theta-bin-averaged transform.
-CoCoA uses its native batch functions for Fourier and its production
-prediction for real space. [Shared Fourier grid](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/fourier_ell.txt).
-
-All six rows include the relevant FAST-PT or CFASTPT computation. CCL
-rebuilds its cosmology calculator, tracers, and FAST-PT calculation for each
-model. Each CoCoA Python FAST-PT row adds its theory component time to the
-native prediction time. CAMB, imports, disk I/O, and the likelihood
-quadratic are outside all timers in this matrix.
-
-The saved real-space CCL and CoCoA+CFASTPT predictions pass Δχ² < 0.2
-at every timed cosmology and thread count, with a maximum of **0.00622544**.
-The timing report also checks the OpenMP runtime's thread count and vector
-consistency across 1/4/8 threads.
-[Individual timings and thread checks](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/summary.json) ·
-[Timed-vector accuracy](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/accuracy_timed_vectors.json).
-
-![LSST Y1 full-grid Fourier and real-space timings by OpenMP thread count](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/timing.png)
-
-## Numerical settings
-
-Both comparisons use the matched CCL preset with their respective multipole
-grids and model inputs. The preset starts with `baseline` and applies the
-matched overrides. [Profiles](cocoa_comparison/accuracy/profiles.json) ·
-[Matched overrides](cocoa_comparison/accuracy/matched.json).
-
-| Component | Matched CCL setting |
+| Parameter | Value |
 |---|---|
-| Non-Limber gg and ggl | FKEM, `fkem_Nchi=2000`, `fkem_chi_min=None`, `l_limber=198` for the CoCoA cap of 200 |
-| FKEM linear reference | Per-lens-bin separable spectrum used in the exact term and Limber subtraction |
-| Tracer lensing kernels | `n_samples=1024` |
-| Limber and general quadrature | `qag_quad`, Limber Gauss–Kronrod rule 6 (61 points per adaptive interval), relative tolerances `1e-5` |
-| Full Fourier grid for real-space transforms | Every integer ℓ from 2 to 399, then 1500 logarithmic samples from 400 to 65000, cast to integers and deduplicated |
-| Real-space transform | PR #1296, `method="legendre"`, lower and upper theta edges, `N_ELL_CORR=15000`, `ELL_MAX_CORR=65000` |
-| TATT/FAST-PT | 160 k samples per decade over `log10k=[-5,2.3]`, 301 redshifts over 0–6, extrapolation `[-6,3]`, padding 1, `P_window=[0.2,0.2]`, `C_window=0.65` |
-| Shared inputs | Native CoCoA CAMB power and background tables, growth at `k=0.05 Mpc⁻¹`, and sampled effective n(z) |
+| $`\Omega_m`$ | 0.30 |
+| $`\Omega_b`$ | 0.048 |
+| $`H_0`$ | 68 km/s/Mpc |
+| $`n_s`$ | 0.965 |
+| $`10^9 A_s`$ | 2.1 |
+| $`m_\nu`$ | 0 |
+| $`w_0`$ | −1 |
+| $`w_a`$ | 0 |
+| $`\tau`$ (CAMB) | 0.0697186 |
+| $`b_1`$, lens bin 1 | 1.72716 |
+| $`b_1`$, lens bin 2 | 1.65168 |
+| $`b_1`$, lens bin 3 | 1.61423 |
+| $`b_1`$, lens bin 4 | 1.92886 |
+| $`b_1`$, lens bin 5 | 2.11633 |
+| $`A_1`$ (NLA and TATT) | 0.606102 |
+| $`\eta_1`$ (NLA and TATT) | −1.51541 |
+| $`A_2`$ (TATT) | 0.05 |
+| $`\eta_2`$ (TATT) | −1.51541 |
+| $`b_\mathrm{TA}`$ (TATT) | 0.05 |
+| Photo-z shifts $`\Delta z`$ and shear calibration $`m`$ | 0 |
 
-The October-test refresh below uses `l_limber=199` for real-space vectors,
-matching the native real-space correction through ℓ = 199. The native
-point-spectrum wrapper instead stops at ℓ = 198. The saved timing matrix
-and its accuracy checks retain their original setting of 198; they have
-not been relabeled as measurements of the refreshed configuration.
-[Multipole conventions](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md#multipole-conventions-in-the-real-space-comparisons).
+The NLA model has 29 free parameters: seven cosmological parameters
+($`10^9 A_s`$, $`n_s`$, $`H_0`$, $`\Omega_b`$, $`\Omega_m`$, $`w_0`$ and
+$`w_0 + w_a`$), five lens biases, $`A_1`$ and $`\eta_1`$, and 15
+calibration parameters (five lens shifts, five source shifts and five
+$`m`$). The TATT model adds $`A_2`$, $`\eta_2`$ and $`b_\mathrm{TA}`$, for
+32 parameters.
 
-The LSST Y1 matched model uses TATT EE and BB, linear galaxy bias,
-redshift-space distortions in gg, and a ggl split with linear IA in the
-non-Limber term and the additional TATT terms in Limber. Photo-z shifts,
-shear-calibration shifts, magnification, point masses, and baryonic feedback
-are zero in this comparison. The forecast uses its own n(z), magnification,
-parameters, and selected spectra.
-[LSST Y1 model conventions](cocoa_comparison/accuracy/README.md) ·
-[Forecast nuisance and IA mapping](cocoa_comparison/accuracy/FORECAST.md).
+The TATT center has nonzero $`A_2`$ because at $`A_2 = 0`$ the derivative
+with respect to $`\eta_2`$ is zero, and the Fisher matrix is singular. The
+prior boxes and Gaussian prior widths are in `points.py`.
 
-The frozen CoCoA LSST Y1 configuration uses integration level 3, boosts 1/1,
-a real-space cutoff of 65000, a non-Limber cap of 200, and zero non-Limber
-early-exit tolerances. Its high-accuracy convergence reference uses the
-native test-harness overrides, including level 10, boosts 3/2, a cutoff of
-200000, and tighter CAMB settings. The gg Fourier batch quadrature has 1024
-base fixed nodes at level 3 and 8192 at level 10, before its per-probe
-multiplier. The LSST Y1 interface sets a default multiplier of one for each probe.
-[CosmoLike configuration and source audit](docs/COSMOLIKE_CONFIGURATION.md).
+The covariance is an input file, read from `BENCH_COVARIANCE`. The
+repository does not ship it. The run refuses a file whose n(z) tables,
+angular bins or 1560-entry layout differ from this sample. The recorded
+local checks used the covariance whose SHA-256 is in
+[`records/local_validation.json`](records/local_validation.json).
 
-## Numerical validation
+## Results <a name="results"></a>
 
-The statistic is the covariance-weighted quadratic of the difference
-between two theory vectors,
+| Row | IA model | Selected CCL setting | Status |
+|---|---|---|---|
+| Test A | NLA | none | pending the three-environment campaign |
+| Test A | TATT | none | pending the three-environment campaign |
+| Test B | NLA | none | pending the three-environment campaign |
+| Test B | TATT | none | pending the three-environment campaign |
+| Released flat-sky | NLA | none | pending the three-environment campaign |
+| Released flat-sky | TATT | none | pending the three-environment campaign |
 
-$$
-\Delta\chi^2 = (d_1-d_2)^T C^{-1}(d_1-d_2).
-$$
+The full Test A, Test B and released flat-sky results are pending the
+three-environment campaign. There is no selected setting. No value enters
+this table before the campaign writes its report files,
+`runs/reports/nla.json` and `runs/reports/tatt.json`.
 
-The forecast uses its 540-bandpower SACC covariance. LSST Y1 real-space scores
-use the fixed M1 mask and precision matrix for **959 retained entries**.
-Full-grid Fourier residuals are checked per spectrum and multipole, outside
-the real-space covariance calculation.
+### Local checks <a name="local-checks"></a>
 
-### LSST Y1 and Roman-Real: refreshed October cases
+The checks below ran locally on Apple arm64. They used two CosmoLike
+installations, recorded in
+[`records/local_validation.json`](records/local_validation.json):
 
-The current-build rerun covers NLA and the October TATT stress point at
-w = −1 and −0.9, with wa = 0, shared CoCoA CAMB tables, and growth at
-`k = 0.05 Mpc⁻¹`. The real-space scores use **959 LSST Y1** and
-**1,950 Roman-Real** retained entries on fixed masks. Each entry below is
-Δχ² against the corresponding frozen CoCoA prediction.
+| Local check | CosmoLike installation | CAMB | NumPy |
+|---|---|---|---|
+| Fisher forecasts and point samples | local CMake build | 1.6.7 | 1.26.3 |
+| Projection self-check | local CMake build | 1.6.7 | 1.26.3 |
+| Single-point pilot | installed `cosmolike-core` 0.1.0 wheel | 1.6.5 | 1.26.4 |
 
-| Survey | IA | w | Native FKEM | Matched reference | Both codes Limber |
-|---|---|---:|---:|---:|---:|
-| LSST Y1 | NLA | -1 | 0.0120778 | 0.0049821 | 0.153489 |
-| LSST Y1 | NLA | -0.9 | 0.0199293 | 0.00391293 | 0.153972 |
-| LSST Y1 | TATT | -1 | 0.0121278 | 0.00503369 | 0.153474 |
-| LSST Y1 | TATT | -0.9 | 0.0199935 | 0.00394816 | 0.153988 |
-| Roman-Real | NLA | -1 | 0.0353356 | 0.0230631 | 0.0289376 |
-| Roman-Real | NLA | -0.9 | 0.0334616 | 0.020735 | 0.0264292 |
-| Roman-Real | TATT | -1 | 0.0354728 | 0.02322 | 0.0291186 |
-| Roman-Real | TATT | -0.9 | 0.0335962 | 0.0208774 | 0.026599 |
+The campaign computes the forecasts and samples again in
+`env_cosmolike`. Its `check` stage requires one CosmoLike installation in
+every stage.
 
-All eight cases pass Δχ² < 0.2 for matched FKEM, native FKEM, and all-Limber.
-The native-FKEM control shares the
-matched calculation's tight quadrature and sampling and changes only the
-linear reference. The all-Limber comparison retains different finite-ℓ
-RSD approximations in the two codes, so its residual is not a pure
-quadrature error.
+#### Fisher forecasts and point samples
 
-For TATT at w = −0.9, frozen versus high-accuracy CoCoA gives
-**0.003648** for LSST Y1 and **0.017968** for Roman-Real. Matched CCL versus
-those high-accuracy references gives **0.002951** and **0.029335**,
-respectively. These are fixed-point accuracy runs; the timing tables above
-remain the separate five-evaluation measurements.
-For Roman TATT at w = −0.9, jointly refining CCL's FKEM, kernel, multipole
-and PT sampling and tightening quadrature changes the result by only
-**Δχ² = 0.0000202** on the same frozen inputs.
+The record is [`records/local_validation.json`](records/local_validation.json).
 
-Roman keeps all 13 angular bins for lens-bin 8/source-bin 3, which the
-October CCL comparison omitted. With the current exported n(z), its tiny
-positive high-ℓ tail allows the PR transform to evaluate the pair without
-a workaround. This is an input-dependent result, not a fix to CCL. The
-Roman run uses its native ℓ cutoff of 100,000; the LSST run uses 65,000.
-[Saved vectors, exact settings, convergence controls and conventions](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md).
+| Quantity | NLA | TATT |
+|---|---:|---:|
+| Fisher parameters | 29 | 32 |
+| Fisher rank | 29 | 32 |
+| Focused points inside the joint 68% region | 13 | 13 |
+| Focused points between the joint 68% and 95% regions | 12 | 12 |
+| Broad points | 25 | 25 |
+| Held points | 25 | 25 |
+| Unique CAMB-screened points | 75 | 75 |
 
-![Fresh LSST Y1 and Roman-Real NLA/TATT accuracy against CoCoA](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/projection_comparison.png)
+The forecasts use the `fisher` key, and the samples use the random seed
+1296. Every recorded point has $`0.6 \le \sigma_8 \le 1.0`$ from CAMB.
+The half-step derivative check was not run for these forecasts.
 
-### LSST Y1 timing-preset convergence
+#### Projection self-check
 
-| LSST Y1 real-space check | Reference | Δχ² |
-|---|---|---:|
-| Fiducial CCL, native FKEM with baseline sampling | High-accuracy CoCoA | 0.0221191 |
-| Fiducial CCL, matched timing preset | High-accuracy CoCoA | 0.00208736 |
-| Fiducial CCL, jointly refined matched preset | High-accuracy CoCoA | 0.00160115 |
-| Fiducial matched CCL, timing preset | Jointly refined matched CCL | 0.000457124 |
-| Fiducial frozen CoCoA | High-accuracy CoCoA | 0.00340909 |
-| Ωm = 0.25 | Frozen CoCoA | 0.00346590 |
-| Ωm = 0.35 | Frozen CoCoA | 0.00622544 |
-| nₛ = 0.92 | Frozen CoCoA | 0.00400455 |
-| nₛ = 1.01 | Frozen CoCoA | 0.00379413 |
-| TATT stress point | Frozen CoCoA | 0.00393542 |
+The record is [`records/lsst_operator_check.json`](records/lsst_operator_check.json).
+CosmoLike's own $`C_\ell`$ for $`\ell = 1`$ to 99999 pass through the shared
+transform and are compared with CosmoLike's own real-space vector. It uses
+the `fisher` key, whose non-Limber tolerance is zero, and the 959 retained
+entries. The TATT stress point has $`A_2 = -1.36`$, $`\eta_2 = -2.5`$ and
+$`b_\mathrm{TA} = 1`$ ([`tests/full_round_trip.py`](tests/full_round_trip.py)).
 
-The native-FKEM control uses the same high-accuracy CAMB inputs, TATT,
-non-Limber gg and ggl, and real-space covariance as the matched fiducial.
-The joint refinement increases FKEM sampling to 8000, kernel sampling to 2048,
-and the real-space cutoff to 200000, doubles PT k sampling, raises redshift
-and multipole sampling, and tightens quadrature. A separate quadrature scan
-varies adaptive tolerances and tests an independent spline integration.
-These checks quantify numerical sensitivity at the saved points.
-[Convergence reports, settings and saved vectors](archive/cocoa_comparison/accuracy/results/20261126/README.md).
-
-Python FAST-PT and CFASTPT in the same CoCoA model agree at Δχ² =
-**8.18×10⁻⁹** at the fiducial and **2.49×10⁻⁶** at the TATT stress point.
-The TATT assembly passes its NLA-limit check, and both CoCoA timing
-callbacks reproduce the saved real-space and Fourier exports.
-[Implementation checks](archive/cocoa_comparison/accuracy/results/20261126/README.md#files-and-provenance).
-
-The real-space plot normalizes residuals by marginal standard deviations
-from the masked precision matrix. The Fourier plot illustrates EE, BB,
-ggl, and gg residuals for representative pairs. The saved reports cover
-every pair.
-
-![LSST Y1 matched real-space residuals normalized by marginal standard deviation](archive/cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.real.png)
-
-![LSST Y1 matched Fourier spectra and relative residuals with the non-Limber region shaded](archive/cocoa_comparison/accuracy/results/20261126/figures/fid_matched_high.fourier.png)
-
-### Limber quadrature on the difficult October inputs
-
-The rerun uses two selected failure cases from October, with current CCL
-and CosmoLike: the frozen PR #1313 distributions and a stress input with a
-15% shared narrow population (σ_z = 0.003). At ℓ = 355.655882, the density-only
-cross-spectrum of lens bins 4 × 5 gives:
-
-| Input | 41-point QAG, `1e-4` | Matched 61-point QAG, `1e-5` | Spline at tested sampling |
+| Comparison | $`\Delta\chi^2`$, NLA center | $`\Delta\chi^2`$, TATT center | $`\Delta\chi^2`$, TATT stress point |
 |---|---:|---:|---:|
-| Frozen PR #1313 | −4.02246% | +0.00093664% | −0.00128723% |
-| Narrow stress input | −78.75055% | +0.00001316% | −80.78402% |
+| Shared transform against CosmoLike's vector | $`1.34\times10^{-5}`$ | $`1.34\times10^{-5}`$ | $`1.34\times10^{-5}`$ |
+| 64 against 128 quadrature nodes per angular bin | $`4.9\times10^{-19}`$ | $`4.9\times10^{-19}`$ | $`5.3\times10^{-19}`$ |
+| Factor $`R(\ell)`$ left out | 0.170 | 0.170 | 0.357 |
+| $`\ell = 1`$ of $`w(\theta)`$ left out | 0.225 | 0.225 | 0.225 |
+| $`C^{BB}_\ell`$ left out | $`1.34\times10^{-5}`$ | $`1.21\times10^{-4}`$ | 1532 |
 
-These are signed errors against an independent CQUAD integration of the
-same CCL integrand, checked with interval subdivision. Replaying the
-41-point native integrals through the linked GSL library returns status 0
-despite the errors. The matched rule resolves both
-cases. This tests selected difficult inputs, not their frequency in a
-forecast or CCL's recommended configuration.
+The shared transform reproduces CosmoLike below the self-check limit of
+$`\Delta\chi^2 = 0.005`$. The factor $`R(\ell)`$ is defined in
+[the selection section](#selection). NLA has no B-modes, so leaving out
+$`C^{BB}_\ell`$ there gives the round-trip value.
 
-CoCoA needs a convergence check too. For its ordinary gg auto-spectra with
-RSD, increasing the quadrature to 256 nodes per panel still leaves a
-**37.57%** maximum change from the 16,384-node reference on the narrow
-stress input; 1,024 nodes give **0.7303%**, and 8,192 give **0.002374%**.
-The covariance module's density-only gg cross-spectra use a separate
-quadrature: all 15 stress spectra agree within **0.00237%** at 256 nodes
-against their 4,096-node reference. These are different integrands and
-entry points. A node count alone does not establish accuracy.
-[Methods, complete ladders, saved tables and reproduction](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/limber/README.md).
+#### Single-point pilot
 
-![CCL adaptive integration errors and CoCoA gg quadrature convergence](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/quadrature_comparison.png)
+The record is [`records/local_validation.json`](records/local_validation.json).
+The pilot uses focused NLA point 0, released CCL 3.3.3 with the shared
+transform, and the installed wheel for CosmoLike.
 
-## The non-Limber reference
+| Comparison | $`\Delta\chi^2`$ |
+|---|---:|
+| CosmoLike `mcmc` against CosmoLike `post` | 0.0104325 |
+| CCL `c2` against CCL `c3` | $`8.43\times10^{-6}`$ |
+| CCL `c2` against CosmoLike `mcmc` | 0.00937 |
+| CCL `c3` against CosmoLike `mcmc` | 0.00918 |
 
-CosmoLike anchors the separable linear spectrum at the **mean redshift
-of each lens bin** and uses that spectrum in the exact linear projection
-and the Limber subtraction. The bin mean is computed before any photo-z
-shift or stretch; those parameters are neutral in these comparisons. When linear growth depends on scale, the anchor makes
-the approximation exact at that redshift and limits the range over which
-it is extrapolated through the bin.
+- The pilot is one of 25 focused points, one IA model of two and two
+  candidates of four. It is not a Test A or Test B verdict and selects
+  no setting.
+- The labels `mcmc` and `post` name CosmoLike's accuracy settings. They do
+  not mean that the pilot's installed wheel generated the earlier forecasts
+  and point samples; those came from the local CMake build.
+- In both CCL runs, CCL warned that it reset `chi_min` to its default of
+  $`10^{-6}`$ Mpc.
 
-The pinned CCL FKEM implementation uses a z=0 anchor for the exact linear
-term and the full linear power table for the default Limber subtraction.
-For scale-dependent growth the two terms describe different linear
-spectra, leaving a residual independent of FFTLog convergence. The
-CCL-only reproducer recovers the predicted spurious contribution to about
-**3×10⁻¹²** relative precision.
-[Reproducer](cocoa_comparison/accuracy/reproduce_fkem_split.py).
+#### Smoke checks
 
-The matched calculation supplies a per-bin separable spectrum through
-CCL's public `p_of_k_a_lin` argument, so both terms use the same reference.
-The separate `z0_separable` control keeps the z=0 anchor while making
-the subtraction consistent. At ℓ=20, the clustering example changes from
-**+0.03323%** with native FKEM to **−0.000916%** with consistent z=0 and
-**−0.000842%** with the consistent lens-bin anchor, at fixed quadrature
-and kernel sampling. The figure shows the combined change to the matched
-preset. [Formula and controlled comparisons](cocoa_comparison/accuracy/README.md#the-fkem-anchor-and-the-non-limber-residual).
+[`tests/smoke_ccl.py`](tests/smoke_ccl.py) passed with
+released CCL 3.3.3 and with PR #1296 at `647ad4a4`. It is an NLA
+calculation on $`\ell = 1`$ to 3 that checks the array shapes, a nonzero
+direct $`\ell = 1`$ clustering value and the zero NLA B-mode.
 
-![Non-Limber clustering and lensing residuals before and after matching the reference](archive/cocoa_comparison/accuracy/results/20261126/figures/nonlimber_before_after.png)
+#### Still to compute
 
-## Reproduce
+The campaign computes:
 
-1. Build the pinned CCL PR in the benchmark's private Python environment.
-   For new native exports or timings, use the compiled LSST Y1 interface
-   from the adjacent CoCoA installation. [Install and activate the builds](docs/INSTALLATION.md).
-2. For the 540-bandpower replay, use the forecast's isolated Firecrown
-   environment and run its original factory, CoCoA, and matched CCL in that
-   order. [Forecast reproduction guide](cocoa_comparison/accuracy/FORECAST.md#reproduce-the-forecast-comparison).
-3. For the LSST Y1 accuracy comparison, use the saved NumPy exports or
-   capture new CoCoA inputs, then compute and score matched CCL with the fixed
-   mask. [LSST Y1 reproduction guide](cocoa_comparison/accuracy/README.md#reproduce-and-score-an-accuracy-run).
-4. For the full timing matrix, run the bounded timing driver on a quiet
-   machine with all five frozen CoCoA inputs, then summarize the results and
-   score the timed vectors. [Five-evaluation timing commands](cocoa_comparison/accuracy/README.md#reproduce-the-five-evaluation-timing-matrix).
-5. For the refreshed October tests, export the four NLA/TATT and w combinations
-   for each survey, run CCL, then score on the unchanged survey masks.
-   The guide also covers strict-reference checks and the quadrature cases.
-   [October-test refresh commands](cocoa_comparison/accuracy/october_refresh/README.md).
+1. The two reference checks on all 25 focused points.
+2. The full Test A comparison of the four candidates.
+3. Test B on the focused and broad points.
+4. The released flat-sky row.
+5. The broad and held advisory scores.
+6. The four negative controls.
 
-The results catalog indexes the saved inputs, vectors, logs, control experiments,
-and figures. The Firecrown source audit records the tester’s pair list, its all-Limber
-projection through the pinned API, and versioned sources.
-[Results catalog](archive/cocoa_comparison/accuracy/results/20261126/README.md) ·
-[Firecrown source audit](archive/cocoa_comparison/accuracy/results/20261126/audit_firecrown.json).
+The half-step derivative check of the forecasts (the `--verify-stencils`
+option of the `forecast` stage) is also open. `scripts/run_end_to_end.sh`
+does not request it.
 
-## Version provenance
+## Three Python environments <a name="environments"></a>
 
-The tables and figures use the following revisions, recorded in the saved
-exports and timing reports.
+Released CCL and the PR build both import as `pyccl`, so they cannot share
+one Python process. The CosmoLike wheel runs in a third environment.
+[`scripts/setup.sh`](scripts/setup.sh) builds all three from a local wheel
+folder and never downloads.
 
-| Component | Revision or build |
+| Environment | Python | Packages | Stages |
+|---|---|---|---|
+| `env_cosmolike` | 3.11 | `cosmolike-core` with its `camb` extra, NumPy 1.26.4, SciPy, pytest | `forecast`, `bank`, `operator`, `pip`, `select`, `report`, `check` |
+| `env_ccl_release` | 3.12 | pyccl 3.3.3, FAST-PT 4.0.0, NumPy 1.26.4, SciPy | Test A, released flat-sky row, negative controls |
+| `env_ccl_branch` | 3.12 | CCL PR #1296 at `647ad4a4` built by `compile_ccl.sh`, FAST-PT 4.0.0, NumPy 1.26.4, SciPy | Test B |
+
+The scripts and stages check the environments:
+
+- `scripts/run_end_to_end.sh` stops when two of the three interpreters are
+  the same.
+- The released CCL stages stop unless pyccl is 3.3.3, installed as a
+  package, without the PR's `theta_max` argument.
+- The Test B stage stops unless pyccl is a Git source tree at `647ad4a4`
+  with the `theta_max` argument.
+- One report row never combines vectors from two CCL installations.
+- FAST-PT 4.0.0 calls `np.trapz`, which the pinned NumPy 1.26.4 provides.
+  The TATT calculation stops when NumPy lacks it.
+
+## Run the benchmark <a name="run"></a>
+
+We assume Bash, Conda, a local Git checkout of CCL PR #1296 at `647ad4a4`
+and a local folder of wheels. Run every command from the `CCL-benchmark`
+folder.
+
+### Build the environments
+
+**Step :one:**: create the `ccldev` Conda base once. It supplies Python 3.12,
+GSL, FFTW, CMake and SWIG for the PR build.
+
+```bash
+conda env create --file=ccldev.yml
+```
+
+**Step :two:**: activate it. `setup.sh` takes GSL and FFTW from the active
+Conda environment and uses its `python3.12`.
+
+```bash
+conda activate ccldev
+```
+
+**Step :three:**: name the local inputs.
+
+```bash
+export BENCH_WHEELHOUSE="/absolute/path/to/wheelhouse"
+```
+
+```bash
+export BENCH_PR_SOURCE="/absolute/path/to/CCL"
+```
+
+```bash
+export BENCH_PY311="/absolute/path/to/python3.11"
+```
+
+- `BENCH_WHEELHOUSE`: folder of wheels for the packages below and their
+  dependencies.
+- `BENCH_PR_SOURCE`: Git checkout of CCL PR #1296 at `647ad4a4`.
+- `BENCH_PY311`: a Python 3.11 interpreter; needed only when `python3.11`
+  is not on the `PATH`.
+
+The wheel folder must hold these packages (from `scripts/setup.sh`):
+
+    env_cosmolike:   numpy==1.26.4, cosmolike-core[camb], scipy, pytest
+    env_ccl_release: numpy==1.26.4, pyccl==3.3.3, fast-pt==4.0.0, scipy
+    env_ccl_branch:  numpy==1.26.4, fast-pt==4.0.0, scipy, packaging,
+                     pyyaml, setuptools, wheel, swig
+
+**Step :four:**: build the three environments.
+
+```bash
+bash scripts/setup.sh
+```
+
+The script stops before any change when an input is missing, when the PR
+checkout is at another commit, or when `BENCH_ENV_ROOT` (default `.local`)
+already holds one of the three environments. It compiles a private copy
+of the PR checkout.
+
+**Step :five:**: paste into the shell the four `export` lines that
+`setup.sh` prints last. They set `BENCH_PIP_PY`, `BENCH_RELEASE_PY`,
+`BENCH_BRANCH_PY` and `BENCH_BRANCH_SOURCE`.
+
+### Check the environments
+
+**Step :one:**: run the unit tests with the CosmoLike interpreter.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" -m pytest tests
+```
+
+The unit tests check the shared transform, the scoring, the point samples,
+the run's file records and the input checks of `setup.sh`.
+
+**Step :two:**: run the smoke check with released CCL.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_RELEASE_PY" tests/smoke_ccl.py
+```
+
+**Step :three:**: run the smoke check with the PR build.
+
+```bash
+PYTHONPATH="$BENCH_BRANCH_SOURCE:$PWD" "$BENCH_BRANCH_PY" tests/smoke_ccl.py
+```
+
+Each smoke check prints the CCL provenance and `NLA ell=1..3 smoke passed`.
+
+### Run the campaign
+
+The full campaign runs on one cluster node.
+[`scripts/run_uofa.sbatch`](scripts/run_uofa.sbatch) asks for 18 tasks of
+5 CPUs for 18 hours and runs `scripts/run_end_to_end.sh`. Edit its
+partition, QOS and account lines for another cluster.
+
+**Step :one:**: name the covariance and the output folder.
+
+```bash
+export BENCH_COVARIANCE="/absolute/path/to/covariance.npz"
+```
+
+```bash
+export BENCH_RUNS="/absolute/path/to/runs"
+```
+
+**Step :two:**: submit the campaign from the same shell, so the job
+receives the `BENCH_` variables.
+
+```bash
+sbatch scripts/run_uofa.sbatch
+```
+
+**Step :three:**: after an interruption, submit it again with `--resume`.
+
+```bash
+sbatch scripts/run_uofa.sbatch --resume
+```
+
+`--resume` reuses a saved file only when its recorded inputs, settings and
+package identity match the current ones; otherwise the run stops. Without
+`--resume`, an existing output file stops the run.
+
+**Step :four:**: check that every output exists and matches its record.
+
+```bash
+bash scripts/check_end_to_end.sh
+```
+
+On success it prints this line:
+
+    Complete NLA and TATT pip banks and Test A/B/advisory reports
+
+Otherwise it stops with the number of missing or mismatched files.
+
+The driver sets `OMP_NUM_THREADS` to `BENCH_THREADS` and keeps the BLAS
+libraries at one thread. These variables change the parallel layout:
+
+    BENCH_RANKS:      worker processes (default: the Slurm task count, else 18)
+    BENCH_THREADS:    OpenMP threads per process (default: the Slurm CPUs per task, else 5)
+    BENCH_POST_RANKS: processes for every matrix phase except pip_focused and ccl_a_focused
+                      (default: the smaller of BENCH_RANKS and 9)
+
+> [!NOTE]
+> `bash scripts/run_end_to_end.sh` runs the same stages in the current
+> shell without Slurm, one task after another.
+
+### Repeat the projection self-check
+
+**Step :one:**: compute the NLA and TATT centers with the CosmoLike
+interpreter.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/full_round_trip.py --runs "$BENCH_RUNS"
+```
+
+**Step :two:**: compute the TATT stress point.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/full_round_trip.py --runs "$BENCH_RUNS" --tatt-stress
+```
+
+**Step :three:**: score the three points.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/score_round_trips.py "$BENCH_COVARIANCE" --runs "$BENCH_RUNS"
+```
+
+The scoring writes `round_trip_scores.json` in `BENCH_RUNS`. It stops when a
+round trip exceeds $`\Delta\chi^2 = 0.005`$, or when the stress point gives
+$`\Delta\chi^2 < 0.2`$ with $`R(\ell)`$, $`\ell = 1`$ or $`C^{BB}_\ell`$ left
+out. It accepts only a covariance built at the `fisher` key with 959
+retained entries.
+
+## What each stage decides <a name="stages"></a>
+
+`scripts/run_end_to_end.sh` runs the stages of
+[`cclbench/run.py`](cclbench/run.py) in this order, after it checks that
+the two CCL interpreters import the expected builds. Every output file is
+written whole or not at all, with a record of its inputs, settings and
+package identity.
+
+| Order | Stage | Environment | Result |
+|---:|---|---|---|
+| 1 | `forecast` | `env_cosmolike` | NLA and TATT Fisher matrices at the `fisher` key |
+| 2 | `bank` | `env_cosmolike` | 75 screened points per IA model |
+| 3 | `operator` | `env_cosmolike` | CosmoLike's bin-averaged operator at `mcmc` and `post` |
+| 4 | `pip` | `env_cosmolike` | CosmoLike vectors: focused at `mcmc` and `post`, broad and held at `post` |
+| 5 | `ccl` | `env_ccl_release` | candidates `c0` to `c3` on the focused points, shared transform |
+| 6 | `select` | `env_cosmolike` | the reference checks and the selected setting |
+| 7 | `ccl` | `env_ccl_release` | the selected setting on the broad and held points |
+| 8 | `ccl` | `env_ccl_branch` | Test B vectors on the focused and broad points |
+| 9 | `ccl` | `env_ccl_release` | flat-sky vectors on the focused and broad points |
+| 10 | `ccl` | `env_ccl_release` | the four TATT negative controls |
+| 11 | `report` | `env_cosmolike` | the Test A, Test B and flat-sky rows |
+| 12 | `check` | `env_cosmolike` | the completeness check |
+
+### Forecasts and point samples
+
+`forecast` builds each Fisher matrix from five-point derivatives of the
+CosmoLike vector and adds the Gaussian priors. It stops when the matrix is
+not positive definite. The option `--verify-stencils` repeats each
+derivative at half the step and requires a relative difference below 3%.
+
+`bank` draws three samples of 25 points with seed 1296:
+
+- **Focused:** 13 points inside the joint 68% Fisher region and 12 between
+  the joint 68% and 95% regions.
+- **Broad:** prior draws, Gaussian for $`\Delta z`$ and $`m`$ and uniform in
+  the boxes of the other parameters.
+- **Held:** broad draws with $`\Omega_m`$, $`A_s`$ and the five lens biases
+  held at the sample center.
+
+Every draw must pass these screens:
+
+    prior boxes:     every parameter with a flat prior inside its box
+    baryon density:  Omega_b h^2 < 0.035
+    sigma_8:         0.6 <= sigma_8 <= 1.0, from CAMB
+    amplitude cut:   (10^9 A_s / 2.1) * max_i (b1_i / b1_i at the center)^2 <= 8
+
+A rejected draw, or one that CAMB refuses, is replaced by the next draw of
+the same seeded sequence.
+
+### Reference checks <a name="reference"></a>
+
+`select` first checks two references at each of the 25 focused points:
+
+1. CosmoLike `mcmc` against CosmoLike `post`.
+2. CCL `c2` against CCL `c3`.
+
+Each comparison must give $`\Delta\chi^2 < 0.2`$ at every focused point, or
+`select` stops and selects nothing. The first check confirms that the
+`mcmc` settings are accurate where the gate applies; it never changes them.
+The second confirms that the two finest CCL settings agree.
+
+### Selection: Test A <a name="selection"></a>
+
+`select` then scores four candidates, in this fixed order of cost, against
+CosmoLike `mcmc` on the 25 focused points
+([`cclbench/settings.py`](cclbench/settings.py)):
+
+| Setting | `fkem_Nchi` | `kernel_samples` | `integration_epsrel` | `limber_epsrel` | `limber_rule` | `pt_nk_per_decade` | `pt_z_samples` | `correlation_samples` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `c0` | 1000 | 256 | 1e-4 | 1e-4 | 4 | 160 | 301 | 15000 |
+| `c1` | 2000 | 512 | 5e-5 | 5e-5 | 4 | 160 | 451 | 20000 |
+| `c2` | 4000 | 1024 | 1e-5 | 1e-5 | 6 | 160 | 601 | 30000 |
+| `c3` | 8000 | 2048 | 1e-6 | 1e-6 | 6 | 320 | 1201 | 60000 |
+
+The first candidate with $`\Delta\chi^2 < 0.2`$ at all 25 focused points is
+selected, separately for NLA and TATT. If none passes, `select` stops with
+an error. Timing never selects a candidate. The selection is written to
+`runs/selection/nla.json` and `runs/selection/tatt.json`.
+
+All candidates share these settings:
+
+    fkem_chi_min:      None
+    linear_reference:  lens_pivot (linear spectrum anchored at each lens bin's mean redshift)
+    limber_method:     qag_quad
+    dchi_integration:  5
+    dlogk_integration: 0.025
+    ell_max:           CosmoLike's lmax (100000 at mcmc, 200000 at post)
+    l_limber:          CosmoLike's lmax_nonlimber minus 2 (FKEM below it for w and gamma_t)
+
+The shared transform evaluates every integer multipole from $`\ell = 1`$ to
+$`\ell_\mathrm{max} - 1`$, with $`\ell_\mathrm{max}`$ CosmoLike's value at the
+point's settings:
+
+```math
+\begin{aligned}
+\xi_+(\theta_b) &= \sum_\ell K_+(b,\ell)\, R(\ell)^2 \left[C^{EE}_\ell + C^{BB}_\ell\right], \\
+\xi_-(\theta_b) &= \sum_\ell K_-(b,\ell)\, R(\ell)^2 \left[C^{EE}_\ell - C^{BB}_\ell\right], \\
+\gamma_t(\theta_b) &= \sum_\ell K_{gE}(b,\ell)\, R(\ell)\, C^{gE}_\ell, \\
+w(\theta_b) &= \sum_\ell K_{gg}(b,\ell)\, C^{gg}_\ell,
+\qquad R(\ell) = \sqrt{\frac{(\ell-1)(\ell+2)}{\ell(\ell+1)}} .
+\end{aligned}
+```
+
+- $`K(b,\ell)`$: CosmoLike's bin-averaged kernel for angular bin $`b`$,
+  with 64 Gauss-Legendre nodes per bin.
+- $`R(\ell)`$: applied once per shear field, so twice for $`\xi_\pm`$, once
+  for $`\gamma_t`$ and never for $`w`$. Both codes already include the
+  Limber spin-2 factor in their $`C_\ell`$; $`R(\ell)`$ converts them to
+  CosmoLike's real-space convention.
+- The shear rows start at $`\ell = 2`$. The $`w`$ row keeps $`\ell = 1`$.
+- The spectra carry the shear calibration factors $`(1+m_i)(1+m_j)`$ for
+  shear and $`(1+m_j)`$ for $`\gamma_t`$ before the projection.
+
+### Report: Test A, Test B and flat-sky rows
+
+`report` scores the selected setting:
+
+| Row | Focused points | Broad points | Held points |
+|---|---|---|---|
+| Test A | gate, against `mcmc` | advisory, against `post` | advisory, against `post` |
+| Test B | gate, against `mcmc` | advisory, against `post` | not computed |
+| Released flat-sky | no pass rule, against `mcmc` | advisory, against `post` | not computed |
+
+- A gate requires $`\Delta\chi^2 < 0.2`$ at all 25 focused points. When a
+  Test A or Test B focused point fails, `report` stops and writes nothing.
+- Advisory rows never stop the run. CosmoLike `mcmc` is not required to
+  meet the 0.2 rule far from the sample center, so CCL is scored there
+  against `post`.
+- Test B calls `pyccl.correlation` with `method="legendre"` and the upper
+  bin edges as `theta_max`.
+- The flat-sky row calls `pyccl.correlation` with `method="fftlog"` at
+  $`\theta_c = \arccos\left[(\cos\theta_\mathrm{low} + \cos\theta_\mathrm{high})/2\right]`$,
+  the area-weighted center of each bin.
+- Both own transforms build $`\xi_+`$ from $`C^{EE}_\ell + C^{BB}_\ell`$ and
+  $`\xi_-`$ from $`C^{EE}_\ell - C^{BB}_\ell`$.
+- Each row lists the total and the marginal per-probe $`\Delta\chi^2`$.
+
+### Negative controls
+
+For TATT, `report` also scores four changed predictions at the selected
+setting, with released CCL and the shared transform:
+
+| Control | Change | Point |
+|---|---|---|
+| `lens_bias_1pct` | $`b_1`$ of lens bin 1 times 1.01 | focused point 0 |
+| `limber_only_clustering` | $`w(\theta)`$ from Limber $`C_\ell`$ only | focused point 0 |
+| `shear_or_ia_1pct` | $`m`$ of source bin 1 plus 0.01 | focused point 0 |
+| `tatt_a2_bta_or_bb` | $`A_2 = b_\mathrm{TA} = 0`$ | the broad point with the largest $`\lvert A_2\rvert`$ |
+
+Each control must give $`\Delta\chi^2 \ge 0.2`$ against CosmoLike and
+against the unchanged CCL vector at the same point; otherwise `report`
+stops. The controls show that the 0.2 gate detects changes of this size.
+
+### Completeness check
+
+`check` reads every saved file again and compares its record with the
+current inputs, settings, code and packages. It then validates the
+selections and the reports.
+
+## The w(θ) covariance cushion <a name="cushion"></a>
+
+The synthetic covariance gives $`w(\theta)`$ larger errors than the
+covariance of the LSST Y1 project. A given $`w(\theta)`$ difference
+therefore costs less $`\Delta\chi^2`$ here than it would with the project
+covariance. A pass leaves less margin in $`w(\theta)`$ than its value
+suggests.
+
+The scoring flags every passing comparison whose marginal $`w(\theta)`$
+$`\Delta\chi^2`$ exceeds 0.10 (`synthetic_w_covariance_cushion_flag` in
+the report files). Read a flagged row as a warning about $`w(\theta)`$,
+not as a clean pass.
+
+## Repository layout <a name="layout"></a>
+
+| Path | Content |
 |---|---|
-| CoCoA | `8503fe7a9d132e11c05b7e0713eaa37503a4700c` |
-| CosmoLike core | `75238a28f964c2e892f037c874e895dc6bd2cfcf` |
-| LSST Y1 interface source | `bbdd2117aa131d3dfc308b17eadb9ef248028ad2` |
-| Roman-Real interface source | `f23a108b6ad3e8980cc36946eeff20d788ac0076` |
-| LSST Y1 interface binary SHA-256 | `acec0eaf6cb7639b5adb89871e8c5e45f2a1d05054143311e91c388b4ec6e9ec` |
-| DESC-CCL PR #1296 | `647ad4a401f646dec13cebcf32dd0b4d2164eb6b` |
-| Firecrown forecast source | `5df4c7ba27ea524e55c494f2010dd269b1ba5ca0` |
-| Firecrown forecast replay | Firecrown 1.16.2 |
+| [`cclbench/survey.py`](cclbench/survey.py) | the LSST Y1 sample |
+| [`cclbench/points.py`](cclbench/points.py) | Fisher forecasts, priors and point samples |
+| [`cclbench/cosmolike_side.py`](cclbench/cosmolike_side.py) | CosmoLike vectors, $`C_\ell`$ and the CAMB tables passed to CCL |
+| [`cclbench/ccl_side.py`](cclbench/ccl_side.py) | CCL spectra, CCL's own transforms and the negative controls |
+| [`cclbench/compare.py`](cclbench/compare.py) | the shared transform and the $`\Delta\chi^2`$ scores |
+| [`cclbench/settings.py`](cclbench/settings.py) | the four CCL candidates and the thresholds |
+| [`cclbench/run.py`](cclbench/run.py) | the stages and their file records |
+| [`scripts/`](scripts/) | environment setup, the campaign driver, the completeness check and the Slurm file |
+| [`tests/`](tests/) | unit tests, smoke checks and the projection self-check |
+| [`records/`](records/) | committed records of the local checks |
+| [`compile_ccl.sh`](compile_ccl.sh), [`set_installation_options.sh`](set_installation_options.sh), [`ccldev.yml`](ccldev.yml) | the PR build recipe that `setup.sh` reuses |
 
-The adjacent CoCoA checkout, its CosmoLike core and LSST Y1 source, and the
-compiled interface match the recorded revisions and binary hash.
-[Native LSST Y1 run metadata](archive/cocoa_comparison/accuracy/results/20261126/timing_quiet_five/cocoa_cfastpt_real_1.json) ·
-[Native forecast run metadata](archive/cocoa_comparison/accuracy/results/20261126/forecast/cocoa_good_1/report.json).
+The output folder `runs/` is not committed.
 
-## Archive
+## Earlier studies <a name="earlier"></a>
 
-The [current reruns](archive/cocoa_comparison/accuracy/results/20261126/october_refresh/README.md)
-revisit selected accuracy tests with the current build and growth convention.
-The October 2026 study covers LSST Y1 and Roman-Real NLA/TATT comparisons,
-the earlier runtime and growth conventions, and the Limber integration
-diagnostics. Its figures, methods, reproduction commands, and versions
-remain with the study. [October comparison](docs/archive/2026-10.md).
+These pages keep the earlier CoCoA and CCL comparisons with their recorded
+settings and versions:
+
+- [`docs/archive/2026-11.md`](docs/archive/2026-11.md): the Firecrown
+  tester replay, LSST Y1 full-grid timings, the refreshed October accuracy
+  tests and the non-Limber reference.
+- [`docs/archive/2026-10.md`](docs/archive/2026-10.md): the LSST Y1 and
+  Roman-Real study and the Limber false-convergence diagnostic.
+- [`archive/`](archive/): their saved vectors, logs and figures, read-only.
+- [`cocoa_comparison/`](cocoa_comparison/): their scripts and guides.
+  `cclbench` builds the CCL calculator with
+  `cocoa_comparison/accuracy/ccl_model.py`.
+- [`diagnostics/`](diagnostics/): the Limber quadrature diagnostics.
+- The top-level `ccl_test_*.py`, `cloelib_test_*.py` and
+  `ccl_timing_breakdown_roman_fourier.py` scripts, with their n(z) and
+  data-vector files: standalone CCL and cloelib scripts. The October study
+  scores the modeling choices of `ccl_test_lsst.py` and `ccl_test_roman.py`.
+- [`docs/INSTALLATION.md`](docs/INSTALLATION.md) and
+  [`docs/COSMOLIKE_CONFIGURATION.md`](docs/COSMOLIKE_CONFIGURATION.md): the
+  environments and CosmoLike settings of those studies.
