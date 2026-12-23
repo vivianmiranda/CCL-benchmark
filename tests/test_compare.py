@@ -4,6 +4,7 @@ import numpy as np
 
 from cclbench.compare import (calibrate_spectra, negative_controls,
                               score, score_bank, select_first, shared_transform)
+from cclbench.project_covariance import project_covariance, project_mask
 
 
 class SharedTransformTests(unittest.TestCase):
@@ -91,3 +92,42 @@ def test_nonfinite_or_indefinite_controls_do_not_count_as_detection():
                theta_edges_deg=[1., 2.], nss=1, ngs=1, ngg=1)
     with np.testing.assert_raises(np.linalg.LinAlgError):
         score(dict(dv=np.zeros(4)), dict(dv=np.ones(4)), cov)
+
+
+def test_project_m1_mask_requires_indexed_exact_1560_959_layout(tmp_path):
+    expected = np.arange(1560) < 959
+    path = tmp_path / "M1.mask"
+    np.savetxt(path, np.column_stack((np.arange(1560), expected.astype(int))), fmt="%d")
+    np.testing.assert_array_equal(project_mask(path, expected), expected)
+    wrong = expected.copy()
+    wrong[0] = False
+    with np.testing.assert_raises_regex(ValueError, "differs"):
+        project_mask(path, wrong)
+    rows = path.read_text().splitlines()
+    rows[1] = rows[0]
+    path.write_text("\n".join(rows) + "\n")
+    with np.testing.assert_raises_regex(ValueError, "complete indexed"):
+        project_mask(path, expected)
+
+
+def test_project_covariance_requires_complete_spd_triangle_and_matching_reverse(tmp_path):
+    mask = np.ones(3, dtype=bool)
+    rows = [f"{i} {j} 0 0 0 0 0 0 {2 if i == j else 0} 0"
+            for i in range(3) for j in range(i, 3)]
+    path = tmp_path / "cov.txt"
+    path.write_text("\n".join(rows + ["1 0 0 0 0 0 0 0 0 0"]) + "\n")
+    np.testing.assert_array_equal(project_covariance(path, mask), np.eye(3) * 2)
+    path.write_text("\n".join(rows + ["1 0 0 0 0 0 0 0 1 0"]) + "\n")
+    with np.testing.assert_raises_regex(ValueError, "Conflicting"):
+        project_covariance(path, mask)
+    path.write_text("\n".join(rows[:-1]) + "\n")
+    with np.testing.assert_raises_regex(ValueError, "Incomplete"):
+        project_covariance(path, mask)
+    for index in ("-1", "1.5", "3", "nan"):
+        path.write_text("\n".join([f"{index} 0 0 0 0 0 0 0 2 0", *rows[1:]]))
+        with np.testing.assert_raises(ValueError):
+            project_covariance(path, mask)
+    rows[0] = "0 0 0 0 0 0 0 0 -2 0"
+    path.write_text("\n".join(rows) + "\n")
+    with np.testing.assert_raises(np.linalg.LinAlgError):
+        project_covariance(path, mask)
