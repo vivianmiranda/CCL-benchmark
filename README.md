@@ -456,7 +456,9 @@ PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/replay_limber.py --runs /absolute/path/t
 The replay stops with an error when:
 
 1. the saved file records another point, bank or covariance;
-2. the saved file does not record Limber shear;
+2. the saved file records an `adopt_limber_ss` value other than 1 (the
+   historical pilot has no such field, and a missing field counts as
+   Limber shear);
 3. the saved mask differs from the covariance mask;
 4. the recomputed nuisance parameters differ from the saved ones;
 5. the two vectors differ in any byte.
@@ -483,7 +485,8 @@ correction, and checks:
    $`\ell \ge \ell_\mathrm{cap}`$, and nonzero at $`\ell = 2`$ and
    $`\ell = \ell_\mathrm{cap} - 1`$.
 3. TATT has a nonzero $`C^{BB}_\ell`$, and its $`C^{EE}_\ell`$ correction
-   equals the NLA correction to a relative tolerance of $`10^{-12}`$.
+   equals the NLA correction to a relative tolerance of $`10^{-12}`$ and
+   an absolute tolerance of $`10^{-19}`$.
 
 The correction depends only on the lensing weight and $`A_1`$, so the TATT
 terms leave it unchanged. The check compares CCL with itself; Test A
@@ -898,8 +901,10 @@ The harmonic export reads the shear spectra with the setting of the vector:
   $`\ell_\mathrm{cap} - 1`$ on. `C_ss_tomo` never stops a pair early, and
   it adds $`\Delta C_\ell`$ only below $`\ell_\mathrm{cap} - 1`$.
 - With Limber shear, it reads `C_ss_tomo_limber` at every $`\ell \ge 2`$.
-- Only the projection self-check exports spectra. The `pip` stage writes
-  the vector alone.
+- Only the projection self-check exports harmonic spectra and the angular
+  operators. The `pip` stage stores the data vector without them, together
+  with the calculator tables, the source and lens samples, the bin
+  ordering, the mask and the metadata.
 
 At $`\ell_\mathrm{cap} - 1`$ the export is Limber, while the vector at zero
 tolerance adds $`\Delta C_\ell`$. At `mcmc` the vector can also leave a
