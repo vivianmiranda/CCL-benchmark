@@ -18,9 +18,10 @@ projection; they are not a Test A or Test B result.
 4. [Three Python environments](#environments)
 5. [Run the benchmark](#run)
 6. [What each stage decides](#stages)
-7. [The w(θ) covariance cushion](#cushion)
-8. [Repository layout](#layout)
-9. [Earlier studies](#earlier)
+7. [Cosmic shear below the non-Limber cap](#shear)
+8. [The w(θ) covariance cushion](#cushion)
+9. [Repository layout](#layout)
+10. [Earlier studies](#earlier)
 
 ## The question <a name="question"></a>
 
@@ -118,6 +119,16 @@ The sample center (from `survey.py` and [`cclbench/points.py`](cclbench/points.p
 | $`b_\mathrm{TA}`$ (TATT) | 0.05 |
 | Photo-z shifts $`\Delta z`$ and shear calibration $`m`$ | 0 |
 
+Two models describe the intrinsic alignment (IA) of source-galaxy shapes
+with the surrounding matter. NLA, the nonlinear alignment model, has an
+amplitude $`A_1`$ with redshift slope $`\eta_1`$. TATT, the tidal alignment
+and tidal torquing model, adds a torquing amplitude $`A_2`$ with slope
+$`\eta_2`$ and a density-weighting coefficient $`b_\mathrm{TA}`$.
+
+A shear field has E modes, which are gradient-like, and B modes, which are
+curl-like. Their power spectra are $`C^{EE}_\ell`$ and $`C^{BB}_\ell`$.
+Lensing and NLA produce E modes only; TATT also produces B modes.
+
 The NLA model has 29 free parameters: seven cosmological parameters
 ($`10^9 A_s`$, $`n_s`$, $`H_0`$, $`\Omega_b`$, $`\Omega_m`$, $`w_0`$ and
 $`w_0 + w_a`$), five lens biases, $`A_1`$ and $`\eta_1`$, and 15
@@ -209,11 +220,19 @@ $`\Delta\chi^2 = 0.005`$. The factor $`R(\ell)`$ is defined in
 [the selection section](#selection). NLA has no B-modes, so leaving out
 $`C^{BB}_\ell`$ there gives the round-trip value.
 
-#### Single-point pilot
+This record holds Limber cosmic-shear values: the `cosmolike_side.py`
+identified by its SHA-256 exported every shear multipole from
+`C_ss_tomo_limber`. A self-check with the current adapter includes the
+FKEM shear correction ([Cosmic shear below the non-Limber cap](#shear))
+and is a separate calculation.
+
+#### Single-point pilot <a name="pilot"></a>
 
 The record is [`records/local_validation.json`](records/local_validation.json).
 The pilot uses focused NLA point 0, released CCL 3.3.3 with the shared
-transform, and the installed wheel for CosmoLike.
+transform, and the installed wheel for CosmoLike. Both codes computed
+cosmic shear with the Limber approximation at every multipole. The pilot
+stays as the record of that Limber calculation.
 
 | Comparison | $`\Delta\chi^2`$ |
 |---|---:|
@@ -230,6 +249,8 @@ transform, and the installed wheel for CosmoLike.
   and point samples; those came from the local CMake build.
 - In both CCL runs, CCL warned that it reset `chi_min` to its default of
   $`10^{-6}`$ Mpc.
+- [Replay the Limber pilot](#replay) checks that the current code, with
+  Limber shear forced, reproduces the pilot's CosmoLike vector.
 
 #### Smoke checks
 
@@ -354,7 +375,10 @@ PYTHONPATH="$PWD" "$BENCH_PIP_PY" -m pytest tests
 
 The unit tests check the shared transform, the scoring, the point samples,
 the run's file records, the readers of the project covariance and mask, and
-the input checks of `setup.sh`.
+the input checks of `setup.sh`. They also check where the CosmoLike shear
+export switches from `C_ss_tomo` to `C_ss_tomo_limber`, and that Limber
+shear is used only on request
+([`tests/test_fkemspectra.py`](tests/test_fkemspectra.py)).
 
 **Step :two:**: run the smoke check with released CCL.
 
@@ -398,6 +422,96 @@ python python/examples/lsst_y1_3x2pt.py --settings fisher --threads 2 --output /
   exists.
 - The archive holds the 1560 × 1560 covariance, the n(z) tables, the 26
   angular bins and the LSST Y1 M1 scale mask, which keeps 959 entries.
+
+### Regression checks before the campaign <a name="regression"></a>
+
+Run these two checks before submitting the campaign, together with the
+unit tests and the [projection self-check](#self-check). The campaign
+scripts do not run them, and the two check scripts write no file. Their
+inputs come from the [single-point pilot](#pilot): its output folder,
+with its bank, and the covariance archive it used. The repository does
+not ship them.
+
+#### Replay the Limber pilot <a name="replay"></a>
+
+[`tests/replay_limber.py`](tests/replay_limber.py) computes one saved
+CosmoLike vector again with Limber cosmic shear forced
+(`adopt_limber_ss: 1`). It compares the recomputed vector with the saved
+one byte for byte. By default it replays the pilot: focused NLA point 0
+at `mcmc`.
+
+**Step :one:**: replay the pilot with the CosmoLike interpreter.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/replay_limber.py --runs /absolute/path/to/pilot/runs --covariance "$BENCH_COVARIANCE"
+```
+
+- `--runs`: name the pilot's output folder, which holds `banks/nla.json`
+  and `pip/nla/focused/000_mcmc.npz`.
+- `--covariance`: name the covariance archive the pilot used.
+- `--model`, `--index` and `--accuracy`: choose another saved vector
+  (defaults `NLA`, `0` and `mcmc`).
+- `--threads`: set the number of CosmoLike threads (default 4).
+
+The replay stops with an error when:
+
+1. the saved file records another point, bank or covariance;
+2. the saved file does not record Limber shear;
+3. the saved mask differs from the covariance mask;
+4. the recomputed nuisance parameters differ from the saved ones;
+5. the two vectors differ in any byte.
+
+Before the last check it prints one JSON line with `archive_sha256`,
+`bitwise_equal` and the $`\Delta\chi^2`$ scores of the two vectors.
+
+#### Check the CCL shear correction <a name="fkem-check"></a>
+
+[`tests/check_fkem_shear.py`](tests/check_fkem_shear.py) reads one NLA
+file of the `pip` stage (a CosmoLike file) with FKEM shear
+(`adopt_limber_ss: 0`). Its
+`lmax_nonlimber` gives the cap $`\ell_\mathrm{cap}`$ of
+[Cosmic shear below the non-Limber cap](#shear). The check evaluates CCL
+candidate `c2` at $`\ell`$ = 1, 2, 3, 20, 52, $`\ell_\mathrm{cap}-2`$,
+$`\ell_\mathrm{cap}-1`$, $`\ell_\mathrm{cap}`$ and $`\ell_\mathrm{cap}+1`$.
+It runs NLA, then TATT at the stress point $`A_2 = -1.36`$,
+$`\eta_2 = -2.5`$, $`b_\mathrm{TA} = 1`$, each with and without the shear
+correction, and checks:
+
+1. $`C^{gg}_\ell`$, $`C^{gE}_\ell`$ and $`C^{BB}_\ell`$ are identical with
+   and without the correction.
+2. The $`C^{EE}_\ell`$ correction is zero at $`\ell < 2`$ and
+   $`\ell \ge \ell_\mathrm{cap}`$, and nonzero at $`\ell = 2`$ and
+   $`\ell = \ell_\mathrm{cap} - 1`$.
+3. TATT has a nonzero $`C^{BB}_\ell`$, and its $`C^{EE}_\ell`$ correction
+   equals the NLA correction to a relative tolerance of $`10^{-12}`$.
+
+The correction depends only on the lensing weight and $`A_1`$, so the TATT
+terms leave it unchanged. The check compares CCL with itself; Test A
+compares CCL with CosmoLike.
+
+**Step :one:**: write the CosmoLike file of focused NLA point 0 at `mcmc`
+into a separate output folder. The folder must already hold the NLA bank
+`banks/nla.json`, for example a copy of the pilot's bank.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" -m cclbench.run pip --runs /absolute/path/to/check/runs --covariance "$BENCH_COVARIANCE" --model NLA --bank focused --index 0
+```
+
+**Step :two:**: run the check with released CCL.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_RELEASE_PY" tests/check_fkem_shear.py /absolute/path/to/check/runs/pip/nla/focused/000_mcmc.npz
+```
+
+**Step :three:**: run the check with the PR build.
+
+```bash
+PYTHONPATH="$BENCH_BRANCH_SOURCE:$PWD" "$BENCH_BRANCH_PY" tests/check_fkem_shear.py /absolute/path/to/check/runs/pip/nla/focused/000_mcmc.npz
+```
+
+Each run prints `NLA matched linear shear correction through` and
+`TATT matched linear shear correction through`, each followed by
+$`\ell_\mathrm{cap} - 1`$.
 
 ### Run the campaign
 
@@ -458,7 +572,12 @@ libraries at one thread. These variables change the parallel layout:
 > `bash scripts/run_end_to_end.sh` runs the same stages in the current
 > shell without Slurm, one task after another.
 
-### Repeat the projection self-check
+### Repeat the projection self-check <a name="self-check"></a>
+
+The self-check runs at the `fisher` key because its non-Limber tolerances
+are zero: no pair of the real-space vector stops its FKEM correction
+early, in $`w`$, $`\gamma_t`$ or cosmic shear
+([Cosmic shear below the non-Limber cap](#shear)).
 
 **Step :one:**: compute the NLA and TATT centers with the CosmoLike
 interpreter.
@@ -632,7 +751,15 @@ All candidates share these settings:
     dchi_integration:  5
     dlogk_integration: 0.025
     ell_max:           CosmoLike's lmax (100000 at mcmc, 200000 at post)
-    l_limber:          CosmoLike's lmax_nonlimber minus 2 (FKEM below it for w and gamma_t)
+    l_limber:          CosmoLike's lmax_nonlimber minus 2 (FKEM up to and including it for w and gamma_t)
+
+FKEM is the non-Limber method of
+[Fang, Krause, Eifler and MacCrann](https://arxiv.org/abs/1911.11947).
+Up to the switch multipole `l_limber`, it projects the linear part of
+$`C_\ell`$ without the Limber approximation, whose error grows toward low
+$`\ell`$. Cosmic shear uses the same `fkem_Nchi`, `fkem_chi_min` and
+`limber_method` with its own pivot and switch
+([Cosmic shear below the non-Limber cap](#shear)).
 
 The shared transform evaluates every integer multipole from $`\ell = 1`$ to
 $`\ell_\mathrm{max} - 1`$, with $`\ell_\mathrm{max}`$ CosmoLike's value at the
@@ -704,6 +831,125 @@ stops. The controls show that the 0.2 gate detects changes of this size.
 current inputs, settings, code and packages. It then validates the
 selections and the reports.
 
+## Cosmic shear below the non-Limber cap <a name="shear"></a>
+
+The Limber approximation projects a three-dimensional power spectrum onto
+the sky with one wavenumber, $`k = (\ell + 1/2)/\chi`$, at each comoving
+distance $`\chi`$. Its error grows toward low $`\ell`$. Below the cap
+$`\ell_\mathrm{cap}`$, CosmoLike's `lmax_nonlimber`, both codes correct the
+E-mode shear spectrum with FKEM, the non-Limber method of
+[Fang, Krause, Eifler and MacCrann](https://arxiv.org/abs/1911.11947):
+
+```math
+C^{EE}_\ell = C^{EE,\mathrm{Limber}}_\ell + \Delta C_\ell ,
+\qquad
+\Delta C_\ell = C^{\mathrm{FKEM}}_\ell\left[P_\mathrm{sep}\right]
+              - C^{\mathrm{Limber}}_\ell\left[P_\mathrm{sep}\right]
+\qquad (2 \le \ell \le \ell_\mathrm{cap} - 1) .
+```
+
+- $`C^{EE,\mathrm{Limber}}_\ell`$: the full Limber E-mode spectrum, with
+  the nonlinear matter power and every alignment term.
+- $`\Delta C_\ell`$: the FKEM correction, zero at other multipoles. Both
+  of its terms project the lensing weight plus the $`A_1`$ alignment term
+  of the two source bins: the linear part of $`C^{EE}_\ell`$.
+- $`P_\mathrm{sep}(k, a) = \left[D(a)/D(a_\mathrm{piv})\right]^2 P_\mathrm{lin}(k, a_\mathrm{piv})`$:
+  a separable total-matter spectrum. $`P_\mathrm{lin}`$ is the linear
+  total-matter spectrum of the CAMB tables, $`D`$ the linear growth factor
+  and $`a`$ the scale factor.
+- $`a_\mathrm{piv} = 1/(1 + \bar z/2)`$: the pivot, the scale factor at
+  which a pair reads $`P_\mathrm{lin}`$. Here $`\bar z`$ is the mean
+  redshift, after its photo-z shift, of the nearer source bin of the pair
+  (the bin with the smaller mean).
+
+FKEM projects exactly only a spectrum that factorizes into one function of
+$`k`$ times one function of redshift, and $`P_\mathrm{sep}`$ is such a
+spectrum. Both codes keep $`C^{BB}_\ell`$ and the TATT terms in $`A_2`$ and
+$`b_\mathrm{TA}`$ at their Limber values.
+
+### CosmoLike: the vector and the harmonic export
+
+[`cclbench/cosmolike_side.py`](cclbench/cosmolike_side.py) reads
+CosmoLike through its pip package. The named settings `mcmc`, `post` and
+`fisher` of the package select FKEM shear, `adopt_limber_ss: 0`. The
+adapter stops when the compiled module reports another value.
+
+Each CosmoLike file of the `pip` stage records the shear setting under
+`meta` → `likelihood`: `adopt_limber_ss`, `nonlimber_tolerance_ss` and
+`shear_mode` (`resolved` for the named setting, `historical_limber` when
+Limber shear is forced). It also stores the shifted mean redshift of each
+source bin as `source_zmean`.
+
+The real-space vector $`\xi_\pm`$ adds $`\Delta C_\ell`$ in blocks of 16
+multipoles:
+
+- With `nonlimber_tolerance_ss` above zero, CosmoLike stops correcting a
+  pair after the first block whose correction at its last multipole is,
+  in magnitude, below the tolerance times the pair's Limber
+  $`C^{EE}_\ell`$. The stop multipole can differ from pair to pair. The
+  `mcmc` key has a tolerance above zero.
+- At the `post` and `fisher` keys the tolerance is zero, and every pair is
+  corrected up to $`\ell_\mathrm{cap} - 1`$.
+
+The harmonic export reads the shear spectra with the setting of the vector:
+
+- With FKEM shear, it reads `C_ss_tomo` for
+  $`2 \le \ell \le \ell_\mathrm{cap} - 2`$ and `C_ss_tomo_limber` from
+  $`\ell_\mathrm{cap} - 1`$ on. `C_ss_tomo` never stops a pair early, and
+  it adds $`\Delta C_\ell`$ only below $`\ell_\mathrm{cap} - 1`$.
+- With Limber shear, it reads `C_ss_tomo_limber` at every $`\ell \ge 2`$.
+- Only the projection self-check exports spectra. The `pip` stage writes
+  the vector alone.
+
+At $`\ell_\mathrm{cap} - 1`$ the export is Limber, while the vector at zero
+tolerance adds $`\Delta C_\ell`$. At `mcmc` the vector can also leave a
+pair at Limber from its stop multipole on. The export passed through the
+shared transform is therefore a Fourier-space diagnostic at `mcmc`, not an
+exact round trip of the `mcmc` vector. The full round trip
+([Repeat the projection self-check](#self-check)) runs at the
+zero-tolerance `fisher` key.
+
+### CCL: the matched correction
+
+[`cclbench/ccl_side.py`](cclbench/ccl_side.py) adds $`\Delta C_\ell`$ to
+CCL's Limber $`C^{EE}_\ell`$ when the CosmoLike file records
+`adopt_limber_ss: 0`. A file without that key counts as Limber shear and
+receives no correction. For a file with FKEM shear, the code:
+
+1. builds $`P_\mathrm{sep}`$ at the pivot of each source bin from the
+   linear spectrum of the CAMB tables;
+2. gives each pair the $`P_\mathrm{sep}`$ of its nearer bin;
+3. projects the two source tracers of the pair (lensing weight and
+   $`A_1`$ term) with $`P_\mathrm{sep}`$, once with FKEM and once with
+   Limber, and takes the difference;
+4. computes the difference on every integer from 2 to the largest
+   requested multipole below $`\ell_\mathrm{cap}`$ (at least 3), then
+   interpolates it linearly to the requested multipoles;
+5. stops with an error when CCL does not use FKEM at all of those integers.
+
+The correction enters every CCL vector: Test A, Test B, the released
+flat-sky row and the negative controls. It does not change
+$`C^{BB}_\ell`$, the TATT terms in $`A_2`$ and $`b_\mathrm{TA}`$, the FKEM
+switch $`\ell_\mathrm{cap} - 2`$ and lens pivots of $`w`$ and $`\gamma_t`$,
+or the settings of the candidates `c0` to `c3`.
+
+### Same model, different numerical nodes
+
+The two codes compute the same scientific model: the same kernel, pivot,
+separable spectrum and multipole range of $`\Delta C_\ell`$. They do not
+compute it on the same numerical nodes:
+
+- CCL samples the radial kernels on its own logarithmic grid of
+  `fkem_Nchi` comoving distances, from `fkem_chi_min` to the far end of the
+  two kernels. CosmoLike uses its own FFTLog grid.
+- CCL corrects every pair at every multipole below $`\ell_\mathrm{cap}`$:
+  its switch is fixed. CosmoLike at `mcmc` can stop a pair early.
+- Every candidate sets `fkem_chi_min: None`. CCL then warns and uses its
+  own fallback of $`10^{-6}`$ Mpc.
+
+A Test A score includes the numerical differences between the two FKEM
+implementations.
+
 ## The w(θ) covariance cushion <a name="cushion"></a>
 
 The synthetic covariance gives $`w(\theta)`$ larger errors than the
@@ -728,13 +974,13 @@ and per probe. It is advisory and changes no row of the report.
 | [`cclbench/survey.py`](cclbench/survey.py) | the LSST Y1 sample |
 | [`cclbench/points.py`](cclbench/points.py) | Fisher forecasts, priors and point samples |
 | [`cclbench/cosmolike_side.py`](cclbench/cosmolike_side.py) | CosmoLike vectors, $`C_\ell`$ and the CAMB tables passed to CCL |
-| [`cclbench/ccl_side.py`](cclbench/ccl_side.py) | CCL spectra, CCL's own transforms and the negative controls |
+| [`cclbench/ccl_side.py`](cclbench/ccl_side.py) | CCL spectra with the FKEM shear correction, CCL's own transforms and the negative controls |
 | [`cclbench/compare.py`](cclbench/compare.py) | the shared transform and the $`\Delta\chi^2`$ scores |
 | [`cclbench/settings.py`](cclbench/settings.py) | the four CCL candidates and the thresholds |
 | [`cclbench/run.py`](cclbench/run.py) | the stages and their file records |
 | [`cclbench/project_covariance.py`](cclbench/project_covariance.py) | the optional cross-check with the LSST Y1 project covariance |
 | [`scripts/`](scripts/) | environment setup, the campaign driver, the completeness check and the Slurm file |
-| [`tests/`](tests/) | unit tests, smoke checks and the projection self-check |
+| [`tests/`](tests/) | unit tests, smoke checks, the projection self-check and the two regression checks |
 | [`records/`](records/) | committed records of the local checks |
 | [`compile_ccl.sh`](compile_ccl.sh), [`set_installation_options.sh`](set_installation_options.sh), [`ccldev.yml`](ccldev.yml) | the PR build recipe that `setup.sh` reuses |
 
