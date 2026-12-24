@@ -56,8 +56,8 @@ Three rows answer the question:
 
 | Row | CCL build | Real-space transform | Pass rule |
 |---|---|---|---|
-| Test A | released CCL 3.3.3 | CosmoLike's bin-averaged operator applied to CCL's $`C_\ell`$ (the shared transform) | $`\Delta\chi^2 < 0.2`$ against CosmoLike `mcmc` at all 25 focused points |
-| Test B | CCL PR #1296 at `647ad4a4` | CCL's own full-sky, bin-averaged Legendre transform | $`\Delta\chi^2 < 0.2`$ against CosmoLike `mcmc` at all 25 focused points |
+| Test A | released CCL 3.3.3 | CosmoLike's bin-averaged operator applied to CCL's C<sub>ℓ</sub> (the shared transform) | Δχ² < 0.2 against CosmoLike `mcmc` at all 25 focused points |
+| Test B | CCL PR #1296 at `647ad4a4` | CCL's own full-sky, bin-averaged Legendre transform | Δχ² < 0.2 against CosmoLike `mcmc` at all 25 focused points |
 | Released flat-sky | released CCL 3.3.3 | CCL's flat-sky FFTLog transform at area-weighted bin centers | none |
 
 - **Test A** selects the CCL settings of the harmonic spectra $`C_\ell`$.
@@ -81,13 +81,13 @@ stages record the SHA-256 of `survey.py`, and the unit tests pin it.
 | Area | 12300 deg² |
 | Lens density | 18 galaxies per arcmin² |
 | Source density | 10 galaxies per arcmin² |
-| Shape noise | $`\sigma_e = 0.26`$ per ellipticity component |
+| Shape noise | σ<sub>e</sub> = 0.26 per ellipticity component |
 | Lens bins | 5, photo-z edges 0.2, 0.4, 0.6, 0.8, 1.0, 1.2 |
-| Lens parent n(z) | $`z_0 = 0.26`$, $`\alpha = 0.94`$, $`\sigma_{z0} = 0.03`$ |
+| Lens parent n(z) | z₀ = 0.26, α = 0.94, σ<sub>z0</sub> = 0.03 |
 | Source bins | 5, equal numbers of galaxies |
-| Source parent n(z) | $`z_0 = 0.13`$, $`\alpha = 0.78`$, $`\sigma_{z0} = 0.05`$ |
+| Source parent n(z) | z₀ = 0.13, α = 0.78, σ<sub>z0</sub> = 0.05 |
 | Angular bins | 26 logarithmic bins from 2.5 to 900 arcmin |
-| Data vector | 15 $`\xi_+`$ pairs, 15 $`\xi_-`$ pairs, 25 $`\gamma_t`$ pairs and 5 $`w`$ autocorrelations: 1560 entries |
+| Data vector | 15 ξ₊ pairs, 15 ξ₋ pairs, 25 γ<sub>t</sub> pairs and 5 w autocorrelations: 1560 entries |
 | Retained entries | 959 after the scale mask ([`records/local_validation.json`](records/local_validation.json)) |
 
 The parent density is proportional to $`z^2 \exp[-(z/z_0)^\alpha]`$. At
@@ -98,26 +98,26 @@ The sample center (from `survey.py` and [`cclbench/points.py`](cclbench/points.p
 
 | Parameter | Value |
 |---|---|
-| $`\Omega_m`$ | 0.30 |
-| $`\Omega_b`$ | 0.048 |
-| $`H_0`$ | 68 km/s/Mpc |
-| $`n_s`$ | 0.965 |
-| $`10^9 A_s`$ | 2.1 |
-| $`m_\nu`$ | 0 |
-| $`w_0`$ | −1 |
-| $`w_a`$ | 0 |
-| $`\tau`$ (CAMB) | 0.0697186 |
-| $`b_1`$, lens bin 1 | 1.72716 |
-| $`b_1`$, lens bin 2 | 1.65168 |
-| $`b_1`$, lens bin 3 | 1.61423 |
-| $`b_1`$, lens bin 4 | 1.92886 |
-| $`b_1`$, lens bin 5 | 2.11633 |
-| $`A_1`$ (NLA and TATT) | 0.606102 |
-| $`\eta_1`$ (NLA and TATT) | −1.51541 |
-| $`A_2`$ (TATT) | 0.05 |
-| $`\eta_2`$ (TATT) | −1.51541 |
-| $`b_\mathrm{TA}`$ (TATT) | 0.05 |
-| Photo-z shifts $`\Delta z`$ and shear calibration $`m`$ | 0 |
+| Ω<sub>m</sub> | 0.30 |
+| Ω<sub>b</sub> | 0.048 |
+| H₀ | 68 km/s/Mpc |
+| n<sub>s</sub> | 0.965 |
+| 10⁹ A<sub>s</sub> | 2.1 |
+| m<sub>ν</sub> | 0 |
+| w₀ | −1 |
+| w<sub>a</sub> | 0 |
+| τ (CAMB) | 0.0697186 |
+| b₁, lens bin 1 | 1.72716 |
+| b₁, lens bin 2 | 1.65168 |
+| b₁, lens bin 3 | 1.61423 |
+| b₁, lens bin 4 | 1.92886 |
+| b₁, lens bin 5 | 2.11633 |
+| A₁ (NLA and TATT) | 0.606102 |
+| η₁ (NLA and TATT) | −1.51541 |
+| A₂ (TATT) | 0.05 |
+| η₂ (TATT) | −1.51541 |
+| b<sub>TA</sub> (TATT) | 0.05 |
+| Photo-z shifts Δz and shear calibration m | 0 |
 
 Two models describe the intrinsic alignment (IA) of source-galaxy shapes
 with the surrounding matter. NLA, the nonlinear alignment model, has an
@@ -207,13 +207,13 @@ the `fisher` key, whose non-Limber tolerance is zero, and the 959 retained
 entries. The TATT stress point has $`A_2 = -1.36`$, $`\eta_2 = -2.5`$ and
 $`b_\mathrm{TA} = 1`$ ([`tests/full_round_trip.py`](tests/full_round_trip.py)).
 
-| Comparison | $`\Delta\chi^2`$, NLA center | $`\Delta\chi^2`$, TATT center | $`\Delta\chi^2`$, TATT stress point |
+| Comparison | Δχ², NLA center | Δχ², TATT center | Δχ², TATT stress point |
 |---|---:|---:|---:|
-| Shared transform against CosmoLike's vector | $`1.34\times10^{-5}`$ | $`1.34\times10^{-5}`$ | $`1.34\times10^{-5}`$ |
-| 64 against 128 quadrature nodes per angular bin | $`4.9\times10^{-19}`$ | $`4.9\times10^{-19}`$ | $`5.3\times10^{-19}`$ |
-| Factor $`R(\ell)`$ left out | 0.170 | 0.170 | 0.357 |
-| $`\ell = 1`$ of $`w(\theta)`$ left out | 0.225 | 0.225 | 0.225 |
-| $`C^{BB}_\ell`$ left out | $`1.34\times10^{-5}`$ | $`1.21\times10^{-4}`$ | 1532 |
+| Shared transform against CosmoLike's vector | 1.34 × 10⁻⁵ | 1.34 × 10⁻⁵ | 1.34 × 10⁻⁵ |
+| 64 against 128 quadrature nodes per angular bin | 4.9 × 10⁻¹⁹ | 4.9 × 10⁻¹⁹ | 5.3 × 10⁻¹⁹ |
+| Factor R(ℓ) left out | 0.170 | 0.170 | 0.357 |
+| ℓ = 1 of w(θ) left out | 0.225 | 0.225 | 0.225 |
+| C<sub>ℓ</sub><sup>BB</sup> left out | 1.34 × 10⁻⁵ | 1.21 × 10⁻⁴ | 1532 |
 
 The shared transform reproduces CosmoLike below the self-check limit of
 $`\Delta\chi^2 = 0.005`$. The factor $`R(\ell)`$ is defined in
@@ -234,10 +234,10 @@ transform, and the installed wheel for CosmoLike. Both codes computed
 cosmic shear with the Limber approximation at every multipole. The pilot
 stays as the record of that Limber calculation.
 
-| Comparison | $`\Delta\chi^2`$ |
+| Comparison | Δχ² |
 |---|---:|
 | CosmoLike `mcmc` against CosmoLike `post` | 0.0104325 |
-| CCL `c2` against CCL `c3` | $`8.43\times10^{-6}`$ |
+| CCL `c2` against CCL `c3` | 8.43 × 10⁻⁶ |
 | CCL `c2` against CosmoLike `mcmc` | 0.00937 |
 | CCL `c3` against CosmoLike `mcmc` | 0.00918 |
 
@@ -819,10 +819,10 @@ setting, with released CCL and the shared transform:
 
 | Control | Change | Point |
 |---|---|---|
-| `lens_bias_1pct` | $`b_1`$ of lens bin 1 times 1.01 | focused point 0 |
-| `limber_only_clustering` | $`w(\theta)`$ from Limber $`C_\ell`$ only | focused point 0 |
-| `shear_or_ia_1pct` | $`m`$ of source bin 1 plus 0.01 | focused point 0 |
-| `tatt_a2_bta_or_bb` | $`A_2 = b_\mathrm{TA} = 0`$ | the broad point with the largest $`\lvert A_2\rvert`$ |
+| `lens_bias_1pct` | b₁ of lens bin 1 times 1.01 | focused point 0 |
+| `limber_only_clustering` | w(θ) from Limber C<sub>ℓ</sub> only | focused point 0 |
+| `shear_or_ia_1pct` | m of source bin 1 plus 0.01 | focused point 0 |
+| `tatt_a2_bta_or_bb` | A₂ = b<sub>TA</sub> = 0 | the broad point with the largest ∣A₂∣ |
 
 Each control must give $`\Delta\chi^2 \ge 0.2`$ against CosmoLike and
 against the unchanged CCL vector at the same point; otherwise `report`
@@ -978,9 +978,9 @@ and per probe. It is advisory and changes no row of the report.
 |---|---|
 | [`cclbench/survey.py`](cclbench/survey.py) | the LSST Y1 sample |
 | [`cclbench/points.py`](cclbench/points.py) | Fisher forecasts, priors and point samples |
-| [`cclbench/cosmolike_side.py`](cclbench/cosmolike_side.py) | CosmoLike vectors, $`C_\ell`$ and the CAMB tables passed to CCL |
+| [`cclbench/cosmolike_side.py`](cclbench/cosmolike_side.py) | CosmoLike vectors, C<sub>ℓ</sub> and the CAMB tables passed to CCL |
 | [`cclbench/ccl_side.py`](cclbench/ccl_side.py) | CCL spectra with the FKEM shear correction, CCL's own transforms and the negative controls |
-| [`cclbench/compare.py`](cclbench/compare.py) | the shared transform and the $`\Delta\chi^2`$ scores |
+| [`cclbench/compare.py`](cclbench/compare.py) | the shared transform and the Δχ² scores |
 | [`cclbench/settings.py`](cclbench/settings.py) | the four CCL candidates and the thresholds |
 | [`cclbench/run.py`](cclbench/run.py) | the stages and their file records |
 | [`cclbench/project_covariance.py`](cclbench/project_covariance.py) | the optional cross-check with the LSST Y1 project covariance |
