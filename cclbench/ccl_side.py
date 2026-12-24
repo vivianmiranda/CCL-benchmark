@@ -141,6 +141,52 @@ def _tatt(cosmo, data, point, settings, z):
     return pk_mi, pk_ii, pk_bb, pk_extra
 
 
+def _shear_delta(cosmo, source, pairs, modes, data, settings):
+    """Replace only the linear lensing and A1 part of low-multipole EE."""
+    likelihood = data["meta"]["likelihood"]
+    flag = likelihood.get("adopt_limber_ss", 1)
+    if type(flag) is not int or flag not in (0, 1):
+        raise ValueError("Expected integer adopt_limber_ss equal to 0 or 1")
+    cap = int(likelihood["lmax_nonlimber"])
+    low = (modes >= 2) & (modes < cap)
+    if flag or not low.any():
+        return low, None
+    means = np.asarray(data["source_zmean"], dtype=float)
+    if (means.shape != (len(source),) or not np.isfinite(means).all()
+            or np.any(means < 0)):
+        raise ValueError("Expected one finite nonnegative source mean per bin")
+    k = np.asarray(data["k_pk"])
+    a = np.asarray(data["a_pk"])
+    a = a[a >= np.asarray(data["a_growth"])[0]]
+    growth = ccl.growth_factor(cosmo, a)
+    plin = cosmo.get_linear_power()
+    references = []
+    for zmean in means:
+        pivot = 1 / (1 + .5*zmean)
+        p0 = plin(k, pivot, cosmo) / ccl.growth_factor(cosmo, pivot)**2
+        references.append(ccl.Pk2D(
+            a_arr=a, lk_arr=np.log(k), is_logp=True,
+            pk_arr=np.log(growth[:, None]**2 * p0[None, :])))
+    # CCL enters FKEM only if the first ell is strictly below l_limber.
+    # Evaluate a dense prefix and interpolate the correction as in CosmoLike.
+    limit = max(3, int(np.ceil(modes[low].max())))
+    ell = np.arange(2, limit+1, dtype=float)
+    delta = np.empty((len(pairs), np.count_nonzero(low)))
+    for row, (i, j) in enumerate(pairs):
+        pk = references[i if means[i] <= means[j] else j]
+        common = dict(p_of_k_a=pk, limber_integration_method=settings["limber_method"])
+        exact, info = ccl.angular_cl(
+            cosmo, source[i], source[j], ell, l_limber=limit,
+            non_limber_integration_method="FKEM", p_of_k_a_lin=pk,
+            fkem_Nchi=settings["fkem_Nchi"], fkem_chi_min=settings["fkem_chi_min"],
+            return_meta=True, **common)
+        if info["l_limber"] != limit or np.shape(exact) != ell.shape:
+            raise ValueError("CCL did not compute the requested FKEM shear multipoles")
+        limber = ccl.angular_cl(cosmo, source[i], source[j], ell, l_limber=-1, **common)
+        delta[row] = np.interp(modes[low], ell, exact - limber)
+    return low, delta
+
+
 def evaluate(data, settings, *, model=None, transform="shared", ell=None):
     """Return calibrated, pair-major ``ee,bb,gs,gg`` on the requested modes.
 
@@ -238,6 +284,9 @@ def evaluate(data, settings, *, model=None, transform="shared", ell=None):
             gs = np.array([extend(angular(lens_gs[i], source[j], ell2,
                 pk=nonlin, nonlimber=i) + angular(lens_gs[i], ia[j], ell2, pk=pk_extra))
                 for i, j in gs_pairs])
+        low, delta = _shear_delta(cosmo, source, ss_pairs, modes, data, settings)
+        if delta is not None:
+            ee[:, low] += delta
         gg = np.array([angular(t, t, modes, pk=nonlin,
             nonlimber=None if settings.get("clustering_limber_only", False) else i)
             for i, t in enumerate(lens_gg)])

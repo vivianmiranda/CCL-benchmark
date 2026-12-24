@@ -83,12 +83,26 @@ def _left_edges(sample):
     return result
 
 
+def _shear_choice(acc, shear_mode):
+    if shear_mode == "resolved":
+        return int(acc.adopt_limber_ss)
+    if shear_mode == "historical_limber":
+        return 1
+    raise ValueError("shear_mode must be 'resolved' or 'historical_limber'")
+
+
 def _initialize(point, *, model, accuracy, theta_edges_arcmin,
-                lens_catalog, source_catalog, n_threads):
+                lens_catalog, source_catalog, n_threads, shear_mode="resolved"):
     import cosmolike_core as cl
     acc = cl.accuracy_settings(accuracy)
+    shear_choice = _shear_choice(acc, shear_mode)
     cl.initialize(n_threads=n_threads, settings=accuracy)
     raw = cl.raw
+    if shear_mode == "historical_limber":
+        raw.init_adopt_limber_ss(adopt_limber_ss=1)
+    actual_shear = int(raw.get_adopt_limber_ss())
+    if actual_shear != shear_choice:
+        raise AssertionError("Native shear convention differs from the resolved setting")
     raw.init_probes(possible_probes="3x2pt")
     raw.init_survey_parameters(surveyname="Synthetic LSST Y1", area=12300., sigma_e=.26)
     raw.init_cosmo_runmode(is_linear=False)
@@ -112,7 +126,7 @@ def _initialize(point, *, model, accuracy, theta_edges_arcmin,
     raw.init_IA(ia_model=0 if model == "NLA" else 1,
                 ia_redshift_evolution=3, ia_code=0)
     raw.init_bias(bias_model=np.array([0, 0, 0, 1, 0, 0], dtype=np.int32))
-    return raw, acc
+    return raw, acc, actual_shear
 
 
 def _nuisance(raw, point, model):
@@ -139,24 +153,36 @@ def _pairs(raw):
     return ss, gs
 
 
-def _spectra(raw, lmax, *, chunk=256):
-    """Read the native harmonic routines, including direct gg at ell=1."""
+def _spectra(raw, lmax, *, lmax_nonlimber, adopt_limber_ss, chunk=256):
+    """Read harmonic spectra with the same shear convention as the data vector."""
     if not 1 <= chunk <= 256:
         raise ValueError("Native harmonic chunks must contain at most 256 ell")
+    if adopt_limber_ss not in (0, 1):
+        raise ValueError("adopt_limber_ss must be 0 or 1")
     ell = np.arange(1, lmax, dtype=float)
     ee = np.zeros((15, len(ell)))
     bb = np.zeros_like(ee)
     gs = np.zeros((25, len(ell)))
     gg = np.zeros((5, len(ell)))
     ss_pairs, gs_pairs = _pairs(raw)
+    if adopt_limber_ss == 0:
+        low_end = min(lmax, lmax_nonlimber - 1)
+        if low_end > 2:
+            low_ell = np.arange(2, low_end, dtype=float)
+            low_ee, low_bb = raw.C_ss_tomo(low_ell)
+            ee[:, 1:low_end-1] = np.array([low_ee[:, i, j] for i, j in ss_pairs])
+            bb[:, 1:low_end-1] = np.array([low_bb[:, i, j] for i, j in ss_pairs])
     for lo in range(1, len(ell), chunk):
         hi = min(lo+chunk, len(ell))
         modes = ell[lo:hi]
-        e, b = raw.C_ss_tomo_limber(modes)
+        high = np.ones(len(modes), dtype=bool) if adopt_limber_ss == 1 else modes >= lmax_nonlimber - 1
+        if np.any(high):
+            e, b = raw.C_ss_tomo_limber(modes[high])
+            high_index = lo + np.flatnonzero(high)
+            ee[:, high_index] = np.array([e[:, i, j] for i, j in ss_pairs])
+            bb[:, high_index] = np.array([b[:, i, j] for i, j in ss_pairs])
         g = raw.C_gs_tomo(modes)
         w = raw.C_gg_tomo(modes)
-        ee[:, lo:hi] = np.array([e[:, i, j] for i, j in ss_pairs])
-        bb[:, lo:hi] = np.array([b[:, i, j] for i, j in ss_pairs])
         gs[:, lo:hi] = np.array([g[:, i, j] for i, j in gs_pairs])
         gg[:, lo:hi] = np.array([w[:, i, i] for i in range(5)])
     dipole = raw.C_gg_tomo(np.array([1.]))
@@ -205,7 +231,7 @@ def evaluate(point, run, *, model="NLA", accuracy="mcmc",
              theta_edges_arcmin=None, nquad=64, n_threads=1,
              lens_catalog=None, source_catalog=None,
              nz_samples=9001, include_operators=True, include_spectra=True,
-             include_calculator_tables=True):
+             include_calculator_tables=True, shear_mode="resolved"):
     """Return one coherent pip dv, raw C_l, shifted n(z), and CCL input.
 
     Pass ``accuracy='fisher'`` for the tol=0 operator round trip. The named
@@ -220,9 +246,9 @@ def evaluate(point, run, *, model="NLA", accuracy="mcmc",
     if lens_catalog is None or source_catalog is None:
         from .survey import catalogs
         lens_catalog, source_catalog = catalogs()
-    raw, acc = _initialize(point, model=model, accuracy=accuracy,
+    raw, acc, actual_shear = _initialize(point, model=model, accuracy=accuracy,
         theta_edges_arcmin=theta_edges_arcmin, lens_catalog=lens_catalog,
-        source_catalog=source_catalog, n_threads=n_threads)
+        source_catalog=source_catalog, n_threads=n_threads, shear_mode=shear_mode)
     cl.set_cosmology(run)
     cp = _nuisance(raw, point, model)
     ss_pairs, gs_pairs = _pairs(raw)
@@ -246,17 +272,23 @@ def evaluate(point, run, *, model="NLA", accuracy="mcmc",
         version = None
     result = dict(meta=dict(model=model, point=cp, pars=pars,
         likelihood=dict(lmax=acc.lmax, lmax_nonlimber=acc.lmax_nonlimber,
-                        accuracy=accuracy)),
+                        accuracy=accuracy, adopt_limber_ss=actual_shear,
+                        nonlimber_tolerance_ss=acc.nonlimber_tolerance_ss,
+                        shear_mode=shear_mode)),
         dv=dv, theta_edges_deg=np.asarray(theta_edges_arcmin)/60,
         nz_z=z, nz_source=nz_s, nz_lens=nz_l,
         nz_integrals=nz_integrals, lens_zmean=np.asarray(raw.zmean_lens()),
+        source_zmean=np.asarray(raw.zmean_source()),
         ss_pairs=ss_pairs, gs_pairs=gs_pairs,
         provenance=dict(cosmolike_core_version=version,
             module=str(cl.__file__), module_sha256=hashlib.sha256(
-                Path(cl.__file__).read_bytes()).hexdigest()),
+                Path(cl.__file__).read_bytes()).hexdigest(),
+            shear_adapter=str(Path(__file__).resolve()),
+            shear_adapter_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()),
         **(calculator_tables(run, point) if include_calculator_tables else {}))
     if include_spectra:
-        ell, spectra = _spectra(raw, acc.lmax)
+        ell, spectra = _spectra(raw, acc.lmax, lmax_nonlimber=acc.lmax_nonlimber,
+                                adopt_limber_ss=actual_shear)
         result.update(ell=ell, **spectra)
         result["calibrated_spectra"] = calibrate_spectra(spectra, cp,
             ss_pairs=ss_pairs, gs_pairs=gs_pairs)
