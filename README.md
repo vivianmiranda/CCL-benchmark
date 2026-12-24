@@ -455,6 +455,10 @@ A normal run has six parts, in this order:
 5. [Run the checks before the campaign](#regression).
 6. [Run the campaign](#campaign) and check its outputs.
 
+Part 5 includes one historical check, the Limber replay. It needs the
+archived files of the single-point pilot, which a fresh checkout does not
+have ([Which inputs a fresh checkout lacks](#regression)).
+
 ### Build the environments <a name="build"></a>
 
 **Step :one:**: create the `ccldev` Conda base once. It supplies Python 3.12,
@@ -604,9 +608,24 @@ campaign. The campaign scripts do not run them.
 
 The shear correction check and the Limber replay are the two regression
 checks of `tests/`. Their scripts, `tests/check_fkem_shear.py` and
-`tests/replay_limber.py`, write no file. Their inputs come from the
-[single-point pilot](#pilot): its output folder, with its bank, and the
-covariance archive it used. The repository does not ship them.
+`tests/replay_limber.py`, write no file.
+
+Which inputs a fresh checkout lacks:
+
+- **Projection self-check:** none. It needs no pilot bank, only
+  `BENCH_RUNS` and the campaign covariance `BENCH_COVARIANCE`.
+- **Shear correction check:** an NLA bank, `banks/nla.json`, in its own
+  output folder, for example a copy of the pilot's bank. The check then
+  reads a new FKEM prediction that its Step :one: writes there.
+- **Limber replay:** the archived files of the
+  [single-point pilot](#pilot): its saved bank, its saved prediction
+  `pip/nla/focused/000_mcmc.npz`, and the covariance archive the pilot
+  used. The replay compares the SHA-256 of that archive with the one the
+  prediction records, so a new covariance with the same size and settings
+  is refused. A new prediction does not replace the archived Limber
+  result either.
+
+The repository ships none of the pilot files.
 
 #### Repeat the projection self-check <a name="self-check"></a>
 
@@ -671,15 +690,23 @@ CosmoLike vector again with Limber cosmic shear forced
 point 0 at `mcmc`
 ([FAQ: What does the Limber replay check?](#replay-details)).
 
-**Step :one:**: replay the pilot with the CosmoLike interpreter.
+**Step :one:**: name the pilot's original covariance archive. It is not
+the campaign archive `BENCH_COVARIANCE`, which stays as it is.
 
 ```bash
-PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/replay_limber.py --runs /absolute/path/to/pilot/runs --covariance "$BENCH_COVARIANCE"
+export BENCH_PILOT_COVARIANCE="/absolute/path/to/pilot/lsst-fisher.npz"
+```
+
+**Step :two:**: replay the pilot with the CosmoLike interpreter.
+
+```bash
+PYTHONPATH="$PWD" "$BENCH_PIP_PY" tests/replay_limber.py --runs /absolute/path/to/pilot/runs --covariance "$BENCH_PILOT_COVARIANCE"
 ```
 
 - `--runs`: name the pilot's output folder, which holds `banks/nla.json`
   and `pip/nla/focused/000_mcmc.npz`.
-- `--covariance`: name the covariance archive the pilot used.
+- `--covariance`: name the covariance archive the pilot used; its bytes
+  must match the `covariance_sha256` the saved prediction records.
 - `--model`, `--index` and `--accuracy`: choose another saved vector
   (defaults `NLA`, `0` and `mcmc`).
 - `--threads`: set the number of CosmoLike threads (default 4).
