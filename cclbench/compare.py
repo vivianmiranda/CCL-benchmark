@@ -5,6 +5,8 @@ import numpy as np
 from scipy import linalg
 
 THRESHOLD = 0.2
+# The four negative controls that must reach THRESHOLD. The bin 1 shear
+# diagnostic (run.SHEAR_DIAGNOSTIC) is reported apart and never enters here.
 REQUIRED_CONTROLS = ("lens_bias_1pct", "limber_only_clustering",
                      "shear_or_ia_1pct", "tatt_a2_bta_or_bb")
 PROBES = ("xip", "xim", "gs", "gg")
@@ -179,7 +181,11 @@ def select_first(candidates):
 
 
 def negative_controls(control_scores):
-    """Require all four falsifiable controls to exceed the 0.2 gate."""
+    """Require each of the four REQUIRED_CONTROLS to reach the 0.2 gate.
+
+    A control reaches the gate when its Delta chi2 >= THRESHOLD, which
+    shows that the gate detects the change.
+    """
     if set(control_scores) != set(REQUIRED_CONTROLS):
         raise ValueError("Four named negative controls are required")
     if not np.isfinite(list(control_scores.values())).all():

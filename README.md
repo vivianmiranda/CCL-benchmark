@@ -271,9 +271,10 @@ that each score uses as its reference.
   against `post`.
 - `select` requires the two [reference checks](#reference) at every
   focused point before it selects a setting.
-- `report` requires each of the four TATT
+- `report` requires each of the four required TATT
   [negative controls](#negative-controls) to give
-  $`\Delta\chi^2 \ge 0.2`$.
+  $`\Delta\chi^2 \ge 0.2`$. It also saves a fifth score, the bin 1
+  shear diagnostic, which never counts toward a pass.
 - A Test A score includes the numerical differences between the two FKEM
   implementations
   ([FAQ: Do the two codes use the same numerical grid?](#numerical-grid)).
@@ -413,7 +414,7 @@ The campaign computes:
 3. Test B on the focused and broad points.
 4. The released flat-sky row.
 5. The broad and held advisory scores.
-6. The four negative controls.
+6. The four negative controls and the bin 1 shear diagnostic.
 
 The half-step derivative check of the forecasts (the `--verify-stencils`
 option of the `forecast` stage) is also open. `scripts/run_end_to_end.sh`
@@ -1014,7 +1015,7 @@ environment of each stage and the files it writes.
 | 7 | `ccl` | `env_ccl_release` | the selected setting on the broad and held points |
 | 8 | `ccl` | `env_ccl_branch` | Test B vectors on the focused and broad points |
 | 9 | `ccl` | `env_ccl_release` | flat-sky vectors on the focused and broad points |
-| 10 | `ccl` | `env_ccl_release` | the four TATT negative controls |
+| 10 | `ccl` | `env_ccl_release` | the four TATT negative controls and the bin 1 shear diagnostic |
 | 11 | `report` | `env_cosmolike` | the Test A, Test B and flat-sky rows |
 | 12 | `check` | `env_cosmolike` | the completeness check |
 
@@ -1098,22 +1099,40 @@ $`\ell`$. Cosmic shear uses the same `fkem_Nchi`, `fkem_chi_min` and
 
 ### :interrobang: FAQ: What do the negative controls change? <a name="negative-controls"></a>
 
-For TATT, `report` also scores four changed predictions at the selected
-setting, with released CCL and the shared transform.
+For TATT, `report` also scores five changed predictions at the selected
+setting, with released CCL and the shared transform: four required
+negative controls and one diagnostic.
 
-**Table 17.** The four negative controls: the change each one makes and
-the point where it is scored.
+**Table 17.** The four required negative controls and the bin 1 shear
+diagnostic: the change each one makes and the point where it is scored.
+m is the shear calibration of a source bin (`LSST_M1` to `LSST_M5`).
 
-| Control | Change | Point |
-|---|---|---|
-| `lens_bias_1pct` | b₁ of lens bin 1 times 1.01 | focused point 0 |
-| `limber_only_clustering` | w(θ) from Limber C<sub>ℓ</sub> only | focused point 0 |
-| `shear_or_ia_1pct` | m of source bin 1 plus 0.01 | focused point 0 |
-| `tatt_a2_bta_or_bb` | A₂ = b<sub>TA</sub> = 0 | the broad point with the largest ∣A₂∣ |
+| Control | Role | Change | Point |
+|---|---|---|---|
+| `lens_bias_1pct` | required | b₁ of lens bin 1 times 1.01 | focused point 0 |
+| `limber_only_clustering` | required | w(θ) from Limber C<sub>ℓ</sub> only | focused point 0 |
+| `shear_or_ia_1pct` | required | m of every source bin plus 0.01 | focused point 0 |
+| `tatt_a2_bta_or_bb` | required | A₂ = b<sub>TA</sub> = 0 | the broad point with the largest ∣A₂∣ |
+| `shear_bin1_1pct` | diagnostic | m of source bin 1 plus 0.01 | focused point 0 |
 
-Each control must give $`\Delta\chi^2 \ge 0.2`$ against CosmoLike and
-against the unchanged CCL vector at the same point; otherwise `report`
-stops. The controls show that the 0.2 gate detects changes of this size.
+Each required control must give $`\Delta\chi^2 \ge 0.2`$ against
+CosmoLike and against the unchanged CCL vector at the same point;
+otherwise `report` stops. The controls show that the 0.2 gate detects
+changes of this size.
+
+The shear control adds the same 0.01 to the calibration of all five
+source bins. This is one additive offset on each shear leg, so it changes
+every cosmic-shear and galaxy–galaxy lensing spectrum.
+
+The diagnostic is the earlier form of the shear control: it shifts only
+source bin 1, so it changes only the spectra with a bin 1 shear leg.
+
+- `report` saves its two scores, against CosmoLike and against the
+  unchanged CCL vector, under `diagnostics.shear_bin1_1pct` of the report.
+- The two scores never count toward a pass, and a small score does not
+  stop `report`.
+- `check` requires that the two scores exist at focused point 0 and are
+  finite and non-negative.
 
 ### :interrobang: FAQ: What does the completeness check compare? <a name="completeness"></a>
 
@@ -1273,7 +1292,7 @@ matching saved pair in `BENCH_RUNS`:
   `ccl/release/nla/focused/000_c2_shared.npz` (released CCL, candidate
   `c2`, shared transform). A focused CCL vector is built from the `mcmc`
   file of its point, a broad or held one from the `post` file. A negative
-  control is refused.
+  control or the bin 1 shear diagnostic is refused.
 
 Before it scores, the command checks all 1560 entries:
 

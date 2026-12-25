@@ -350,9 +350,16 @@ def negative_control_cases(data, settings, *, model):
     """Perturb nuisance parameters or the clustering projection alone.
 
     The caller evaluates and scores each case at the same base cosmology,
-    including the untouched CAMB tables. Shear calibration and lens bias are nuisance-only
-    changes. For TATT, the fourth case zeros A2 and bTA; for NLA, the
-    fourth TATT control belongs to the separate TATT campaign.
+    including the untouched CAMB tables. Shear calibration and lens bias are
+    nuisance-only changes. The two shear cases:
+      - shear_or_ia_1pct adds 0.01 to the calibration of every source bin
+        (LSST_M1 to LSST_M5), one common offset on each shear leg. It is
+        one of the four required controls.
+      - shear_bin1_1pct adds 0.01 to LSST_M1 alone. It is a diagnostic:
+        the report saves its scores apart and never counts them toward a
+        pass.
+    For TATT, tatt_a2_bta_or_bb also zeros A2 and bTA; for NLA, that
+    control belongs to the separate TATT campaign.
     """
     import copy
     model = model.upper()
