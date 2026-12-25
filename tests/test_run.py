@@ -15,8 +15,8 @@ from cclbench import survey
 from cclbench.run import (_atomic_npz, _contract, _resume_npz, _worker_rank,
     _control_location, _expected_control_point, _validate_selection,
     _validate_report, bank_path,
-    cmd_matrix, implementation_identity, sha)
-from cclbench.settings import CANDIDATES, REFERENCE_PAIR
+    cmd_matrix, implementation_identity, main, sha)
+from cclbench.settings import CANDIDATES, PASS_DELTA_CHI2, REFERENCE_PAIR
 
 
 WORK = Path(__file__).resolve().parents[1]
@@ -24,15 +24,22 @@ WORK = Path(__file__).resolve().parents[1]
 
 class RunnerContracts(unittest.TestCase):
     def test_negative_controls_change_only_the_requested_point_entries(self):
-        point = dict(LSST_B1_1=2., LSST_M1=.01, LSST_A2_1=.1,
-                     LSST_BTA_1=.2, sentinel=7)
+        point = dict(LSST_B1_1=2., LSST_A2_1=.1, LSST_BTA_1=.2, sentinel=7,
+                     LSST_M1=.01, LSST_M2=-.002, LSST_M3=0.,
+                     LSST_M4=.004, LSST_M5=-.01)
         self.assertEqual(_expected_control_point("lens_bias_1pct", point),
                          {**point, "LSST_B1_1": 2.02})
+        common = dict(point)
+        for i in range(1, 6):
+            common[f"LSST_M{i}"] += .01
+        bin1 = {**point, "LSST_M1": point["LSST_M1"] + .01}
         self.assertEqual(_expected_control_point("shear_or_ia_1pct", point),
-                         {**point, "LSST_M1": .02})
+                         common)
+        self.assertEqual(_expected_control_point("shear_bin1_1pct", point), bin1)
         self.assertEqual(_expected_control_point("tatt_a2_bta_or_bb", point),
                          {**point, "LSST_A2_1": 0., "LSST_BTA_1": 0.})
         self.assertEqual(_expected_control_point("limber_only_clustering", point), point)
+        self.assertEqual(point["LSST_M5"], -.01)
 
     def test_serial_stage_rejects_multi_rank_before_reading_files(self):
         rank = {"SLURM_NTASKS": "2", "SLURM_PROCID": "0"}
@@ -60,6 +67,37 @@ class RunnerContracts(unittest.TestCase):
                 dict(point=dict(A2=i-7)) for i in range(25)]))))
             self.assertEqual(_control_location(runs, "tatt_a2_bta_or_bb"),
                              ("broad", 24))
+            self.assertEqual(_control_location(runs, "shear_bin1_1pct"),
+                             ("focused", 0))
+
+    def test_bin1_diagnostic_is_a_cli_choice_and_fifth_matrix_task(self):
+        with patch("cclbench.run.cmd_ccl") as worker:
+            main(["ccl", "--runs", "unused", "--covariance", "unused",
+                  "--model", "TATT", "--bank", "focused", "--index", "0",
+                  "--version", "release", "--mode", "shared", "--setting", "c2",
+                  "--control", "shear_bin1_1pct"])
+            self.assertEqual(worker.call_args.args[0].control, "shear_bin1_1pct")
+        with tempfile.TemporaryDirectory(dir=WORK) as folder:
+            runs = Path(folder)
+            (runs / "selection").mkdir()
+            for model in ("nla", "tatt"):
+                (runs / "selection" / f"{model}.json").write_text("{}")
+            bank = bank_path(runs, "TATT")
+            bank.parent.mkdir()
+            bank.write_text(json.dumps(dict(banks=dict(broad=[
+                dict(point=dict(A2=i-7)) for i in range(25)]))))
+            args = Namespace(runs=folder, phase="ccl_controls", covariance="unused")
+            with patch("cclbench.run._validate_selection", return_value="c2"), patch(
+                    "cclbench.run._worker_rank", return_value=(0, 1)), patch(
+                    "cclbench.run.cmd_ccl") as worker:
+                cmd_matrix(args)
+            tasks = [call.args[0] for call in worker.call_args_list]
+            self.assertEqual(len(tasks), 5)
+            self.assertEqual({task.control for task in tasks}, {
+                "lens_bias_1pct", "limber_only_clustering", "shear_or_ia_1pct",
+                "tatt_a2_bta_or_bb", "shear_bin1_1pct"})
+            diagnostic = next(task for task in tasks if task.control == "shear_bin1_1pct")
+            self.assertEqual((diagnostic.bank, diagnostic.index), ("focused", 0))
 
     def test_selection_refuses_incomplete_manifest_and_wrong_choice(self):
         with tempfile.TemporaryDirectory(dir=WORK) as folder:
@@ -122,6 +160,57 @@ class RunnerContracts(unittest.TestCase):
                 tests["test_a"]["advisory"].pop()
                 with self.assertRaisesRegex(ValueError, "advisory"):
                     _validate_report(report, selection, runs, "NLA", source)
+
+    def test_report_keeps_bin1_diagnostic_outside_four_control_gates(self):
+        self.assertEqual(PASS_DELTA_CHI2, .2)
+        with tempfile.TemporaryDirectory(dir=WORK) as folder:
+            runs = Path(folder)
+            source = runs / "input.npz"
+            source.write_text("input")
+            bank = bank_path(runs, "TATT")
+            bank.parent.mkdir()
+            bank.write_text(json.dumps(dict(banks=dict(broad=[
+                dict(point=dict(A2=i-7)) for i in range(25)]))))
+            row = dict(delta_chi2=.01, passes=True,
+                       marginal_delta_chi2=dict(xip=0., xim=0., gs=0., gg=0.))
+            tests = {stage: dict(stage=stage, focused_pass=True,
+                focused=[dict(row, bank="focused", index=i, reference_accuracy="mcmc")
+                         for i in range(25)],
+                advisory=[dict(row, bank=group, index=i, reference_accuracy="post")
+                          for group in groups for i in range(25)])
+                for stage, groups in (("test_a", ("broad", "held")),
+                                      ("test_b", ("broad",)),
+                                      ("released_flat", ("broad",)))}
+            required = ("lens_bias_1pct", "limber_only_clustering",
+                        "shear_or_ia_1pct", "tatt_a2_bta_or_bb")
+            scores = {name: dict(delta_chi2=.2, fails_gate=True) for name in required}
+            controls = dict(scores=scores, isolated={k: dict(v) for k, v in scores.items()},
+                            locations={name: dict(zip(("bank", "index"),
+                                _control_location(runs, name))) for name in required})
+            diagnostic = dict(bank="focused", index=0, vs_pip=.03, vs_clean_ccl=.02)
+            selection = dict(checks={"reference": "checked"})
+            report = dict(model="TATT", selected_setting="c2",
+                          broad_and_held_advisory_only=True,
+                          focused_checks=selection["checks"], tests=tests,
+                          negative_controls=controls,
+                          diagnostics={"shear_bin1_1pct": diagnostic},
+                          contract=dict(stage="report", model="TATT",
+                              inputs={str(source): sha(source)},
+                              implementation=implementation_identity(
+                                  "compare.py", "settings.py", "run.py")))
+            with patch("cclbench.run._validate_selection", return_value="c2"), patch(
+                    "cclbench.run._report_inputs", return_value=[source]):
+                self.assertEqual(_validate_report(report, selection, runs, "TATT", source), "c2")
+                for bad in ({}, dict(diagnostic, index=13),
+                            dict(diagnostic, vs_clean_ccl=float("nan"))):
+                    report["diagnostics"]["shear_bin1_1pct"] = bad
+                    with self.assertRaisesRegex(ValueError, "bin 1 shear diagnostic"):
+                        _validate_report(report, selection, runs, "TATT", source)
+                scores["shear_or_ia_1pct"] = dict(delta_chi2=.2-1e-12, fails_gate=False)
+                report["diagnostics"]["shear_bin1_1pct"] = dict(
+                    diagnostic, vs_pip=8., vs_clean_ccl=8.)
+                with self.assertRaisesRegex(ValueError, "Negative controls"):
+                    _validate_report(report, selection, runs, "TATT", source)
 
     def test_reference_phase_completes_fixed_candidate_grid(self):
         phases = {}

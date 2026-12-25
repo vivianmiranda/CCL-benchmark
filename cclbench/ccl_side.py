@@ -364,10 +364,12 @@ def negative_control_cases(data, settings, *, model):
         payload["meta"]["point"].update(point_updates)
         return payload
     point = data["meta"]["point"]
+    shear = {f"LSST_M{i}": point[f"LSST_M{i}"] + 0.01 for i in range(1, 6)}
     cases = {
         "lens_bias_1pct": (changed(LSST_B1_1=point["LSST_B1_1"]*1.01), dict(settings)),
         "limber_only_clustering": (data, {**settings, "clustering_limber_only": True}),
-        "shear_or_ia_1pct": (changed(LSST_M1=point["LSST_M1"]+0.01), dict(settings)),
+        "shear_or_ia_1pct": (changed(**shear), dict(settings)),
+        "shear_bin1_1pct": (changed(LSST_M1=point["LSST_M1"] + 0.01), dict(settings)),
     }
     if model == "TATT":
         cases["tatt_a2_bta_or_bb"] = (changed(LSST_A2_1=0., LSST_BTA_1=0.),

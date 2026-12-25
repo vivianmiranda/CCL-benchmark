@@ -22,11 +22,13 @@ import zipfile
 import numpy as np
 
 from . import settings, survey
-from .compare import score, score_bank, select_first, shared_transform
+from .compare import REQUIRED_CONTROLS, score, score_bank, select_first, shared_transform
 
 
 PR_1296 = "647ad4a401f646dec13cebcf32dd0b4d2164eb6b"
 HERE = Path(__file__).resolve().parent
+SHEAR_DIAGNOSTIC = "shear_bin1_1pct"
+CONTROL_RUNS = (*REQUIRED_CONTROLS, SHEAR_DIAGNOSTIC)
 
 
 def sha(path):
@@ -187,8 +189,7 @@ def _report_inputs(runs, model, covariance, choice):
                 inputs.extend((pip_path(runs, model, bank, index, accuracy),
                     ccl_path(runs, version, model, bank, index, choice, mode)))
     if model == "TATT":
-        for name in ("lens_bias_1pct", "limber_only_clustering",
-                     "shear_or_ia_1pct", "tatt_a2_bta_or_bb"):
+        for name in CONTROL_RUNS:
             bank, index = _control_location(runs, name)
             accuracy = "mcmc" if bank == "focused" else "post"
             inputs.extend((pip_path(runs, model, bank, index, accuracy),
@@ -270,8 +271,12 @@ def _validate_report(report, selection, runs, model, covariance):
             raise ValueError(f"Failed {stage} focused gate")
     if model == "TATT":
         controls = report.get("negative_controls", {})
-        required = {"lens_bias_1pct", "limber_only_clustering",
-                    "shear_or_ia_1pct", "tatt_a2_bta_or_bb"}
+        required = set(REQUIRED_CONTROLS)
+        diagnostic = report.get("diagnostics", {}).get(SHEAR_DIAGNOSTIC, {})
+        if (diagnostic.get("bank") != "focused" or diagnostic.get("index") != 0 or
+                not all(isinstance(value, (int, float)) and np.isfinite(value) and value >= 0
+                        for value in (diagnostic.get("vs_pip"), diagnostic.get("vs_clean_ccl")))):
+            raise ValueError("Missing or invalid bin 1 shear diagnostic")
         expected_locations = {name: dict(zip(("bank", "index"),
             _control_location(runs, name))) for name in required}
         if controls.get("locations") != expected_locations:
@@ -369,6 +374,9 @@ def _expected_control_point(control, point):
     if control == "lens_bias_1pct":
         expected["LSST_B1_1"] *= 1.01
     elif control == "shear_or_ia_1pct":
+        for i in range(1, 6):
+            expected[f"LSST_M{i}"] += .01
+    elif control == SHEAR_DIAGNOSTIC:
         expected["LSST_M1"] += .01
     elif control == "tatt_a2_bta_or_bb":
         expected.update(LSST_A2_1=0., LSST_BTA_1=0.)
@@ -700,28 +708,34 @@ def cmd_report(args):
     if not rows["test_b"]["focused_pass"]:
         raise RuntimeError("Test B PR full real-space Delta chi2 exceeded 0.2 on focused points")
     controls = None
+    diagnostics = {}
     if model == "TATT":
         from .compare import negative_controls
         control_scores, isolated = {}, {}
         locations = {}
-        for name in ("lens_bias_1pct", "limber_only_clustering",
-                     "shear_or_ia_1pct", "tatt_a2_bta_or_bb"):
+        for name in CONTROL_RUNS:
             bank, index = _control_location(runs, name)
             accuracy = "mcmc" if bank == "focused" else "post"
             reference = pip_path(runs, model, bank, index, accuracy)
             trial = ccl_path(runs, "release", model, bank, index,
                              choice, "shared_"+name)
-            control_scores[name] = _score_files(cov, reference, trial)["delta_chi2"]
+            vs_pip = _score_files(cov, reference, trial)["delta_chi2"]
             # A broad point can already miss the pip target. Confirm that the
             # perturbation itself is detectable against the unperturbed CCL run.
             clean = ccl_path(runs, "release", model, bank, index, choice, "shared")
-            isolated[name] = _score_files(cov, clean, trial)["delta_chi2"]
+            vs_clean = _score_files(cov, clean, trial)["delta_chi2"]
+            if name == SHEAR_DIAGNOSTIC:
+                diagnostics[name] = dict(bank=bank, index=index, vs_pip=vs_pip,
+                                         vs_clean_ccl=vs_clean)
+                continue
+            control_scores[name] = vs_pip
+            isolated[name] = vs_clean
             locations[name] = dict(bank=bank, index=index)
         controls = dict(scores=negative_controls(control_scores),
                         isolated=negative_controls(isolated), locations=locations)
     report = dict(model=model, selected_setting=choice,
         focused_checks=selection["checks"], tests=rows,
-        negative_controls=controls,
+        negative_controls=controls, diagnostics=diagnostics,
         broad_and_held_advisory_only=True,
         synthetic_w_covariance_cushion="Flag passing rows with marginal w Delta chi2 > 0.10",
         contract=contract)
@@ -866,8 +880,7 @@ def cmd_check(args):
                            stage="ccl", version=version, model=model,
                            bank=bank, index=index, setting=setting, mode=mode)
         if model == "TATT":
-            for control in ("lens_bias_1pct", "limber_only_clustering",
-                            "shear_or_ia_1pct", "tatt_a2_bta_or_bb"):
+            for control in CONTROL_RUNS:
                 bank, index = _control_location(runs, control)
                 path = ccl_path(runs, "release", model, bank, index,
                                 choice, "shared_"+control)
@@ -948,8 +961,7 @@ def cmd_matrix(args):
                             version="branch" if args.phase == "ccl_b" else "release",
                             mode="own" if args.phase == "ccl_b" else "flat", control=None))
         elif args.phase == "ccl_controls":
-            for control in ("lens_bias_1pct", "limber_only_clustering",
-                            "shear_or_ia_1pct", "tatt_a2_bta_or_bb"):
+            for control in CONTROL_RUNS:
                 bank, index = _control_location(runs, control)
                 tasks.append(dict(model="TATT", bank=bank, index=index,
                     setting=choice["TATT"], version="release", mode="shared", control=control))
@@ -981,8 +993,7 @@ def main(argv=None):
     parser.add_argument("--setting", choices=tuple(settings.BY_NAME))
     parser.add_argument("--version", choices=("release", "branch"))
     parser.add_argument("--mode", choices=("shared", "own", "flat"))
-    parser.add_argument("--control", choices=("lens_bias_1pct", "limber_only_clustering",
-                                            "shear_or_ia_1pct", "tatt_a2_bta_or_bb"))
+    parser.add_argument("--control", choices=CONTROL_RUNS)
     parser.add_argument("--expected-commit", default=PR_1296)
     parser.add_argument("--nquad", type=int, default=64)
     parser.add_argument("--threads", type=int, default=2)

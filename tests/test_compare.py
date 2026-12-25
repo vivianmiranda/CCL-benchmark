@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from cclbench.compare import (calibrate_spectra, negative_controls,
+from cclbench.compare import (THRESHOLD, calibrate_spectra, negative_controls,
                               score, score_bank, select_first, shared_transform)
 from cclbench.project_covariance import project_covariance, project_mask
 
@@ -70,6 +70,22 @@ class ScoringTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             negative_controls(dict(lens_bias_1pct=.1, limber_only_clustering=2.,
                 shear_or_ia_1pct=.4, tatt_a2_bta_or_bb=.5))
+
+    def test_common_shear_gate_is_exact_and_bin1_is_diagnostic_only(self):
+        required = dict(lens_bias_1pct=.2, limber_only_clustering=.2,
+                        shear_or_ia_1pct=.2, tatt_a2_bta_or_bb=.2)
+        accepted = negative_controls(required)
+        self.assertEqual(THRESHOLD, .2)
+        self.assertEqual(set(accepted), set(required))
+        self.assertTrue(all(row["fails_gate"] for row in accepted.values()))
+        with self.assertRaises(AssertionError):
+            negative_controls({**required, "shear_or_ia_1pct": .2 - 1e-12})
+        with self.assertRaises(ValueError):
+            negative_controls({k: v for k, v in required.items()
+                               if k != "shear_or_ia_1pct"} |
+                              {"shear_bin1_1pct": 8.0})
+        with self.assertRaises(ValueError):
+            negative_controls({**required, "shear_bin1_1pct": 8.0})
 
 
 def test_discarded_rows_are_marginalized_in_precision_input():

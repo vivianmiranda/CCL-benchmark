@@ -5,6 +5,8 @@ import numpy as np
 from scipy import linalg
 
 THRESHOLD = 0.2
+REQUIRED_CONTROLS = ("lens_bias_1pct", "limber_only_clustering",
+                     "shear_or_ia_1pct", "tatt_a2_bta_or_bb")
 PROBES = ("xip", "xim", "gs", "gg")
 
 
@@ -178,9 +180,7 @@ def select_first(candidates):
 
 def negative_controls(control_scores):
     """Require all four falsifiable controls to exceed the 0.2 gate."""
-    required = {"lens_bias_1pct", "limber_only_clustering",
-                "shear_or_ia_1pct", "tatt_a2_bta_or_bb"}
-    if set(control_scores) != required:
+    if set(control_scores) != set(REQUIRED_CONTROLS):
         raise ValueError("Four named negative controls are required")
     if not np.isfinite(list(control_scores.values())).all():
         raise ValueError("Nonfinite negative control")
