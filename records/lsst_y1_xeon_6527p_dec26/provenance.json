@@ -2,6 +2,18 @@
   "benchmark_commit": "89d70fe63a5a00288122350a1281ae5319a8fff2",
   "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
   "core_matching_source_commit": "fce86ecc87cb434d65f7a609ff4c4f9e99ef4933",
+  "covariance": {
+    "archive_sha256": "77ae0e412c641ff7cfc37e4efbf53b34c91dc98fda604c20e9038ae865f954e6",
+    "array_sha256_c_order": {
+      "covariance": "89758dbb982c3a22b10596857e318fa6276d492b50c31fd28f6f3eb800f1cf13",
+      "mask": "cc95d488fe834bcfb0df1e0fa8e0c4e65f0fef603a9cf689c938d3dfe4417158"
+    },
+    "full_entries": 1560,
+    "method": "Squared norm of the masked prediction difference after Cholesky whitening. The synthetic covariance assigns larger errors to galaxy clustering than the project covariance.",
+    "retained_entries": 959,
+    "score_input_sha256": "d572906ce7bf17e66f0ddde96b3a8c0a94b8144aab78de198b6f2e65c48319e3",
+    "source": "Synthetic LSST Y1 Fisher covariance and mask from records/local_validation.json"
+  },
   "driver_sha256": "1090d0c73cb48bbe9ab8f679ca68e11c7892a93979057571d621ddf19d8e32e4",
   "hardware": {
     "blas_threads": 1,
