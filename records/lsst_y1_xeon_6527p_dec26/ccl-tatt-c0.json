@@ -1,0 +1,109 @@
+{
+  "ccl_provenance": {
+    "binary": "pyccl/_ccllib.so",
+    "binary_sha256": "da686b2fed0932e4ddb11c029d67b55c326ba8fe579f269e2bd1365535a61202",
+    "git_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+    "pyccl_module": "pyccl/__init__.py",
+    "pyccl_module_sha256": "6f5b0900de9e7bacfffbd835a7f8c823efdd75413d095eeb72d89d14287b8dfc",
+    "pyccl_version": "source"
+  },
+  "model": "TATT",
+  "passed": true,
+  "physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rows": [
+    {
+      "delta_chi2": 0.021265220214170703,
+      "failures": [],
+      "index": 0,
+      "phase": "warmup",
+      "prediction_seconds": 100.63360958200064
+    },
+    {
+      "delta_chi2": 0.015814573379176862,
+      "failures": [],
+      "index": 1,
+      "phase": "warmup",
+      "prediction_seconds": 114.66006573200139
+    },
+    {
+      "delta_chi2": 0.017644660422008046,
+      "failures": [],
+      "index": 2,
+      "phase": "timed",
+      "prediction_seconds": 85.79231210199941
+    },
+    {
+      "delta_chi2": 0.02015515871756768,
+      "failures": [],
+      "index": 3,
+      "phase": "timed",
+      "prediction_seconds": 94.9385295480024
+    },
+    {
+      "delta_chi2": 0.0175521048025953,
+      "failures": [],
+      "index": 4,
+      "phase": "timed",
+      "prediction_seconds": 94.60995811600151
+    },
+    {
+      "delta_chi2": 0.015252308110765,
+      "failures": [],
+      "index": 5,
+      "phase": "timed",
+      "prediction_seconds": 87.66304195600242
+    },
+    {
+      "delta_chi2": 0.01750400743654143,
+      "failures": [],
+      "index": 6,
+      "phase": "timed",
+      "prediction_seconds": 85.84614861799491
+    },
+    {
+      "delta_chi2": 0.01735115492430642,
+      "failures": [],
+      "index": 7,
+      "phase": "timed",
+      "prediction_seconds": 84.15048730599665
+    },
+    {
+      "delta_chi2": 0.01595338157021606,
+      "failures": [],
+      "index": 8,
+      "phase": "timed",
+      "prediction_seconds": 87.24116979300015
+    },
+    {
+      "delta_chi2": 0.013653142369552543,
+      "failures": [],
+      "index": 9,
+      "phase": "timed",
+      "prediction_seconds": 92.960537646999
+    },
+    {
+      "delta_chi2": 0.012947806211240894,
+      "failures": [],
+      "index": 10,
+      "phase": "timed",
+      "prediction_seconds": 95.11209816799965
+    },
+    {
+      "delta_chi2": 0.021978213825846662,
+      "failures": [],
+      "index": 11,
+      "phase": "timed",
+      "prediction_seconds": 93.86277608799719
+    }
+  ],
+  "setting": "c0"
+}

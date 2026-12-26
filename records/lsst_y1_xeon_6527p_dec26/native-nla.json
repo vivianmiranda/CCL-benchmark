@@ -1,0 +1,112 @@
+{
+  "count_timed": 10,
+  "model": "NLA",
+  "physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rows": [
+    {
+      "index": 0,
+      "phase": "warmup",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.00432916299905628,
+      "total_seconds": 3.26897685899894,
+      "vector_seconds": 3.2646476959998836
+    },
+    {
+      "index": 1,
+      "phase": "warmup",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.0052355810039443895,
+      "total_seconds": 0.09764070700475713,
+      "vector_seconds": 0.09240512600081274
+    },
+    {
+      "index": 2,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.003182085005391855,
+      "total_seconds": 0.18385317600041162,
+      "vector_seconds": 0.18067109099501977
+    },
+    {
+      "index": 3,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.003339946000778582,
+      "total_seconds": 0.08657602700259304,
+      "vector_seconds": 0.08323608100181445
+    },
+    {
+      "index": 4,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.0036028280010214075,
+      "total_seconds": 0.0837843960034661,
+      "vector_seconds": 0.08018156800244469
+    },
+    {
+      "index": 5,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.003316870002890937,
+      "total_seconds": 0.08428830900083994,
+      "vector_seconds": 0.08097143899794901
+    },
+    {
+      "index": 6,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.0034013480035355315,
+      "total_seconds": 0.08421808799903374,
+      "vector_seconds": 0.08081673999549821
+    },
+    {
+      "index": 7,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.00318296500336146,
+      "total_seconds": 0.09342390900565078,
+      "vector_seconds": 0.09024094400228932
+    },
+    {
+      "index": 8,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.003374330000951886,
+      "total_seconds": 0.08796531400003005,
+      "vector_seconds": 0.08459098399907816
+    },
+    {
+      "index": 9,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.003375291998963803,
+      "total_seconds": 0.08387716000288492,
+      "vector_seconds": 0.08050186800392112
+    },
+    {
+      "index": 10,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.0031328439945355058,
+      "total_seconds": 0.1424295019969577,
+      "vector_seconds": 0.1392966580024222
+    },
+    {
+      "index": 11,
+      "phase": "timed",
+      "replay_max_abs": 0.0,
+      "setup_seconds": 0.0031948050018399954,
+      "total_seconds": 0.1139303430027212,
+      "vector_seconds": 0.1107355380008812
+    }
+  ]
+}

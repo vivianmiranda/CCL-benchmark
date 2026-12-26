@@ -1,0 +1,37 @@
+{
+  "camb_timed": false,
+  "independent_ccl_transform": true,
+  "models": {
+    "NLA": {
+      "ccl_mean_seconds": 59.29446128899872,
+      "ccl_median_seconds": 59.216443578498,
+      "max_delta_chi2": 0.018838964601763725,
+      "native_mean_seconds": 0.10443462240145891,
+      "native_median_seconds": 0.08727067050131154,
+      "passed": true,
+      "selected": "c0"
+    },
+    "TATT": {
+      "ccl_mean_seconds": 90.21770593419933,
+      "ccl_median_seconds": 90.31178980150071,
+      "max_delta_chi2": 0.021978213825846662,
+      "native_mean_seconds": 0.19591918329970212,
+      "native_median_seconds": 0.1041492369986372,
+      "passed": true,
+      "selected": "c0"
+    }
+  },
+  "physical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "threshold": 0.2,
+  "timed_new_cosmologies": 10,
+  "warmups": 2
+}

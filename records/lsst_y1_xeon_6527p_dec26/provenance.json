@@ -1,0 +1,45 @@
+{
+  "benchmark_commit": "89d70fe63a5a00288122350a1281ae5319a8fff2",
+  "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+  "core_matching_source_commit": "fce86ecc87cb434d65f7a609ff4c4f9e99ef4933",
+  "driver_sha256": "1090d0c73cb48bbe9ab8f679ca68e11c7892a93979057571d621ddf19d8e32e4",
+  "hardware": {
+    "blas_threads": 1,
+    "hardware_threads": 48,
+    "model": "Intel Xeon 6527P",
+    "omp_threads": 8,
+    "os": "Ubuntu 24.04.5 LTS",
+    "physical_cores": 24,
+    "sockets": 1
+  },
+  "mask": {
+    "full": 1560,
+    "retained": 959
+  },
+  "path_handling": "Only the CCL module and binary paths were shortened to paths under pyccl.",
+  "record_scope": "All 12 points per model enter the accuracy test. Only rows 2 through 11 enter clock summaries. Native clock includes cosmology and nuisance updates. Excludes CAMB, survey setup, disk I/O and scoring.",
+  "records_sha256": {
+    "ccl-nla-c0.json": "efc77fb5c1337a9611e1e997bf2a7b4215e0d871328b933bbf45ed7ecc3a9d54",
+    "ccl-tatt-c0.json": "37682ee6441ce3007eca8976ac97fe8fd1ac3722a06f30bfe9653148e92e6815",
+    "native-nla.json": "3b714777c9b4fc12e99e18b5f0758e886a33bc59511f43b29f5eac80238dda0a",
+    "native-tatt.json": "8ca40d9a2b958a9c39b952ca170ef1ee69abbbfb1ac6f8ab293deaaa56a647ba",
+    "summary.json": "e02d67803576911a28de84d6ff49f45482597368f02895e9cce04c0bc727fedd"
+  },
+  "sample": "First 12 focused points per model. Only this subset was tested.",
+  "source_check": "The wheel was built from a staged directory without Git metadata. After the measurement, SHA-256 hashes of all 344 checked code and configuration files matched this commit. The wheel digest identifies the exact binary.",
+  "source_folders": [
+    "cosmolike",
+    "cfastpt",
+    "log.c",
+    "python",
+    "theory",
+    "shared_test_units",
+    "cosmolike_notebook_utils",
+    "cmake"
+  ],
+  "source_manifest_sha256": "9cea536cc6f5711baab0f71009d335a67ba42fcd87f133b41041c4676d3129aa",
+  "source_selection": "CMakeLists.txt, pyproject.toml and suffixes .c, .h, .cpp, .hpp, .py, .toml, .cmake, .cc, .inc, .in, .yaml",
+  "survey": "LSST Y1",
+  "transform": "FKEM, independent CCL full-sky Legendre projection, bin averaged",
+  "wheel_sha256": "f8cba12b98befbe1faa0e9c21570f68ae5da8aa146b7fdcdc073bc62bd319818"
+}
