@@ -8,7 +8,8 @@ CosmoLike's named settings `mcmc`, `post` and `fisher` are never modified.
 **Status:** the full Test A, Test B and released flat-sky results are
 pending the three-environment campaign. No CCL setting is selected. The
 [local checks](#local-checks) test the code, the point samples and the
-projection; they are not a Test A or Test B result.
+projection; they are not a Test A or Test B result. A comparison on
+[twelve focused points on one Xeon](#xeon-subset) is not one either.
 
 The main text states the question, the sample, the settings and the
 results. [Run the benchmark](#run) lists the commands of a normal run. The
@@ -299,13 +300,74 @@ The optional [project-covariance cross-check](#project-covariance) scores
 a saved pair with the covariance of the LSST Y1 project itself, in total
 and per probe. It is advisory and changes no row of the report.
 
+### Twelve focused points on one Xeon <a name="xeon-subset"></a>
+
+This comparison scored CCL against CosmoLike at 12 focused points of
+each IA model, on one Intel Xeon machine. It is a partial check, not the
+Test B row of Table 5: Test B needs all 25 focused points of the
+campaign. The records are in
+[`records/lsst_y1_xeon_6527p_dec26/`](records/lsst_y1_xeon_6527p_dec26/).
+
+What the comparison contains:
+
+- CosmoLike runs at its `mcmc` settings, CCL is PR #1296 at `647ad4a4`.
+  Both codes compute w(θ), γ<sub>t</sub> and cosmic shear with FKEM.
+- CCL projects its spectra with its own full-sky, bin-averaged Legendre
+  transform, as in Test B.
+- CCL runs at its coarsest candidate, `c0`
+  ([FAQ: Which CCL candidates does Test A compare?](#selection)). The run
+  stops at the first candidate that passes, so `c1` and `c2` did not run.
+  The comparison therefore ranks no candidate.
+- The points are the first 12 of the 25 points of a focused sample of
+  each IA model.
+- Each score is the Δχ² of [The question](#question) on the 959 retained
+  entries, with the synthetic covariance of the local checks
+  ([`records/local_validation.json`](records/local_validation.json)).
+  [The w(θ) covariance cushion](#cushion) applies to it.
+
+**Table 7.** The largest Δχ² of the 12 points, and the time of one
+prediction in seconds, for each IA model.
+
+| | NLA | TATT |
+|---|---:|---:|
+| Largest Δχ² | 0.0188 | 0.0220 |
+| CosmoLike time, mean | 0.104 | 0.196 |
+| CosmoLike time, median | 0.087 | 0.104 |
+| CosmoLike time, range | 0.084 to 0.184 | 0.092 to 0.942 |
+| CCL time, mean | 59.3 | 90.2 |
+| CCL time, median | 59.2 | 90.3 |
+| CCL time, range | 56.4 to 61.2 | 84.2 to 95.1 |
+
+- All 24 scores are below 0.2.
+- Each code computed two points first, to warm up. The times are those
+  of the next ten points, each with a new cosmology.
+- One TATT point took 0.942 s in CosmoLike, so the TATT mean lies well
+  above its median.
+- A CosmoLike time includes setting the new cosmology and the nuisance
+  parameters. No time includes CAMB, the survey setup, file input and
+  output, or the scoring.
+- The machine is an Intel Xeon 6527P with 24 cores on one socket, under
+  Ubuntu 24.04.5 LTS. Both codes ran on eight fixed cores, with eight
+  OpenMP threads and one BLAS thread.
+
+The times describe this benchmark, with its wide angular range and CCL's
+own transform. They are not the times of a CoCoA chain, whose settings
+and data vector differ.
+
+[`provenance.json`](records/lsst_y1_xeon_6527p_dec26/provenance.json)
+identifies the inputs. CosmoLike came from a wheel built from a copy of
+Cosmolike Core without Git history. The file gives the SHA-256 of the
+wheel, and the source files of that copy match Cosmolike Core commit
+`fce86ecc`. The script that ran the comparison is not in this
+repository; the file gives its SHA-256.
+
 ### Local checks <a name="local-checks"></a>
 
 The checks below ran locally on Apple arm64. They used two CosmoLike
 installations, recorded in
 [`records/local_validation.json`](records/local_validation.json).
 
-**Table 7.** The CosmoLike installation and the CAMB and NumPy versions of
+**Table 8.** The CosmoLike installation and the CAMB and NumPy versions of
 each local check.
 
 | Local check | CosmoLike installation | CAMB | NumPy |
@@ -322,7 +384,7 @@ every stage.
 
 The record is [`records/local_validation.json`](records/local_validation.json).
 
-**Table 8.** The local Fisher forecasts and point samples of NLA and TATT.
+**Table 9.** The local Fisher forecasts and point samples of NLA and TATT.
 
 | Quantity | NLA | TATT |
 |---|---:|---:|
@@ -347,7 +409,7 @@ the `fisher` key, whose non-Limber tolerance is zero, and the 959 retained
 entries. The TATT stress point has $`A_2 = -1.36`$, $`\eta_2 = -2.5`$ and
 $`b_\mathrm{TA} = 1`$ ([`tests/full_round_trip.py`](tests/full_round_trip.py)).
 
-**Table 9.** The Δχ² of the projection self-check at the NLA center, the
+**Table 10.** The Δχ² of the projection self-check at the NLA center, the
 TATT center and the TATT stress point. Each row is one comparison.
 
 | Comparison | Δχ², NLA center | Δχ², TATT center | Δχ², TATT stress point |
@@ -378,7 +440,7 @@ transform, and the installed wheel for CosmoLike. Both codes computed
 cosmic shear with the Limber approximation at every multipole. The pilot
 stays as the record of that Limber calculation.
 
-**Table 10.** The Δχ² of the single-point pilot at focused NLA point 0.
+**Table 11.** The Δχ² of the single-point pilot at focused NLA point 0.
 
 | Comparison | Δχ² |
 |---|---:|
@@ -427,7 +489,7 @@ one Python process. The CosmoLike wheel runs in a third environment.
 [`scripts/setup.sh`](scripts/setup.sh) builds all three from a local wheel
 folder and never downloads.
 
-**Table 11.** The three Python environments: the Python version, the
+**Table 12.** The three Python environments: the Python version, the
 packages and the stages of each one.
 
 | Environment | Python | Packages | Stages |
@@ -767,7 +829,7 @@ covariance is in
 The Fisher forecasts are computed at the sample center
 ([FAQ: How are the forecasts and point samples made?](#sampling)).
 
-**Table 12.** The sample center, from `survey.py` and
+**Table 13.** The sample center, from `survey.py` and
 [`cclbench/points.py`](cclbench/points.py).
 
 | Parameter | Value |
@@ -1001,7 +1063,7 @@ the two CCL interpreters import the expected builds. Every output file is
 written whole or not at all, with a record of its inputs, settings and
 package identity.
 
-**Table 13.** The stages of the campaign, in the order of the driver: the
+**Table 14.** The stages of the campaign, in the order of the driver: the
 environment of each stage and the files it writes.
 
 | Order | Stage | Environment | Result |
@@ -1031,9 +1093,9 @@ derivative at half the step and requires a relative difference below 3%.
 
 `bank` draws three samples of 25 points with seed 1296: the focused, broad
 and held samples of [How to read the scores](#reading). Every draw must
-pass the screens of Table 14.
+pass the screens of Table 15.
 
-**Table 14.** The screens that every draw of the `bank` stage must pass.
+**Table 15.** The screens that every draw of the `bank` stage must pass.
 
 | Screen | Condition |
 |---|---|
@@ -1064,7 +1126,7 @@ CosmoLike `mcmc` on the 25 focused points
 ([`cclbench/settings.py`](cclbench/settings.py)). Table 4 says what each
 setting controls.
 
-**Table 15.** The values of the eight varied CCL settings in each
+**Table 16.** The values of the eight varied CCL settings in each
 candidate, from the coarsest `c0` to the finest `c3`.
 
 | Setting | `fkem_Nchi` | `kernel_samples` | `integration_epsrel` | `limber_epsrel` | `limber_rule` | `pt_nk_per_decade` | `pt_z_samples` | `correlation_samples` |
@@ -1079,7 +1141,7 @@ selected, separately for NLA and TATT. If none passes, `select` stops with
 an error. Timing never selects a candidate. The selection is written to
 `runs/selection/nla.json` and `runs/selection/tatt.json`.
 
-**Table 16.** The CCL settings that all candidates share.
+**Table 17.** The CCL settings that all candidates share.
 
 | Setting | Value |
 |---|---|
@@ -1103,7 +1165,7 @@ For TATT, `report` also scores five changed predictions at the selected
 setting, with released CCL and the shared transform: four required
 negative controls and one diagnostic.
 
-**Table 17.** The four required negative controls and the bin 1 shear
+**Table 18.** The four required negative controls and the bin 1 shear
 diagnostic: the change each one makes and the point where it is scored.
 m is the shear calibration of a source bin (`LSST_M1` to `LSST_M5`).
 
@@ -1168,10 +1230,10 @@ The job file sets `BENCH_RANKS` to its Slurm task count and
 `BENCH_THREADS` to its Slurm CPUs per task.
 
 The driver sets `OMP_NUM_THREADS` to `BENCH_THREADS` and keeps the BLAS
-libraries at one thread. The variables of Table 18 change the parallel
+libraries at one thread. The variables of Table 19 change the parallel
 layout.
 
-**Table 18.** The variables of the parallel layout and their defaults.
+**Table 19.** The variables of the parallel layout and their defaults.
 
 | Variable | What it sets | Default |
 |---|---|---|
@@ -1308,9 +1370,9 @@ Before it scores, the command checks all 1560 entries:
   file was made with this synthetic archive and the current `survey.py`,
   and the CCL vector was built from this CosmoLike file.
 
-It prints one JSON line with the keys of Table 19.
+It prints one JSON line with the keys of Table 20.
 
-**Table 19.** The keys of the JSON line of the project-covariance
+**Table 20.** The keys of the JSON line of the project-covariance
 cross-check.
 
 | Key | Content |
@@ -1327,7 +1389,7 @@ $`\gamma_t`$ and $`w`$.
 
 ### :interrobang: FAQ: Where is each part of the benchmark? <a name="layout"></a>
 
-**Table 20.** The files and folders of the benchmark.
+**Table 21.** The files and folders of the benchmark.
 
 | Path | Content |
 |---|---|
@@ -1341,7 +1403,7 @@ $`\gamma_t`$ and $`w`$.
 | [`cclbench/project_covariance.py`](cclbench/project_covariance.py) | the optional cross-check with the LSST Y1 project covariance |
 | [`scripts/`](scripts/) | environment setup, the campaign driver, the completeness check and the Slurm file |
 | [`tests/`](tests/) | unit tests, smoke checks, the projection self-check and the two regression checks |
-| [`records/`](records/) | committed records of the local checks |
+| [`records/`](records/) | committed records of the local checks and of the Xeon comparison |
 | [`compile_ccl.sh`](compile_ccl.sh), [`set_installation_options.sh`](set_installation_options.sh), [`ccldev.yml`](ccldev.yml) | the PR build recipe that `setup.sh` reuses |
 
 The output folder `runs/` is not committed.
