@@ -202,6 +202,39 @@ def redshift_and_bias(library, likelihood):
     return data
 
 
+def extend_rsd_growth(data, nz_z, growth, rate):
+    """Supply CCL's off-kernel RSD lookup with the native growth continuation.
+
+    At ell=1 the RSD recurrence also evaluates power at 5 chi / 3.
+    CCL does this before multiplying by the second radial weight, even
+    where that weight is zero. Only extend the growth lookup, using the
+    same CosmoLike functions and an existing background node. Never
+    change an input power sample, a redshift distribution or a band.
+    """
+    a = data["a_growth"]
+    background = data["a_bg"]
+    chi = data["chi_bg"]
+    edge = 1. / (1. + nz_z[-1])
+    if not (background[0] < a[0] < edge <= 1.):
+        raise ValueError("The growth and background tables must cover the entire tracer")
+    distance = (5. / 3.) * np.interp(edge, background, chi)
+    if distance <= np.interp(a[0], background, chi):
+        return data
+    if distance >= chi[0]:
+        raise ValueError("The RSD lookup exceeds the supplied background")
+    # Choose the nearest existing background sample beyond the shifted
+    # edge. The physical tracer already ends before the old growth limit.
+    index = np.flatnonzero(chi > distance)[-1]
+    extra = background[index]
+    factor = float(growth(float(extra)))
+    slope = float(rate(float(1. / extra - 1.)))
+    if not (np.isfinite(factor) and factor > 0. and np.isfinite(slope)):
+        raise ValueError("The native growth continuation is invalid")
+    return dict(data, a_growth=np.r_[extra, a],
+                growth=np.r_[factor, data["growth"]],
+                growth_rate=np.r_[slope, data["growth_rate"]])
+
+
 def power_background_growth(kw, provider, library):
     """Convert the installed native CAMB tables to the CCL Mpc convention."""
     h0 = float(np.asarray(kw["H0"]).item())
@@ -358,8 +391,13 @@ def export(cocoa, project, output):
                     ("H0", "omegam", "omegab", "omnuh2", "ns", "As", "mnu", "w", "wa")}
             if pars["omnuh2"] != float(installed["omegan2"].item()):
                 raise ValueError("The installed neutrino density differs from CAMB")
-            fields = dict(geometry, **distributions,
-                          **power_background_growth(installed, model.provider, library),
+            tables = power_background_growth(installed, model.provider, library)
+            if project == "roman_real" and flags["include_RSD_GG"]:
+                tables = extend_rsd_growth(
+                    tables, distributions["nz_z"],
+                    function(library, "growfac", ctypes.c_double, ctypes.c_double),
+                    function(library, "f_growth", ctypes.c_double, ctypes.c_double))
+            fields = dict(geometry, **distributions, **tables,
                           dv=dv, dv_retained=dv[mask])
             if not all(np.isfinite(value).all() for value in fields.values()):
                 raise ValueError("The native project export contains nonfinite arrays")
