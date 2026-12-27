@@ -344,6 +344,14 @@ def evaluate_project(api, data, layout, options):
     z = data["nz_z"]
     cap = flags["lmax_nonlimber"]
     ell = np.arange(1., options["ell_max"]) if layout.real else layout.grid
+    nodes = options.get("high_ell_nodes")
+    if nodes is not None:
+        if not layout.real:
+            raise ValueError("Fourier spectra use the exact project band centers")
+        from . import multipole_table
+
+        full_ell = ell
+        ell = multipole_table.grid(options["ell_max"], cap, nodes)
     spin = ell >= 2.
     ell2 = ell[spin]
     kernel = {"n_samples": options["kernel_samples"]}
@@ -409,6 +417,11 @@ def evaluate_project(api, data, layout, options):
                                     ss_pairs=layout.ss, gs_pairs=layout.gs)
         if any(not np.isfinite(values).all() for values in spectra.values()):
             raise ValueError("CCL returned nonfinite TATT spectra")
+        if nodes is not None:
+            # Reconstruct the calibrated spectra before calling the same
+            # full-sky bin average as the all-integer calculation.
+            spectra = multipole_table.restore(ell, spectra, cap)
+            ell = full_ell
         return correlation_vector(api, cosmo, layout, ell, spectra)
 
 
@@ -480,7 +493,7 @@ def candidate_options(candidate, data, layout):
     return candidate.ccl_settings(lmax=upper)
 
 
-def run_series(items, references, factor, candidate, *, measure):
+def run_series(items, references, factor, candidate, *, measure, save_dense=None):
     """Stop at the first failed point and retain its evidence."""
     rows = []
     for (data, layout), reference in zip(items, references):
@@ -503,6 +516,11 @@ def run_series(items, references, factor, candidate, *, measure):
             if not np.isfinite(delta):
                 raise ValueError("Nonfinite project precision quadratic")
             row.update(delta_chi2=delta, prediction_sha256=array_sha(vector))
+            if save_dense is not None:
+                # Downstream grid trials need the vector, not just its norm.
+                # File output is confined to the untimed selection stage.
+                with (save_dense / f"dense-{row['index']:02d}.npy").open("xb") as stream:
+                    np.save(stream, vector, allow_pickle=False)
         except (ValueError, RuntimeError) as exc:
             reason = re.sub(r"(?<![\w.])/[^\s'\";,]+", "<path>", str(exc))
             row["failure"] = dict(kind=type(exc).__name__, reason=reason)
@@ -558,12 +576,18 @@ def main(argv=None):
     parser.add_argument("points", type=Path, nargs="+", metavar="POINT")
     parser.add_argument("--selection", type=Path, help="Verified untimed selection receipt for measurement")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--save-dense", type=Path,
+                        help="Save the untimed selection vectors for a later interpolation comparison")
     args = parser.parse_intermixed_args(argv)
     measure = args.stage == "measure"
     if measure != (args.selection is not None):
         parser.error("Provide --selection only for measure")
     if args.output.exists():
         parser.error("Choose a new output path")
+    if args.save_dense is not None:
+        if measure or args.save_dense.exists() or args.save_dense.resolve() == args.output.resolve():
+            parser.error("--save-dense requires select and a new directory")
+        args.save_dense.mkdir(parents=True)
     if run._worker_rank()[1] != 1:
         parser.error("Use a single independent process")
     items, references, factor = load_bank(args.points)
@@ -574,7 +598,10 @@ def main(argv=None):
     if not measure:
         attempts = []
         for candidate in settings.CANDIDATES:
-            rows = run_series(items, references, factor, candidate, measure=False)
+            folder = args.save_dense / candidate.name if args.save_dense is not None else None
+            if folder is not None:
+                folder.mkdir()
+            rows = run_series(items, references, factor, candidate, measure=False, save_dense=folder)
             passed = passed_series(rows)
             attempts.append(dict(setting=candidate.name, passed=passed, rows=rows))
             if passed:

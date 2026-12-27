@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Reproduce a real survey comparison from a CoCoA export in an isolated CCL environment.
+
+Prepare the inputs from the benchmark root in the activated CoCoA environment:
+
+    python -m cclbench.project_export --cocoa "$ROOTDIR" --project lsst_y1 --output runs/lsst-bank
+
+Then use the benchmark's CCL PR #1296 interpreter on eight physical Linux cores:
+
+    python scripts/compare_survey.py runs/lsst-bank runs/lsst-result --cpus 0-7
+
+Each grid receives a new process, two warmups and ten timed cosmologies.
+The scripts check affinity, OpenMP, BLAS and the 0.2 accuracy threshold.
+The dense and interpolated routes use the same project bank on disk.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("bank", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--cpus", required=True, help="taskset list of eight physical cores")
+    args = parser.parse_args()
+    output = args.output.resolve()
+    bank = args.bank.resolve()
+    points = sorted(bank.glob("*-TATT-CAMB-??.npz"))
+    if len(points) != 12 or not (bank / "manifest.json").is_file():
+        parser.error("Supply the directory created by project_export")
+    if output.exists():
+        parser.error("Choose a new output directory")
+    output.mkdir(parents=True)
+    env = dict(os.environ, OMP_NUM_THREADS="8", OMP_THREAD_LIMIT="8",
+               OMP_PROC_BIND="close", OMP_PLACES="cores", OMP_DYNAMIC="FALSE",
+               MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", BLIS_NUM_THREADS="1",
+               NUMEXPR_NUM_THREADS="1", OPENBLAS_DEFAULT_NUM_THREADS="1")
+
+    def invoke(*argv, allow_reject=False):
+        child = subprocess.run(["taskset", "-c", args.cpus, sys.executable, "-B", *argv],
+                               env=env, cwd=ROOT)
+        if not (allow_reject and child.returncode == 3):
+            child.check_returncode()
+
+    selected, dense = output / "select.json", output / "measure.json"
+    invoke("-m", "cclbench.project_timing", "select", "--output", selected,
+           "--save-dense", output / "vectors", *points)
+    invoke("-m", "cclbench.project_timing", "measure", "--output", dense,
+           "--selection", selected, *points)
+    render = ["scripts/render_performance_table.py", "--ccl", dense]
+    if json.loads(dense.read_bytes())["case"] != "roman_fourier":
+        study = ["-m", "cclbench.project_interpolation"]
+        vectors = output / "vectors" / json.loads(selected.read_bytes())["setting"]
+        inputs = ["--selection", selected, "--directory", vectors, *points]
+        render.append("--scan")
+        for nodes in (64, 128, 256):
+            invoke(*study, "measure", "--nodes", str(nodes), *inputs, allow_reject=True)
+            render.append(vectors / f"measure-{nodes}.json")
+    invoke(*render)
+
+
+if __name__ == "__main__":
+    main()
