@@ -563,7 +563,7 @@ The wheel folder must hold these packages (from `scripts/setup.sh`):
     env_cosmolike:   numpy==1.26.4, cosmolike-core[camb], scipy, pytest
     env_ccl_release: numpy==1.26.4, pyccl==3.3.3, fast-pt==4.0.0, scipy
     env_ccl_branch:  numpy==1.26.4, fast-pt==4.0.0, scipy, packaging,
-                     pyyaml, setuptools, wheel, swig
+                     pyyaml, setuptools, wheel, swig, threadpoolctl>=3.5,<4
 
 **Step :four:**: build the three environments.
 

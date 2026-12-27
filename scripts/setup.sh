@@ -50,7 +50,7 @@ wheel=(--no-index --only-binary=:all: --find-links "$wheelhouse")
 "$env_root/env_ccl_release/bin/python" -I -m pip --isolated install "${wheel[@]}" \
   'numpy==1.26.4' 'pyccl==3.3.3' 'fast-pt==4.0.0' scipy
 "$env_root/env_ccl_branch/bin/python" -I -m pip --isolated install "${wheel[@]}" \
-  'numpy==1.26.4' 'fast-pt==4.0.0' scipy packaging pyyaml setuptools wheel swig
+  'numpy==1.26.4' 'fast-pt==4.0.0' scipy packaging pyyaml setuptools wheel swig 'threadpoolctl>=3.5,<4'
 # Copy the existing compile recipe into a fresh private folder. The script
 # expects .local/bin/python next to itself. A wrapper preserves the venv
 # prefix; a second symlink to the interpreter can resolve to the base Python.
