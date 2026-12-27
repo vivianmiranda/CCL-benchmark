@@ -1,0 +1,16 @@
+kind,survey,observable,model_or_size,v511_s,v60_s,speedup,case
+2PCF,LSST Y1,3×2pt,TATT · EMUL2,0.082,0.060,1.37,lsst_y1
+2PCF,Roman Real,3×2pt,TATT · EMUL2,0.106,0.071,1.50,roman_real
+2PCF,Roman Fourier,3×2pt,TATT · EMUL2,0.182,0.118,1.54,roman_fourier
+2PCF,DES Y3,3×2pt,TATT · EMUL2,0.083,0.053,1.57,des_y3
+2PCF,DES × Planck,Optical 3×2pt,TATT · EMUL2,0.087,0.052,1.67,desy1xplanck_optical
+2PCF,DES × Planck,6×2pt with CMB,TATT · EMUL2,0.091,0.054,1.68,desy1xplanck_6x2pt
+3PCF,DES Y3,ξ± + aperture mass,NLA,,0.438,,des_3pcf_nla
+3PCF,DES Y3,ξ± + aperture mass,TATT,,0.703,,des_3pcf_tatt
+Covariance,LSST Y1,3×2pt,"1,560 × 1,560",37.243,6.754,5.51,lsst_y1
+Covariance,Roman Real,3×2pt,"2,115 × 2,115",50.994,6.711,7.60,roman_real
+Covariance,Roman Fourier,3×2pt,"1,485 × 1,485",15.832,3.321,4.77,roman_fourier
+Covariance,DES Y3,3×2pt,"900 × 900",32.571,5.174,6.30,des_y3
+Covariance,DES × Planck,Optical 3×2pt,"1,500 × 1,500",36.030,5.744,6.27,desy1xplanck_optical
+Covariance,DES Cluster,4×2pt + N,"1,872 × 1,872",88.614,14.294,6.20,des_cluster_4x2pt_N
+Covariance,DES Cluster,6×2pt + N,"2,812 × 2,812",92.416,15.018,6.15,des_cluster_6x2pt_N

@@ -1,0 +1,68 @@
+"""Regression tests of the public table. Synthetic values never enter a README."""
+import csv
+from copy import deepcopy
+import unittest
+
+from scripts import render_performance_table as table
+
+
+def ccl_result():
+    return dict(case="lsst_y1", stage="measure", provider="CAMB", model="TATT",
+                ccl_commit=table.CCL_COMMIT, complete=True, passed=True,
+                threads=8, blas_threads=1, warmups=2, timed=10, threshold=.2,
+                mask_sha256="1"*64, precision_sha256="2"*64,
+                binary_sha256="3"*64, selection_sha256="4"*64,
+                mean_seconds=6.5, max_delta_chi2=.013,
+                rows=[dict(index=i, cosmology=str(i), delta_chi2=.013,
+                           phase="warmup" if i < 2 else "timed",
+                           seconds=900 if i < 2 else float(i)) for i in range(12)])
+
+
+def tj_result():
+    return dict(project="roman_fourier", spectra=99, bands=15, full_entries=1485,
+                retained_entries=1359, full_blocks=4950, identity={"threads": 8},
+                all_components_passed=True, total_estimate_seconds=327.,
+                components={k: dict(estimate_seconds=109., holdout_passed=True)
+                            for k in table.TERMS})
+
+
+class ProjectRows(unittest.TestCase):
+    def test_rejects_an_unqualified_prediction_even_in_warmup(self):
+        rec = ccl_result()
+        self.assertEqual(table.ccl_seconds(rec, "lsst_y1"), 6.5)
+        for index in (0, 11):
+            bad = deepcopy(rec)
+            bad["rows"][index]["delta_chi2"] = .2
+            with self.assertRaises(ValueError):
+                table.ccl_seconds(bad, "lsst_y1")
+
+    def test_rejects_mixed_cases_and_partial_coverage(self):
+        for key, value in (("case", "roman_real"), ("threads", 1),
+                           ("provider", "EMUL2"), ("mean_seconds", 9.),
+                           ("complete", False), ("threshold", 1.)):
+            with self.assertRaises(ValueError):
+                table.ccl_seconds({**ccl_result(), key: value}, "lsst_y1")
+        with self.assertRaises(ValueError):
+            table.tjpcov_seconds({**tj_result(), "full_blocks": 1035})
+        for term in table.TERMS:
+            record = tj_result()
+            record["components"][term]["holdout_passed"] = False
+            with self.assertRaises(ValueError):
+                table.tjpcov_seconds(record)
+            del record["components"][term]
+            with self.assertRaises(ValueError):
+                table.tjpcov_seconds(record)
+
+    def test_no_substitution_between_rows(self):
+        with (table.DATA / "cocoa.csv").open(encoding="utf-8") as src:
+            baseline = list(csv.DictReader(src))
+        text = table.render(baseline, {"lsst_y1": ccl_result()}, tj_result())
+        cells = [[c.strip() for c in line.split("|")[1:-1]]
+                 for line in text.splitlines() if line.startswith("|")][2:]
+        self.assertEqual(len(cells), 15)
+        self.assertTrue(all(len(row) == 8 for row in cells))
+        self.assertEqual(cells[0][-1], "6.500")
+        self.assertEqual(cells[10][:2], ["Covariance", "Roman Fourier"])
+        self.assertEqual(cells[10][-1], "≈330")
+        self.assertEqual(sum(bool(row[-1]) for row in cells), 2)
+        self.assertNotIn("![", text)
