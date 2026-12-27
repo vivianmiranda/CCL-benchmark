@@ -57,6 +57,9 @@ class FourierEndpoints(unittest.TestCase):
     def test_no_credit_for_changed_or_missing_outputs(self):
         _, dense, trial = records()
         self.assertIs(table.same_fourier(dense, trial), trial)
+        control = {"roman_fourier": dense}
+        self.assertEqual(table.official_measurements(control, []), {})
+        self.assertIs(table.official_measurements(control, [], trial)["roman_fourier"], trial)
         for i in (0, 11):
             broken = copy.deepcopy(trial)
             row = broken["rows"][i]

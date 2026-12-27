@@ -61,8 +61,10 @@ class ProjectRows(unittest.TestCase):
                  for line in text.splitlines() if line.startswith("|")][2:]
         self.assertEqual(len(cells), 15)
         self.assertTrue(all(len(row) == 8 for row in cells))
-        self.assertEqual(cells[0][-1], "6.500")
+        # An accurate dense prediction is a control. It cannot fill a timing cell.
+        self.assertEqual(cells[0][-1], "")
+        self.assertNotIn("6.500", text)
         self.assertEqual(cells[10][:2], ["Covariance", "Roman Fourier"])
         self.assertEqual(cells[10][-1], "≈330")
-        self.assertEqual(sum(bool(row[-1]) for row in cells), 2)
+        self.assertEqual(sum(bool(row[-1]) for row in cells), 1)
         self.assertNotIn("![", text)

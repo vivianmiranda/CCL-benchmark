@@ -3,8 +3,9 @@
 
 The two CoCoA columns are recorded Xeon measurements. Their displayed
 values are rounded, so the original speedup is stored alongside them.
-External entries require a qualified project timing or a validated
-block-cost estimate. Missing evidence leaves an empty Markdown cell.
+Real-space CCL timings require the full high-ell spline scan. Dense
+calculations supply accuracy controls only. Roman Fourier uses exact
+band-center samples. Missing evidence leaves an empty Markdown cell.
 """
 import argparse
 import csv
@@ -146,7 +147,39 @@ def same_fourier(dense, trial):
         require(first["point_sha256"] == second["point_sha256"]
                 and first["prediction_sha256"] == second["prediction_sha256"]
                 == second["dense_prediction_sha256"], "Fourier control prediction changed")
-    return trial if trial["mean_seconds"] < dense["mean_seconds"] else dense
+    return trial
+
+
+def publishable(records):
+    """Dense controls remain available for validation only, even if faster."""
+    require(set(records) <= set(CASES), "Unrecognized CCL comparison")
+    return {case: record for case, record in records.items()
+            if ("fourier_shear" if case == "roman_fourier" else "interpolation") in record}
+
+
+def official_measurements(controls, scans, fourier=None):
+    """A missing or rejected scan leaves the corresponding survey unranked."""
+    output = {}
+    if fourier is not None:
+        require("roman_fourier" in controls, "Supply the Roman Fourier control")
+        output["roman_fourier"] = same_fourier(controls["roman_fourier"], fourier)
+    seen = set()
+    for scan in scans:
+        key = scan[0]["case"]
+        require(key not in seen, "Repeated interpolation scan")
+        seen.add(key)
+        winner = fastest_grid(scan)
+        if winner is None:
+            continue
+        if key in controls:
+            dense = controls[key]
+            ccl_seconds(dense, key)
+            require(dense["selection_sha256"] == winner["selection_sha256"]
+                    and all(ref["prediction_sha256"] == row["dense_prediction_sha256"]
+                            for ref, row in zip(dense["rows"], winner["rows"])),
+                    "Inconsistent dense control for interpolation")
+        output[key] = winner
+    return output
 
 
 def paired_seconds(native, ccl):
@@ -176,7 +209,10 @@ def paired_seconds(native, ccl):
 
 def render_pairs(baseline, native, ccl):
     labels = {r["case"]: r["survey"] for r in baseline if r["kind"] == "2PCF"}
-    require(native and set(native) <= set(ccl), "Missing qualifying CCL partner")
+    require(set(native) <= set(CASES), "Unknown CoCoA survey")
+    ccl = publishable(ccl)
+    if not set(native).intersection(ccl):
+        return ""
     text = ["## Matched 3×2pt data vectors with TATT", "",
             "Intel Xeon 6527P, Ubuntu 24.04.5 LTS, eight physical cores, one BLAS thread.",
             "Both calculations use the same twelve CAMB inputs. Each mean excludes the",
@@ -186,17 +222,15 @@ def render_pairs(baseline, native, ccl):
             "| Survey | CCL sampling | CoCoA (s) | CCL (s) | CCL / CoCoA | Max Δχ² |",
             "|---|---|---:|---:|---:|---:|"]
     for case in CASES:
-        if case not in native:
+        if case not in native or case not in ccl:
             continue
         peer = ccl[case]
         cocoa = paired_seconds(native[case], peer)
         other = ccl_seconds(peer, case)
         if "interpolation" in peer:
             sampling = f'{peer["interpolation"]["nodes"]} high-ℓ nodes'
-        elif "fourier_shear" in peer:
-            sampling = "Band centers, FKEM endpoints"
         else:
-            sampling = "Full FKEM prefix" if case == "roman_fourier" else "All integer ℓ"
+            sampling = "Band centers, FKEM endpoints"
         label = labels[case] + (" (optical)" if case == "desy1xplanck_optical" else "")
         text.append(f'| {label} | {sampling} | {cocoa:.3f} | {other:.3f} | '
                     f'{other / cocoa:.1f}× | {peer["max_delta_chi2"]:.5f} |')
@@ -236,7 +270,7 @@ def render(baseline, ccl, tjpcov):
     ]
     require(len(baseline) == 15 and len({(r["kind"], r["case"]) for r in baseline}) == 15,
             "Expected 15 distinct CoCoA measurements")
-    require(set(ccl).issubset(CASES), "Unrecognized CCL comparison")
+    ccl = publishable(ccl)
     for r in baseline:
         kind, key = r["kind"], r["case"]
         entry = ""
@@ -268,9 +302,11 @@ def render(baseline, ccl, tjpcov):
     grids = [(k, v["interpolation"]["nodes"]) for k, v in ccl.items() if "interpolation" in v]
     if grids:
         labels = {row["case"]: row["survey"] for row in baseline if row["kind"] == "2PCF"}
-        text += ["For real-space rows marked here, the fastest of 64, 128 and 256 high-ℓ",
-                 "nodes also passed Δχ² < 0.2 against dense CCL at every point.",
-                 "Interpolation and full-sky bin averaging are timed.",
+        text += ["Real-space CCL timings include cubic interpolation of signed spectra",
+                 "in ln ℓ and full-sky bin averaging. FKEM keeps every low multipole.",
+                 "Each row uses the fastest of 64, 128 and 256 high-ℓ nodes passing",
+                 "Δχ² < 0.2 against both CoCoA and dense CCL at all 12 points.",
+                 "Dense times serve only as controls.",
                  "Selected grids include " + ", ".join(f"{labels[k]} ({n})" for k, n in grids) + ".", ""]
     if tjpcov is not None:
         text += ["[TJPCov](https://github.com/vivianmiranda/tjcovbenchmark) times marked",
@@ -284,7 +320,7 @@ def render(baseline, ccl, tjpcov):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ccl", type=Path, nargs="*", default=None,
-                        help="Passing project measurement JSON files")
+                        help="Optional dense controls. Supply --scan for each real-space result.")
     parser.add_argument("--scan", type=Path, nargs=3, action="append", default=[],
                         help="Three high-ell measurement JSONs for one survey. Repeat per survey.")
     parser.add_argument("--fourier-brackets", type=Path,
@@ -296,32 +332,17 @@ def main():
     with (DATA / "cocoa.csv").open(encoding="utf-8", newline="") as f:
         baseline = list(csv.DictReader(f))
     files = sorted(DATA.glob("ccl-*.json")) if args.ccl is None else args.ccl
-    ccl = {}
+    controls = {}
     for path in files:
-        result = json.loads(path.read_text(encoding="utf-8"))
+        result = json.loads(path.read_bytes())
         require("fourier_shear" not in result, "Use --fourier-brackets with a dense control")
         require("interpolation" not in result, "Use --scan for interpolation measurements")
-        require(result["case"] not in ccl, "Repeated CCL comparison")
-        ccl[result["case"]] = result
-    if args.fourier_brackets:
-        trial = json.loads(args.fourier_brackets.read_bytes())
-        require("roman_fourier" in ccl, "Supply Roman Fourier's dense timing too")
-        ccl["roman_fourier"] = same_fourier(ccl["roman_fourier"], trial)
-    scanned = set()
-    for scan in args.scan:
-        records = [json.loads(path.read_bytes()) for path in scan]
-        key = records[0]["case"]
-        require(key not in scanned, "Repeated interpolation scan")
-        scanned.add(key)
-        winner = fastest_grid(records)
-        if winner is not None:
-            if key in ccl:
-                dense = ccl[key]
-                require(dense["selection_sha256"] == winner["selection_sha256"]
-                        and "interpolation" not in dense, "Mismatched dense timing")
-                ccl_seconds(dense, key)
-            if key not in ccl or ccl[key]["mean_seconds"] > winner["mean_seconds"]:
-                ccl[key] = winner
+        require(result["case"] in CASES and result["case"] not in controls,
+                "Unknown or repeated CCL control")
+        controls[result["case"]] = result
+    scans = [[json.loads(path.read_bytes()) for path in scan] for scan in args.scan]
+    trial = json.loads(args.fourier_brackets.read_bytes()) if args.fourier_brackets else None
+    ccl = official_measurements(controls, scans, trial)
     tj = args.tjpcov or DATA / "tjpcov-roman_fourier.json"
     estimate = None
     if args.tjpcov or tj.is_file():

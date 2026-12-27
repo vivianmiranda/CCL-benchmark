@@ -69,6 +69,27 @@ class SamplingStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             table.fastest_grid(trials)
 
+    def test_dense_clock_never_appears_as_a_result(self):
+        trials = [simulate(64, 4.), simulate(128, 2.), simulate(256, 3.)]
+        control = copy.deepcopy(trials[0])
+        control.pop("interpolation")
+        for row in control["rows"]:
+            row["seconds"] = 1.
+        control["mean_seconds"] = 1.  # deliberately faster than every spline
+        controls = {"lsst_y1": control}
+        self.assertEqual(table.official_measurements(controls, []), {})
+        self.assertEqual(table.publishable(controls), {})
+        self.assertEqual(table.render_pairs([], controls, controls), "")
+        chosen = table.official_measurements(controls, [trials])
+        self.assertEqual(chosen["lsst_y1"]["interpolation"]["nodes"], 128)
+        self.assertEqual(chosen["lsst_y1"]["mean_seconds"], 2.)
+        self.assertEqual(table.official_measurements({}, [trials]), chosen)
+        failed = [simulate(n, .1, change=.6) for n in study.NODES]
+        self.assertEqual(table.official_measurements(controls, [failed]), {})
+        control["rows"][1]["prediction_sha256"] = "b" * 64
+        with self.assertRaisesRegex(ValueError, "dense control"):
+            table.official_measurements(controls, [trials])
+
     def test_dense_replay_verified_before_withholding_or_measuring(self):
         fid, bank, report = sample()
         expected = [dict(r, prediction_sha256=timing.array_sha(fid))

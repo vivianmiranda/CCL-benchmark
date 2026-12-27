@@ -15,7 +15,8 @@ Then use the benchmark's CCL PR #1296 interpreter on the same physical cores:
 
 Each grid receives a new process, two warmups and ten timed cosmologies.
 The scripts check affinity, OpenMP, BLAS and the 0.2 accuracy threshold.
-The dense and interpolated routes use the same project bank on disk.
+Real-space dense predictions serve only as accuracy controls. The reported
+clock includes spline construction, reconstruction and the full transform.
 """
 
 import argparse
@@ -59,10 +60,11 @@ def main():
     selected, dense = output / "select.json", output / "measure.json"
     invoke("-m", "cclbench.project_timing", "select", "--output", selected,
            "--save-dense", output / "vectors", *points)
-    invoke("-m", "cclbench.project_timing", "measure", "--output", dense,
-           "--selection", selected, *points)
-    render = ["scripts/render_performance_table.py", "--ccl", dense]
-    if json.loads(dense.read_bytes())["case"] == "roman_fourier":
+    render = ["scripts/render_performance_table.py", "--ccl"]
+    if json.loads(selected.read_bytes())["case"] == "roman_fourier":
+        invoke("-m", "cclbench.project_timing", "measure", "--output", dense,
+               "--selection", selected, *points)
+        render.append(dense)
         brackets = output / "measure-brackets.json"
         invoke("-m", "cclbench.project_timing", "measure", "--fourier-brackets",
                "--output", brackets, "--selection", selected, *points)
