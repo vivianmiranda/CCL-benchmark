@@ -257,6 +257,13 @@ def tjpcov_seconds(record):
     return seconds
 
 
+def sample_size(record):
+    counts = {component["measured_blocks"] for component in record["components"].values()}
+    require(len(counts) == 1 and 0 < min(counts) <= record["full_blocks"],
+            "Expected equal sample sizes across all three components")
+    return f'{counts.pop():,} of {record["full_blocks"]:,}'
+
+
 def render(baseline, ccl, tjpcov):
     """Return a plain Markdown table. Keep unsupported cells empty."""
     text = [
@@ -265,7 +272,7 @@ def render(baseline, ccl, tjpcov):
         "Each CoCoA time is the mean of ten evaluations after two warmups, with",
         "eight OpenMP threads on eight physical cores and one BLAS thread.",
         "Speedup is the v5.11 time divided by the v6.0 candidate time.", "",
-        "| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov (s) |",
+        "| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov |",
         "|---|---|---|---|---:|---:|---:|---:|",
     ]
     require(len(baseline) == 15 and len({(r["kind"], r["case"]) for r in baseline}) == 15,
@@ -275,12 +282,12 @@ def render(baseline, ccl, tjpcov):
         kind, key = r["kind"], r["case"]
         entry = ""
         if kind == "2PCF" and key in ccl:
-            entry = f"{ccl_seconds(ccl[key], key):.3f}"
+            entry = f"{ccl_seconds(ccl[key], key):.3f} s"
         if kind == "Covariance" and key == "roman_fourier" and tjpcov is not None:
-            # Express a projected wall time to two significant digits.
-            value = tjpcov_seconds(tjpcov)
+            seconds = tjpcov_seconds(tjpcov)
+            value, unit = (seconds / 3600, "h") if seconds >= 3600 else (seconds, "s")
             rounded = round(value, 1 - int(math.floor(math.log10(value))))
-            entry = f"≈{rounded:,.0f}" if value >= 10 else f"≈{rounded:g}"
+            entry = f"≈{rounded:g} {unit}"
         ratio = f"**{r['speedup']}×**" if r["speedup"] else "—"
         cells = [kind, r["survey"], r["observable"], r["model_or_size"],
                  r["v511_s"] or "—", r["v60_s"], ratio, entry]
@@ -288,7 +295,7 @@ def render(baseline, ccl, tjpcov):
     text += ["", "Both CoCoA 2PCF columns use TATT with EMUL2 inputs. Times exclude CAMB",
              "and EMUL2 calculations. DES 3PCF includes BiHalofit. The speedups compare",
              "release workflows with different numerical settings.", "",
-             "Covariance times exclude initialization. The DES × Planck covariance",
+             "CoCoA covariance times exclude initialization. The DES × Planck covariance",
              "covers optical probes only. DES Cluster 4×2pt + N selects rows from",
              "the full 6×2pt + N covariance.", ""]
     if ccl:
@@ -309,12 +316,91 @@ def render(baseline, ccl, tjpcov):
                  "Dense times serve only as controls.",
                  "Selected grids include " + ", ".join(f"{labels[k]} ({n})" for k, n in grids) + ".", ""]
     if tjpcov is not None:
-        text += ["[TJPCov](https://github.com/vivianmiranda/tjcovbenchmark) times marked",
-                 "≈ estimate the full block calculation from a sample. The Roman Fourier",
-                 "estimate uses TJPCov’s native Gaussian, SSC and cNG models. The two",
-                 "codes differ in their projection, band weighting and halo prescriptions.", ""]
+        text += ["The [TJPCov](https://github.com/vivianmiranda/tjcovbenchmark) estimate",
+                 f"for Roman Fourier uses {sample_size(tjpcov)} blocks for each of the Gaussian,",
+                 "SSC and cNG terms. It includes setup and the first block on one worker.",
+                 "The codes differ in projection, band weighting and halo models.", ""]
     text += ["An empty comparison cell means no qualifying result is available."]
     return "\n".join(text) + "\n"
+
+
+def export_table(prefix, text, tjpcov):
+    """Draw and export exactly the comparison rows used by the two READMEs."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from matplotlib.lines import Line2D
+
+    lines = [line for line in text.split("\n\n") if line.startswith("| Workload |")]
+    require(len(lines) == 1, "Missing comparison table")
+    table = [[value.strip().replace("**", "") for value in line.split("|")[1:-1]]
+             for line in lines[0].splitlines()]
+    header, rows = table[0], table[2:]
+    require(len(rows) == 15 and all(len(row) == 8 for row in rows), "Unexpected table shape")
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    notes = [
+        "CoCoA 2PCF uses TATT with EMUL2 inputs. Times exclude CAMB and EMUL2 calculations. DES 3PCF includes BiHalofit.",
+        "CoCoA covariance times exclude initialization. DES × Planck covariance covers optical probes only.",
+        "DES Cluster 4×2pt + N selects rows from the full 6×2pt + N matrix. Ratios compare the two CoCoA release workflows.",
+    ]
+    if tjpcov is not None:
+        notes.append(f"TJPCov is a one-worker estimate from {sample_size(tjpcov)} blocks per component. Projection, band weights and halo models differ.")
+    if any(row[-1] for row in rows if row[0] == "2PCF"):
+        notes.append("CCL uses matched CAMB inputs and high-ℓ splines in real space. Each prediction must pass Δχ² < 0.2.")
+    notes.append("Blank cells indicate that no qualifying comparison is available.")
+
+    ink, gray, blue = "#172332", "#344557", "#005B91"
+    width, pitch = 1114, 30
+    bottom = 141 + pitch * len(rows)
+    height = bottom + 40 + len(notes) * 22
+    fig = plt.figure(figsize=(width / 72, height / 72), dpi=120, facecolor="white")
+    labels = []
+
+    def label(x, y, value, size, align="left", color=ink, bold=False):
+        if value:
+            labels.append(fig.text(x / width, 1 - y / height, value, ha=align, va="center",
+                                   fontsize=size, fontfamily="STIXGeneral", color=color,
+                                   weight="bold" if bold else "normal"))
+
+    def rule(y, weight=.65, color="#C7D1D8"):
+        fig.add_artist(Line2D([22 / width, 1 - 22 / width], [1 - y / height] * 2,
+                              linewidth=weight, color=color, transform=fig.transFigure))
+
+    label(24, 30, "CoCoA performance   ·   v5.11 and the v6.0 candidate", 28, bold=True)
+    label(24, 61, "Intel Xeon 6527P  ·  1 socket  ·  24 physical cores  ·  48 hardware threads  ·  Ubuntu 24.04.5 LTS", 16.3, color=gray)
+    label(24, 84, "8 OpenMP threads on 8 physical cores  ·  1 BLAS thread  ·  CoCoA mean of 10 evaluations after 2 warmups", 16.3, color=gray)
+    rule(104, 1.35, ink)
+    positions = (24, 151, 325, 548, 730, 850, 949, width - 28)
+    alignments = ("left", "left", "left", "center", "right", "right", "right", "right")
+    for j, value in enumerate(header):
+        label(positions[j], 123, "Ratio" if j == 6 else value, 14.6, alignments[j], bold=True)
+    rule(141, 1.05, ink)
+    for i, row in enumerate(rows):
+        y = 141 + pitch * (i + .5)
+        for j, value in enumerate(row):
+            label(positions[j], y, value, 14.95, alignments[j],
+                  blue if j >= 6 else ink, bold=j >= 6)
+        if i + 1 < len(rows):
+            rule(y + pitch / 2)
+    rule(bottom, 1.15, ink)
+    for i, note in enumerate(notes):
+        label(24, bottom + 25 + i * 22, note, 15., color=gray)
+
+    try:
+        fig.canvas.draw()
+        boxes = [t.get_window_extent(fig.canvas.get_renderer()) for t in labels]
+        for i, box in enumerate(boxes):
+            require(fig.bbox.contains(*box.min) and fig.bbox.contains(*box.max)
+                    and not any(box.overlaps(other) for other in boxes[:i]),
+                    f"Check the table layout near {labels[i].get_text()!r}")
+        for suffix in (".png", ".pdf"):
+            fig.savefig(prefix.with_suffix(suffix), facecolor="white", transparent=False, dpi=180,
+                        bbox_inches="tight", pad_inches=.2)
+    finally:
+        plt.close(fig)
+    with prefix.with_suffix(".csv").open("w", encoding="utf-8", newline="") as out:
+        csv.writer(out).writerows([header, *rows])
+    prefix.with_suffix(".md").write_text(text, encoding="utf-8")
 
 
 def main():
@@ -328,6 +414,8 @@ def main():
     parser.add_argument("--cocoa", type=Path, nargs="+",
                         help="Also show CoCoA versus CCL for identical CAMB project inputs")
     parser.add_argument("--tjpcov", type=Path, help="Validated Roman Fourier summary JSON")
+    parser.add_argument("--export", type=Path, metavar="PREFIX",
+                        help="Write the same table as Markdown, CSV, white PNG and PDF using Matplotlib")
     args = parser.parse_args()
     with (DATA / "cocoa.csv").open(encoding="utf-8", newline="") as f:
         baseline = list(csv.DictReader(f))
@@ -355,6 +443,8 @@ def main():
             require(record["case"] not in native, "Repeated CoCoA timing")
             native[record["case"]] = record
         text += "\n" + render_pairs(baseline, native, ccl)
+    if args.export:
+        export_table(args.export, text, estimate)
     print(text, end="")
 
 

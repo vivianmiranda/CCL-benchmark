@@ -22,7 +22,7 @@ def tj_result():
     return dict(project="roman_fourier", spectra=99, bands=15, full_entries=1485,
                 retained_entries=1359, full_blocks=4950, identity={"threads": 8},
                 all_components_passed=True, total_estimate_seconds=327.,
-                components={k: dict(estimate_seconds=109., holdout_passed=True)
+                components={k: dict(estimate_seconds=109., holdout_passed=True, measured_blocks=34)
                             for k in table.TERMS})
 
 
@@ -65,6 +65,28 @@ class ProjectRows(unittest.TestCase):
         self.assertEqual(cells[0][-1], "")
         self.assertNotIn("6.500", text)
         self.assertEqual(cells[10][:2], ["Covariance", "Roman Fourier"])
-        self.assertEqual(cells[10][-1], "≈330")
+        self.assertEqual(cells[10][-1], "≈330 s")
         self.assertEqual(sum(bool(row[-1]) for row in cells), 1)
         self.assertNotIn("![", text)
+
+    def test_roman_fourier_sample_estimate_uses_hours(self):
+        with (table.DATA / "cocoa.csv").open(encoding="utf-8") as src:
+            baseline = list(csv.DictReader(src))
+        result = tj_result()
+        estimates = (2297.1070936989126, 66491.53562698052, 104750.76152970179)
+        for term, seconds in zip(table.TERMS, estimates):
+            result["components"][term].update(estimate_seconds=seconds, measured_blocks=34)
+        result["total_estimate_seconds"] = 173539.40425038122
+
+        text = table.render(baseline, {}, result)
+        rows = [[cell.strip() for cell in line.split("|")[1:-1]]
+                for line in text.splitlines() if line.startswith("|")][2:]
+        covariance = [row for row in rows if row[:2] == ["Covariance", "Roman Fourier"]]
+        self.assertEqual(len(covariance), 1)
+        self.assertEqual(covariance[0][-1], "≈48 h")
+        self.assertEqual(sum(bool(row[-1]) for row in rows), 1)
+        self.assertIn("**4.77×**", covariance[0])
+        self.assertIn("| CCL / TJPCov |", text)
+        self.assertNotIn("CCL / TJPCov (s)", text)
+        self.assertIn("34", text)
+        self.assertIn("4,950", text)
