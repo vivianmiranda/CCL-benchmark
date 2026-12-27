@@ -167,10 +167,18 @@ def _shear_delta(cosmo, source, pairs, modes, data, settings):
         references.append(ccl.Pk2D(
             a_arr=a, lk_arr=np.log(k), is_logp=True,
             pk_arr=np.log(growth[:, None]**2 * p0[None, :])))
-    # CCL enters FKEM only if the first ell is strictly below l_limber.
-    # Evaluate a dense prefix and interpolate the correction as in CosmoLike.
-    limit = max(3, int(np.ceil(modes[low].max())))
-    ell = np.arange(2, limit+1, dtype=float)
+    if settings.get("fourier_brackets", False):
+        from .multipole_table import fourier_fkem_modes
+
+        # Evaluate the same FKEM - Limber difference at both ends of
+        # every interval used below. No sum over the intervening ell
+        # enters an observable sampled at Fourier band centers.
+        ell = fourier_fkem_modes(modes[low])
+        limit = int(ell[-1])
+    else:
+        # The full-sky transform needs the complete low-ell prefix.
+        limit = max(3, int(np.ceil(modes[low].max())))
+        ell = np.arange(2, limit+1, dtype=float)
     delta = np.empty((len(pairs), np.count_nonzero(low)))
     for row, (i, j) in enumerate(pairs):
         pk = references[i if means[i] <= means[j] else j]

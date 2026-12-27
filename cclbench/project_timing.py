@@ -493,12 +493,17 @@ def candidate_options(candidate, data, layout):
     return candidate.ccl_settings(lmax=upper)
 
 
-def run_series(items, references, factor, candidate, *, measure, save_dense=None):
+def run_series(items, references, factor, candidate, *, measure, save_dense=None,
+               fourier_brackets=False):
     """Stop at the first failed point and retain its evidence."""
     rows = []
     for (data, layout), reference in zip(items, references):
         row = dict(reference)
         options = candidate_options(candidate, data, layout)
+        if fourier_brackets:
+            if layout.real:
+                raise ValueError("Band centers apply only to Roman Fourier")
+            options["fourier_brackets"] = True
         try:
             if measure:
                 start = perf_counter()
@@ -570,12 +575,26 @@ def selected_candidate(saved, common):
     return settings.candidate(choice)
 
 
+def verify_fourier(rows, dense):
+    """Removing unused multipoles must reproduce the full masked vector."""
+    if not (passed_series(rows) and passed_series(dense)):
+        raise ValueError("Incomplete Fourier comparison")
+    for row, ref in zip(rows, dense):
+        if (row["point_sha256"] != ref["point_sha256"]
+                or row["prediction_sha256"] != ref["prediction_sha256"]
+                or not row["prediction_sha256"]):
+            raise ValueError(f"Fourier result changed at point {row['index']}")
+        row["dense_prediction_sha256"] = ref["prediction_sha256"]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("select", "measure"))
     parser.add_argument("points", type=Path, nargs="+", metavar="POINT")
     parser.add_argument("--selection", type=Path, help="Verified untimed selection receipt for measurement")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--fourier-brackets", action="store_true",
+                        help="Time only the FKEM endpoints used by Roman Fourier shear and require exact replay")
     parser.add_argument("--save-dense", type=Path,
                         help="Save the untimed selection vectors for a later interpolation comparison")
     args = parser.parse_intermixed_args(argv)
@@ -592,6 +611,8 @@ def main(argv=None):
         parser.error("Use a single independent process")
     items, references, factor = load_bank(args.points)
     first, layout = items[0]
+    if args.fourier_brackets and (not measure or layout.real):
+        parser.error("--fourier-brackets requires a Roman Fourier measurement")
     identity = ccl_identity()
     common = common_receipt(first, layout, references, identity)
     report = dict(common, stage=args.stage, complete=True)
@@ -614,8 +635,22 @@ def main(argv=None):
         report.update(timing_hardware(identity), setting=candidate.name,
                       ccl_settings=candidate_options(candidate, first, layout),
                       selection_sha256=hashlib.sha256(selected_bytes).hexdigest())
-        rows = run_series(items, references, factor, candidate, measure=True)
+        rows = run_series(items, references, factor, candidate, measure=True,
+                          fourier_brackets=args.fourier_brackets)
         report.update(rows=rows, passed=passed_series(rows), complete=len(rows) == COUNT)
+        if args.fourier_brackets:
+            from .multipole_table import fourier_fkem_modes
+
+            cap = first["meta"]["likelihood"]["lmax_nonlimber"]
+            centers = layout.grid[layout.grid < cap - 1]
+            report["fourier_shear"] = dict(centers=centers.tolist(),
+                integers=fourier_fkem_modes(centers).tolist(), cap=cap)
+            report["implementation"].update(run.implementation_identity("multipole_table.py"))
+            if report["passed"]:
+                try:
+                    verify_fourier(rows, json.loads(selected_bytes)["attempts"][-1]["rows"])
+                except ValueError as exc:
+                    report.update(passed=False, reason=str(exc))
         if report["passed"]:
             times = [row["seconds"] for row in rows[WARMUPS:]]
             report.update(mean_seconds=statistics.mean(times), median_seconds=statistics.median(times),

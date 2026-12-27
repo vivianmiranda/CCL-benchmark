@@ -6,6 +6,20 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 
+def fourier_fkem_modes(centers):
+    """Only the integer endpoints of each linear interpolation have weight."""
+    centers = np.asarray(centers, dtype=float)
+    if (centers.ndim != 1 or centers.size == 0 or not np.isfinite(centers).all()
+            or centers.min() < 2.):
+        raise ValueError("Expected finite Fourier shear multipoles >= 2")
+    ell = np.unique(np.r_[np.floor(centers), np.ceil(centers)])
+    # CCL enters FKEM only if its first requested ell is below the switch.
+    # For a single integer center, include an adjacent mode for that check.
+    if len(ell) == 1:
+        return np.array([2., 3.]) if ell[0] == 2 else np.array([ell[0] - 1, ell[0]])
+    return ell
+
+
 def grid(lmax, cap, nodes):
     """Keep every low multipole and both endpoints of the high-ell interval."""
     if (not all(isinstance(x, Integral) for x in (lmax, cap, nodes))

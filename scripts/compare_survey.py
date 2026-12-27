@@ -5,9 +5,13 @@ Prepare the inputs from the benchmark root in the activated CoCoA environment:
 
     python -m cclbench.project_export --cocoa "$ROOTDIR" --project lsst_y1 --output runs/lsst-bank
 
-Then use the benchmark's CCL PR #1296 interpreter on eight physical Linux cores:
+Time the production getter in that same CoCoA shell:
 
-    python scripts/compare_survey.py runs/lsst-bank runs/lsst-result --cpus 0-7
+    OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0-7 python -m cclbench.project_cocoa --cocoa "$ROOTDIR" --output runs/lsst-native.json runs/lsst-bank/*-TATT-CAMB-??.npz
+
+Then use the benchmark's CCL PR #1296 interpreter on the same physical cores:
+
+    python scripts/compare_survey.py runs/lsst-bank runs/lsst-result --cpus 0-7 --cocoa-record runs/lsst-native.json
 
 Each grid receives a new process, two warmups and ten timed cosmologies.
 The scripts check affinity, OpenMP, BLAS and the 0.2 accuracy threshold.
@@ -29,6 +33,8 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("bank", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--cocoa-record", type=Path,
+                        help="Verified project_cocoa JSON for the paired CAMB comparison")
     parser.add_argument("--cpus", required=True, help="taskset list of eight physical cores")
     args = parser.parse_args()
     output = args.output.resolve()
@@ -56,7 +62,12 @@ def main():
     invoke("-m", "cclbench.project_timing", "measure", "--output", dense,
            "--selection", selected, *points)
     render = ["scripts/render_performance_table.py", "--ccl", dense]
-    if json.loads(dense.read_bytes())["case"] != "roman_fourier":
+    if json.loads(dense.read_bytes())["case"] == "roman_fourier":
+        brackets = output / "measure-brackets.json"
+        invoke("-m", "cclbench.project_timing", "measure", "--fourier-brackets",
+               "--output", brackets, "--selection", selected, *points)
+        render.extend(["--fourier-brackets", brackets])
+    else:
         study = ["-m", "cclbench.project_interpolation"]
         vectors = output / "vectors" / json.loads(selected.read_bytes())["setting"]
         inputs = ["--selection", selected, "--directory", vectors, *points]
@@ -64,6 +75,8 @@ def main():
         for nodes in (64, 128, 256):
             invoke(*study, "measure", "--nodes", str(nodes), *inputs, allow_reject=True)
             render.append(vectors / f"measure-{nodes}.json")
+    if args.cocoa_record:
+        render.extend(["--cocoa", args.cocoa_record.resolve()])
     invoke(*render)
 
 

@@ -46,6 +46,15 @@ def ccl_seconds(record, case):
         require(re.fullmatch("[0-9a-f]{64}", record[key]), f"Invalid {key}")
     if "interpolation" in record:
         require(resolution_result(record) is not None, "Unqualified interpolation")
+    if "fourier_shear" in record:
+        details = record["fourier_shear"]
+        centers = details["centers"]
+        endpoints = {v for x in centers for v in (math.floor(x), math.ceil(x))}
+        require(case == "roman_fourier" and len(centers) > 0
+                and all(2 <= x < details["cap"] - 1 for x in centers)
+                and sorted(endpoints) == details["integers"]
+                and all(row["prediction_sha256"] == row["dense_prediction_sha256"]
+                        for row in record["rows"]), "Invalid Fourier endpoints or altered result")
     rows = record["rows"]
     require(len(rows) == 12 and len({r["cosmology"] for r in rows}) == 12,
             "Need twelve distinct input cosmologies")
@@ -122,6 +131,78 @@ def fastest_grid(records):
     return min(passing, key=lambda r: r["mean_seconds"], default=None)
 
 
+def same_fourier(dense, trial):
+    """An endpoint-only timing is eligible only for the identical predictions."""
+    case = "roman_fourier"
+    for record in (dense, trial):
+        ccl_seconds(record, case)
+    require("fourier_shear" not in dense and "fourier_shear" in trial,
+            "Supply a dense control and one band-center replay")
+    for key in ("case", "reference_identity", "references", "mask_sha256", "precision_sha256",
+                "controls_sha256", "setting", "ccl_settings", "binary_sha256",
+                "machine", "logical_cpus", "versions"):
+        require(dense[key] == trial[key], f"Fourier control differs in {key}")
+    for first, second in zip(dense["rows"], trial["rows"]):
+        require(first["point_sha256"] == second["point_sha256"]
+                and first["prediction_sha256"] == second["prediction_sha256"]
+                == second["dense_prediction_sha256"], "Fourier control prediction changed")
+    return trial if trial["mean_seconds"] < dense["mean_seconds"] else dense
+
+
+def paired_seconds(native, ccl):
+    """Use CoCoA timings only when every timed vector matches CCL's reference."""
+    case = ccl["case"]
+    ccl_seconds(ccl, case)
+    require(native["stage"] == "cocoa_measure" and native["passed"] is True
+            and native["complete"] is True and native["camb_calculation_timed"] is False
+            and ccl["camb_calculation_timed"] is False, "Expected two CAMB-excluded clocks")
+    for key in ("case", "model", "provider", "warmups", "timed", "threads", "blas_threads",
+                "machine", "logical_cpus", "reference_identity", "references",
+                "mask_sha256", "precision_sha256"):
+        require(native[key] == ccl[key], f"Cannot pair different {key}")
+    rows = native["rows"]
+    require(len(rows) == len(ccl["references"]) == 12, "Missing CoCoA predictions")
+    for i, (row, reference, peer) in enumerate(zip(rows, ccl["references"], ccl["rows"])):
+        require(row["index"] == reference["index"] == i and row["phase"] == reference["phase"]
+                == peer["phase"] and positive(row["seconds"])
+                and all(peer.get(k) == value for k, value in reference.items())
+                and row["prediction_sha256"] == reference["reference_sha256"],
+                f"Control vector or input mismatch at point {i}")
+    seconds = mean(row["seconds"] for row in rows[2:])
+    require(math.isclose(seconds, native["mean_seconds"], rel_tol=1e-10),
+            "CoCoA mean disagrees with its individual timings")
+    return seconds
+
+
+def render_pairs(baseline, native, ccl):
+    labels = {r["case"]: r["survey"] for r in baseline if r["kind"] == "2PCF"}
+    require(native and set(native) <= set(ccl), "Missing qualifying CCL partner")
+    text = ["## Matched 3×2pt data vectors with TATT", "",
+            "Intel Xeon 6527P, Ubuntu 24.04.5 LTS, eight physical cores, one BLAS thread.",
+            "Both calculations use the same twelve CAMB inputs. Each mean excludes the",
+            "first two predictions, CAMB, file I/O and scoring. The accuracy check includes",
+            "all twelve predictions. CoCoA times the production data-vector call. CCL",
+            "includes calculator setup, TATT, projection and any interpolation.", "",
+            "| Survey | CCL sampling | CoCoA (s) | CCL (s) | CCL / CoCoA | Max Δχ² |",
+            "|---|---|---:|---:|---:|---:|"]
+    for case in CASES:
+        if case not in native:
+            continue
+        peer = ccl[case]
+        cocoa = paired_seconds(native[case], peer)
+        other = ccl_seconds(peer, case)
+        if "interpolation" in peer:
+            sampling = f'{peer["interpolation"]["nodes"]} high-ℓ nodes'
+        elif "fourier_shear" in peer:
+            sampling = "Band centers, FKEM endpoints"
+        else:
+            sampling = "Full FKEM prefix" if case == "roman_fourier" else "All integer ℓ"
+        label = labels[case] + (" (optical)" if case == "desy1xplanck_optical" else "")
+        text.append(f'| {label} | {sampling} | {cocoa:.3f} | {other:.3f} | '
+                    f'{other / cocoa:.1f}× | {peer["max_delta_chi2"]:.5f} |')
+    return "\n".join(text) + "\n"
+
+
 def tjpcov_seconds(record):
     """The only matching Fourier geometry here is Roman 3x2pt."""
     require(record["project"] == "roman_fourier" and record["spectra"] == 99
@@ -180,6 +261,10 @@ def render(baseline, ccl, tjpcov):
         text += ["[CCL](https://github.com/vivianmiranda/CCL-benchmark) uses shared CAMB",
                  "tables in a separate paired test. Every point must agree with the",
                  "matching CoCoA prediction to Δχ² < 0.2, including both warmups.", ""]
+    if "fourier_shear" in ccl.get("roman_fourier", {}):
+        text += ["Roman Fourier evaluates the FKEM shear correction at the integer",
+                 "neighbors of each low band center. Every masked prediction matches",
+                 "the dense calculation bit for bit.", ""]
     grids = [(k, v["interpolation"]["nodes"]) for k, v in ccl.items() if "interpolation" in v]
     if grids:
         labels = {row["case"]: row["survey"] for row in baseline if row["kind"] == "2PCF"}
@@ -202,6 +287,10 @@ def main():
                         help="Passing project measurement JSON files")
     parser.add_argument("--scan", type=Path, nargs=3, action="append", default=[],
                         help="Three high-ell measurement JSONs for one survey. Repeat per survey.")
+    parser.add_argument("--fourier-brackets", type=Path,
+                        help="Roman Fourier endpoint measurement, paired with its dense --ccl control")
+    parser.add_argument("--cocoa", type=Path, nargs="+",
+                        help="Also show CoCoA versus CCL for identical CAMB project inputs")
     parser.add_argument("--tjpcov", type=Path, help="Validated Roman Fourier summary JSON")
     args = parser.parse_args()
     with (DATA / "cocoa.csv").open(encoding="utf-8", newline="") as f:
@@ -210,9 +299,14 @@ def main():
     ccl = {}
     for path in files:
         result = json.loads(path.read_text(encoding="utf-8"))
+        require("fourier_shear" not in result, "Use --fourier-brackets with a dense control")
         require("interpolation" not in result, "Use --scan for interpolation measurements")
         require(result["case"] not in ccl, "Repeated CCL comparison")
         ccl[result["case"]] = result
+    if args.fourier_brackets:
+        trial = json.loads(args.fourier_brackets.read_bytes())
+        require("roman_fourier" in ccl, "Supply Roman Fourier's dense timing too")
+        ccl["roman_fourier"] = same_fourier(ccl["roman_fourier"], trial)
     scanned = set()
     for scan in args.scan:
         records = [json.loads(path.read_bytes()) for path in scan]
@@ -232,7 +326,15 @@ def main():
     estimate = None
     if args.tjpcov or tj.is_file():
         estimate = json.loads(tj.read_text(encoding="utf-8"))
-    print(render(baseline, ccl, estimate), end="")
+    text = render(baseline, ccl, estimate)
+    if args.cocoa:
+        native = {}
+        for path in args.cocoa:
+            record = json.loads(path.read_bytes())
+            require(record["case"] not in native, "Repeated CoCoA timing")
+            native[record["case"]] = record
+        text += "\n" + render_pairs(baseline, native, ccl)
+    print(text, end="")
 
 
 if __name__ == "__main__":
