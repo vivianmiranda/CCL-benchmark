@@ -5,7 +5,9 @@ The two CoCoA columns are recorded Xeon measurements. Their displayed
 values are rounded, so the original speedup is stored alongside them.
 Real-space CCL timings require the full high-ell spline scan. Dense
 calculations supply accuracy controls only. Roman Fourier uses exact
-band-center samples. Missing evidence leaves an empty Markdown cell.
+band-center samples. With no input flags, replay the bundled measurements.
+Explicit input flags select a separate comparison. The release table leaves
+unmatched cells blank and the paired table omits unmatched surveys.
 """
 import argparse
 import csv
@@ -261,7 +263,15 @@ def sample_size(record):
     counts = {component["measured_blocks"] for component in record["components"].values()}
     require(len(counts) == 1 and 0 < min(counts) <= record["full_blocks"],
             "Expected equal sample sizes across all three components")
-    return f'{counts.pop():,} of {record["full_blocks"]:,}'
+    return counts.pop()
+
+
+def display_seconds(value):
+    """Keep milliseconds for short calls and tenths of a second for longer ones."""
+    if value == "":
+        return "—"
+    seconds = float(value)
+    return f"{seconds:.3f}" if seconds < 1 else f"{seconds:.1f}"
 
 
 def render(baseline, ccl, tjpcov):
@@ -271,7 +281,7 @@ def render(baseline, ccl, tjpcov):
         "**Intel Xeon 6527P** · 1 socket · 24 physical cores · 48 hardware threads · Ubuntu 24.04.5 LTS", "",
         "Each CoCoA time is the mean of ten evaluations after two warmups, with",
         "eight OpenMP threads on eight physical cores and one BLAS thread.",
-        "Speedup is the v5.11 time divided by the v6.0 candidate time.", "",
+        "Speedup is the ratio of v5.11 to v6.0 runtime, calculated before rounding.", "",
         "| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov |",
         "|---|---|---|---|---:|---:|---:|---:|",
     ]
@@ -282,15 +292,15 @@ def render(baseline, ccl, tjpcov):
         kind, key = r["kind"], r["case"]
         entry = ""
         if kind == "2PCF" and key in ccl:
-            entry = f"{ccl_seconds(ccl[key], key):.3f} s"
+            entry = f"{display_seconds(ccl_seconds(ccl[key], key))} s"
         if kind == "Covariance" and key == "roman_fourier" and tjpcov is not None:
             seconds = tjpcov_seconds(tjpcov)
             value, unit = (seconds / 3600, "h") if seconds >= 3600 else (seconds, "s")
             rounded = round(value, 1 - int(math.floor(math.log10(value))))
             entry = f"≈{rounded:g} {unit}"
-        ratio = f"**{r['speedup']}×**" if r["speedup"] else "—"
+        ratio = f"**{float(r['speedup']):.1f}×**" if r["speedup"] else "—"
         cells = [kind, r["survey"], r["observable"], r["model_or_size"],
-                 r["v511_s"] or "—", r["v60_s"], ratio, entry]
+                 display_seconds(r["v511_s"]), display_seconds(r["v60_s"]), ratio, entry]
         text.append("| " + " | ".join(cells) + " |")
     text += ["", "Both CoCoA 2PCF columns use TATT with EMUL2 inputs. Times exclude CAMB",
              "and EMUL2 calculations. DES 3PCF includes BiHalofit. The speedups compare",
@@ -299,9 +309,10 @@ def render(baseline, ccl, tjpcov):
              "covers optical probes only. DES Cluster 4×2pt + N selects rows from",
              "the full 6×2pt + N covariance.", ""]
     if ccl:
-        text += ["[CCL](https://github.com/vivianmiranda/CCL-benchmark) uses shared CAMB",
-                 "tables in a separate paired test. Every point must agree with the",
-                 "matching CoCoA prediction to Δχ² < 0.2, including both warmups.", ""]
+        text += ["The [CCL timings](https://github.com/vivianmiranda/CCL-benchmark#five-surveys)",
+                 "come from a separate comparison with identical CAMB inputs for both codes.",
+                 "Use those paired times for CCL / CoCoA ratios. The accuracy check requires",
+                 "Δχ² < 0.2 for all twelve predictions per survey, including both warmups.", ""]
     if "fourier_shear" in ccl.get("roman_fourier", {}):
         text += ["Roman Fourier evaluates the FKEM shear correction at the integer",
                  "neighbors of each low band center. Every masked prediction matches",
@@ -316,10 +327,12 @@ def render(baseline, ccl, tjpcov):
                  "Dense times serve only as controls.",
                  "Selected grids include " + ", ".join(f"{labels[k]} ({n})" for k, n in grids) + ".", ""]
     if tjpcov is not None:
-        text += ["The [TJPCov](https://github.com/vivianmiranda/tjcovbenchmark) estimate",
-                 f"for Roman Fourier uses {sample_size(tjpcov)} blocks for each of the Gaussian,",
-                 "SSC and cNG terms. It includes setup and the first block on one worker.",
-                 "The codes differ in projection, band weighting and halo models.", ""]
+        text += ["The Roman Fourier TJPCov time is an",
+                 "[estimate](https://github.com/vivianmiranda/tjcovbenchmark#roman-fourier)",
+                 f"for one process with eight OpenMP threads. It scales up {sample_size(tjpcov)} timed blocks",
+                 f"out of {tjpcov['full_blocks']:,} for each of the Gaussian, SSC and cNG terms, and includes",
+                 "TJPCov's setup and first block. The codes differ in projection, band",
+                 "weighting and halo models, so the two times are not a speed ratio.", ""]
     text += ["An empty comparison cell means no qualifying result is available."]
     return "\n".join(text) + "\n"
 
@@ -344,7 +357,7 @@ def export_table(prefix, text, tjpcov):
         "DES Cluster 4×2pt + N selects rows from the full 6×2pt + N matrix. Ratios compare the two CoCoA release workflows.",
     ]
     if tjpcov is not None:
-        notes.append(f"TJPCov is a one-worker estimate from {sample_size(tjpcov)} blocks per component. Projection, band weights and halo models differ.")
+        notes.append(f"TJPCov uses one process and eight threads. Estimate from {sample_size(tjpcov)} of {tjpcov['full_blocks']:,} blocks per term. The models differ.")
     if any(row[-1] for row in rows if row[0] == "2PCF"):
         notes.append("CCL uses matched CAMB inputs and high-ℓ splines in real space. Each prediction must pass Δχ² < 0.2.")
     notes.append("Blank cells indicate that no qualifying comparison is available.")
@@ -415,8 +428,21 @@ def main():
                         help="Also show CoCoA versus CCL for identical CAMB project inputs")
     parser.add_argument("--tjpcov", type=Path, help="Validated Roman Fourier summary JSON")
     parser.add_argument("--export", type=Path, metavar="PREFIX",
-                        help="Write the same table as Markdown, CSV, white PNG and PDF using Matplotlib")
+                        help="Save the full Markdown and the release table as CSV, white PNG and PDF")
     args = parser.parse_args()
+
+    # Run the saved measurements through the same checks as a fresh run.
+    # A supplied scan or control must never inherit another survey's timings.
+    if (args.ccl is None and not args.scan and args.fourier_brackets is None
+            and args.cocoa is None and args.tjpcov is None):
+        saved = DATA / "xeon_6527p"
+        args.ccl = [saved / "roman_fourier" / "measure.json"]
+        args.fourier_brackets = saved / "roman_fourier" / "measure-brackets.json"
+        args.scan = [[saved / case / f"measure-{n}.json" for n in (64, 128, 256)]
+                     for case in CASES if case != "roman_fourier"]
+        args.cocoa = [saved / case / "cocoa.json" for case in CASES]
+        args.tjpcov = DATA / "tjpcov-roman_fourier.json"
+
     with (DATA / "cocoa.csv").open(encoding="utf-8", newline="") as f:
         baseline = list(csv.DictReader(f))
     files = sorted(DATA.glob("ccl-*.json")) if args.ccl is None else args.ccl

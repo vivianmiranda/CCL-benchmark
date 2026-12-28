@@ -1,7 +1,11 @@
 """Regression tests of the public table. Synthetic values never enter a README."""
-import csv
+from contextlib import redirect_stdout
 from copy import deepcopy
+import csv
+import io
+import sys
 import unittest
+from unittest.mock import patch
 
 from scripts import render_performance_table as table
 
@@ -63,11 +67,36 @@ class ProjectRows(unittest.TestCase):
         self.assertTrue(all(len(row) == 8 for row in cells))
         # An accurate dense prediction is a control. It cannot fill a timing cell.
         self.assertEqual(cells[0][-1], "")
-        self.assertNotIn("6.500", text)
+        self.assertNotIn("6.5 s", text)
         self.assertEqual(cells[10][:2], ["Covariance", "Roman Fourier"])
         self.assertEqual(cells[10][-1], "≈330 s")
         self.assertEqual(sum(bool(row[-1]) for row in cells), 1)
         self.assertNotIn("![", text)
+
+    def test_saved_comparison_and_explicit_inputs_stay_separate(self):
+        def run(*args):
+            output = io.StringIO()
+            with patch.object(sys, "argv", ["render_performance_table.py", *args]):
+                with redirect_stdout(output):
+                    table.main()
+            return output.getvalue()
+
+        release, paired = run().split("## Matched 3×2pt data vectors with TATT")
+        rows = [[s.strip() for s in line.split("|")[1:-1]]
+                for line in release.splitlines() if line.startswith("| ")][1:]
+        self.assertEqual(len(rows), 15)
+        self.assertEqual([r[-1] for r in rows[:5]],
+                         ["15.4 s", "27.8 s", "4.3 s", "6.4 s", "6.0 s"])
+        self.assertEqual(rows[9][4:7], ["51.0", "6.7", "**7.6×**"])
+        self.assertEqual(rows[10][6:], ["**4.8×**", "≈48 h"])
+        self.assertEqual(sum(bool(r[-1]) for r in rows), 6)
+        self.assertIn("| LSST Y1 | 64 high-ℓ nodes | 0.039 | 15.392 |", paired)
+        self.assertEqual(sum(line.startswith("| ") for line in paired.splitlines()), 6)
+
+        # A new, incomplete measurement must not silently pick up the saved CCL clocks.
+        explicit = run("--ccl")
+        self.assertNotIn("## Matched", explicit)
+        self.assertNotIn("15.4 s", explicit)
 
     def test_roman_fourier_sample_estimate_uses_hours(self):
         with (table.DATA / "cocoa.csv").open(encoding="utf-8") as src:
@@ -85,7 +114,9 @@ class ProjectRows(unittest.TestCase):
         self.assertEqual(len(covariance), 1)
         self.assertEqual(covariance[0][-1], "≈48 h")
         self.assertEqual(sum(bool(row[-1]) for row in rows), 1)
-        self.assertIn("**4.77×**", covariance[0])
+        self.assertEqual(covariance[0][4:7], ["15.8", "3.3", "**4.8×**"])
+        self.assertIn("one process with eight OpenMP threads", text)
+        self.assertIn("tjcovbenchmark#roman-fourier", text)
         self.assertIn("| CCL / TJPCov |", text)
         self.assertNotIn("CCL / TJPCov (s)", text)
         self.assertIn("34", text)

@@ -1,0 +1,270 @@
+{
+  "blas_libraries": [
+    {
+      "name": "openblas",
+      "version": "0.3.23.dev"
+    },
+    {
+      "name": "openblas",
+      "version": "0.3.21.dev"
+    },
+    {
+      "name": "openblas",
+      "version": "0.3.29"
+    }
+  ],
+  "blas_threads": 1,
+  "camb_calculation_timed": false,
+  "case": "lsst_y1",
+  "complete": true,
+  "implementation": {
+    "project_cocoa.py": "6f604c981914db2581ee988a9b3de5983e942b32d7bffb0c29edc237117e6c0f",
+    "project_export.py": "bde83a0a178202c328214a4040489cf8dab18eb1900631879aaf526e89786b5b",
+    "project_timing.py": "ace8fa02d45b75d99f5611a09c45a4797986feaf42f989eac092d80d878ebc72"
+  },
+  "logical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "machine": {
+    "architecture": "x86_64",
+    "cpu_models": [
+      "Intel(R) Xeon(R) 6527P"
+    ],
+    "kernel": "6.8.0-139-generic",
+    "os": "Ubuntu 24.04.5 LTS"
+  },
+  "mask_sha256": "cc95d488fe834bcfb0df1e0fa8e0c4e65f0fef603a9cf689c938d3dfe4417158",
+  "mean_seconds": 0.039238186000147834,
+  "median_seconds": 0.038951839989749715,
+  "model": "TATT",
+  "passed": true,
+  "precision_sha256": "8c5549d72e31139321d2e256cf9cc66ab398f37e2e0cd69be3ef5dc846d8f36e",
+  "provider": "CAMB",
+  "reference_identity": {
+    "camb_binary_sha256": "d24c0dcd61e096625741787b65e6e88b57a900815c8170023fa4cfe869804718",
+    "camb_revision": "6c978c716e163157c95191ee1c089e8b36c8adb9",
+    "camb_version": "1.6.7",
+    "cobaya_version": "3.6.2",
+    "covariance_sha256": "49469cec16a97b8860b59d95e2736207ad659d27c79c2a755d53276936fb0e2e",
+    "dataset_sha256": "f8d441a1251b962a201758f49958fd741f0fda329493120eb066ad75a951edca",
+    "defaults_sha256": "2c4ecf58ef34a1223e81e461b8caceefc3477506fee7ea69158f264da006814b",
+    "evaluation_sha256": "e071e68aa523354311c581473112f59229274a32908ae537be3f052e2a474150",
+    "exporter_sha256": "2cd63b6cafd724d778322d03e26832bddbef3cb57b0941ff9baf830ed9e31e15",
+    "interface_sha256": "d985f09f4544bf1d9eccc3f7f1d3354f6df046362ae1dd211f3c11c035542805",
+    "lens_nz_sha256": "dcdd1b15476287ffdd7091d605a684ac2c7807728ad2147155b2632f1280b256",
+    "likelihood_source_sha256": "2c739c4e3c5434f6ae29717c3008378e1020b5b520f747b555b3bf6caf2bf5de",
+    "mask_sha256": "9d28394a2ae9174c53227e5ac1da74c22bdada7344db252efe12684ec93ff481",
+    "mcmc_sha256": "282a0a8f6aaee9e445d0bbf3cc4e324fcd2bfcfd02d1e7a0a8fd7ed4a9f9a84a",
+    "observed_vector_sha256": "e44ded7fdb80bd532fe96dcbb6026dbf18ab86e011557ca5e114ceeb91145166",
+    "source_nz_sha256": "de0bd0ee395ade11ca08af7fbee3b414528ff4c628fda8c56a1da76befe995f8",
+    "tatt_fixture_sha256": "cce52749a4ee3df1d4ce91e66ab0a263a8700ec0c8dfdff52958b084abfd0d5c"
+  },
+  "references": [
+    {
+      "cosmology": "f2dee4e726734d337861e2da81e08e12d4b9019183486493573400d5015f44eb",
+      "index": 0,
+      "linear_sha256": "c2937364254f8a52f0d2fb1abfaad0cec807737419ea602238c3d4f2130060ce",
+      "phase": "warmup",
+      "point_sha256": "9f9e57d26788b12f4b79a88e0b891a3e598a0b72f02efc5efb94c67c401b6f2e",
+      "reference_sha256": "4d7397fb3a268de301e571ad929c1e1422d2134953d910dd33b82705f98d45cb"
+    },
+    {
+      "cosmology": "7a4d67597efc19b6f310e087b95dfb5870197bea443acb7b97e0a785cf04b8bc",
+      "index": 1,
+      "linear_sha256": "bfee271a9b633e3d2f5ba6b82d7476c0668952cc837a79d7f8acc86a3eb0403f",
+      "phase": "warmup",
+      "point_sha256": "11ef8a9562f455c2b59b9904de7254e1111b525b21fb9130610ab3a8bec0dcc9",
+      "reference_sha256": "f0e1e9e5e01c6b087ea18e20852cac28b822a863cbdea935870493d9ce1e1dcf"
+    },
+    {
+      "cosmology": "894eec12ff5c629f4dfc42f83b2c2c79ec3cc3d852d55dab0a5c5e44264d29c3",
+      "index": 2,
+      "linear_sha256": "7692d1ab82a1c3344c1e9e27d2bef9d64daafe8257ff1a2fa02f12e960513e60",
+      "phase": "timed",
+      "point_sha256": "6590cf995ebd7ce1b25bc7cffdab54dd7db3d7d261b00634000a34ed110d43a9",
+      "reference_sha256": "29aae5e3ff302ca66e49369c98c2753add74c075b19547fdd7d2c8f706a609e8"
+    },
+    {
+      "cosmology": "c7ceaa473d76b75606417590c354ec37a1a0de425c1c8f0395bcf1e4fee216cd",
+      "index": 3,
+      "linear_sha256": "a97aff2a20b874e12bbabcd5cb9af225c3428263430591a1fbd99d495ca85eec",
+      "phase": "timed",
+      "point_sha256": "d05d90acf622439c3c29d5f9d0f24971a987539ffe717be933988dcd2177c6e9",
+      "reference_sha256": "27b33fa6740af1d66d5422e6eaffc17b57d4bc3c02989188383aaeddc5937aad"
+    },
+    {
+      "cosmology": "e701fad542abd35612016655b78a70f9b25d6bfd9b4e5fb55d2b7a193a417958",
+      "index": 4,
+      "linear_sha256": "940e18e83c4f9963cb0944a56a671976f66f3dddbd9bece0be89c95565461fc6",
+      "phase": "timed",
+      "point_sha256": "4a2b24190bea7dad3da65dd2a5c4d9898128732e61204c8ad6ad01d5e2b918ca",
+      "reference_sha256": "b52950788c7f08fec7aab4da81cebd025639efabd3ac50ca1740f6bb978cd9b7"
+    },
+    {
+      "cosmology": "b93e203f22b989125e4c2ba06d76f0e517beb1b62b2208a71c17152db58f7a42",
+      "index": 5,
+      "linear_sha256": "beab81fcb589b370c8b343cc55aa824cb97e3e990d586ec223eaf45b5c80f4b8",
+      "phase": "timed",
+      "point_sha256": "948e2be25bc091fc67ef793ccd6837154dc000be3b42f68dd792c58d4280adb4",
+      "reference_sha256": "37f90bba9cc0e96514610969a532fef32898ab9d1d2e380b55706239d6693f37"
+    },
+    {
+      "cosmology": "6420a66ca1ee161c4af1047440040aca191d8f16a7fc3add11cee539b453a11c",
+      "index": 6,
+      "linear_sha256": "25e390c5940928975d05c7b281861959941ccf0d0c3c7c3db571be6bed43cb41",
+      "phase": "timed",
+      "point_sha256": "7f2755dbe09c7015828083297913710fbc2391eaabc34b4fec0b92ee97a3d244",
+      "reference_sha256": "acb62e51e34e1881b2c6dc1e2121432c4f24cbc00bc488299558f3468be45f99"
+    },
+    {
+      "cosmology": "7950bd6e116355b5ea85f21f75f82a8dedc9750cb86528d73c769841e10bd62c",
+      "index": 7,
+      "linear_sha256": "913954f97ed456a81c812c1b9b0ef874d145b8a6f28e16fd662d6a5352ea03fa",
+      "phase": "timed",
+      "point_sha256": "5003cf3323180fd81ad747d9fc1891ad49dbf25496a925dc4750152290524682",
+      "reference_sha256": "1250162d0ba72e2491e2491edebaa5d22b7a393bbfa08004b3b9657b9e1b65cf"
+    },
+    {
+      "cosmology": "29cf6501c96cfc4d07d9587c670e30f24e3e4704c3e8100cd610902394bda1df",
+      "index": 8,
+      "linear_sha256": "213f97eb563f2793cfad6e902b50952fcbcbcc09533b0f384ef748bb771f4408",
+      "phase": "timed",
+      "point_sha256": "8b1a5ba6096a721300e9c7a914adbbc5d961c649bb6af8eaf212156cbc2df73e",
+      "reference_sha256": "0aabc1b6685d6ddc390e30bb837f63fe22fc1cfeb24514d536a288e9625ded6a"
+    },
+    {
+      "cosmology": "c0f9bd04312b18a993a7f00b243441cea5d04a0f3b381c20d17867b7e6b8eff6",
+      "index": 9,
+      "linear_sha256": "54d766cb351b2a12df3ba3017da489b6ca2b0e9f686656be3bb5b4c231c105df",
+      "phase": "timed",
+      "point_sha256": "85c48d2b5b093ce38fe2109e52bfe42f69d777c7147e56ec4d867074ee49abf2",
+      "reference_sha256": "33868c2615116694160fa63ba98d67a926932c1c964c89ef0daa54aa9c047015"
+    },
+    {
+      "cosmology": "6e6f667643a45dd589dadc0c31e01e7ea6f32aff7b5130e64a73a99c5f6c1290",
+      "index": 10,
+      "linear_sha256": "034e3427d8f035391e40c3cca2c0f4192fe492f1f85c08e4769cd2c2de85e381",
+      "phase": "timed",
+      "point_sha256": "59581418e893ecd040c0579baefd5e8f72554b336db6a53001bdf97b16fe0096",
+      "reference_sha256": "15fd8f79c227b64f64a1e03bc389e9e56ef3032d2fdc623e18ee5cab02c2ef96"
+    },
+    {
+      "cosmology": "e0f2c58efa065e94569aef9e1d6a35e8e58cf0ba32193222700b9c5ca6cefaf9",
+      "index": 11,
+      "linear_sha256": "a3cfb5cb5cfacc275576877bb0079ac26a90946c757b9a368fca460d9c8eda91",
+      "phase": "timed",
+      "point_sha256": "873104ae55a1035ecbf5b637c9c8fbbdad0d5f487e0f0c45d1d652ebd2cd1694",
+      "reference_sha256": "a97a85fb49fe5e1b08adfcae1c58e085e5a23dce98639ea99c0eb9b4319a4fba"
+    }
+  ],
+  "rows": [
+    {
+      "index": 0,
+      "matches": true,
+      "phase": "warmup",
+      "prediction_sha256": "4d7397fb3a268de301e571ad929c1e1422d2134953d910dd33b82705f98d45cb",
+      "reference_sha256": "4d7397fb3a268de301e571ad929c1e1422d2134953d910dd33b82705f98d45cb",
+      "seconds": 0.11854910297552124
+    },
+    {
+      "index": 1,
+      "matches": true,
+      "phase": "warmup",
+      "prediction_sha256": "f0e1e9e5e01c6b087ea18e20852cac28b822a863cbdea935870493d9ce1e1dcf",
+      "reference_sha256": "f0e1e9e5e01c6b087ea18e20852cac28b822a863cbdea935870493d9ce1e1dcf",
+      "seconds": 0.040323608001926914
+    },
+    {
+      "index": 2,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "29aae5e3ff302ca66e49369c98c2753add74c075b19547fdd7d2c8f706a609e8",
+      "reference_sha256": "29aae5e3ff302ca66e49369c98c2753add74c075b19547fdd7d2c8f706a609e8",
+      "seconds": 0.04235759802395478
+    },
+    {
+      "index": 3,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "27b33fa6740af1d66d5422e6eaffc17b57d4bc3c02989188383aaeddc5937aad",
+      "reference_sha256": "27b33fa6740af1d66d5422e6eaffc17b57d4bc3c02989188383aaeddc5937aad",
+      "seconds": 0.037967053009197116
+    },
+    {
+      "index": 4,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "b52950788c7f08fec7aab4da81cebd025639efabd3ac50ca1740f6bb978cd9b7",
+      "reference_sha256": "b52950788c7f08fec7aab4da81cebd025639efabd3ac50ca1740f6bb978cd9b7",
+      "seconds": 0.03952282198588364
+    },
+    {
+      "index": 5,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "37f90bba9cc0e96514610969a532fef32898ab9d1d2e380b55706239d6693f37",
+      "reference_sha256": "37f90bba9cc0e96514610969a532fef32898ab9d1d2e380b55706239d6693f37",
+      "seconds": 0.03861441698973067
+    },
+    {
+      "index": 6,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "acb62e51e34e1881b2c6dc1e2121432c4f24cbc00bc488299558f3468be45f99",
+      "reference_sha256": "acb62e51e34e1881b2c6dc1e2121432c4f24cbc00bc488299558f3468be45f99",
+      "seconds": 0.03862731999834068
+    },
+    {
+      "index": 7,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "1250162d0ba72e2491e2491edebaa5d22b7a393bbfa08004b3b9657b9e1b65cf",
+      "reference_sha256": "1250162d0ba72e2491e2491edebaa5d22b7a393bbfa08004b3b9657b9e1b65cf",
+      "seconds": 0.039612786000361666
+    },
+    {
+      "index": 8,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "0aabc1b6685d6ddc390e30bb837f63fe22fc1cfeb24514d536a288e9625ded6a",
+      "reference_sha256": "0aabc1b6685d6ddc390e30bb837f63fe22fc1cfeb24514d536a288e9625ded6a",
+      "seconds": 0.03892162998090498
+    },
+    {
+      "index": 9,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "33868c2615116694160fa63ba98d67a926932c1c964c89ef0daa54aa9c047015",
+      "reference_sha256": "33868c2615116694160fa63ba98d67a926932c1c964c89ef0daa54aa9c047015",
+      "seconds": 0.03904756999691017
+    },
+    {
+      "index": 10,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "15fd8f79c227b64f64a1e03bc389e9e56ef3032d2fdc623e18ee5cab02c2ef96",
+      "reference_sha256": "15fd8f79c227b64f64a1e03bc389e9e56ef3032d2fdc623e18ee5cab02c2ef96",
+      "seconds": 0.03898204999859445
+    },
+    {
+      "index": 11,
+      "matches": true,
+      "phase": "timed",
+      "prediction_sha256": "a97a85fb49fe5e1b08adfcae1c58e085e5a23dce98639ea99c0eb9b4319a4fba",
+      "reference_sha256": "a97a85fb49fe5e1b08adfcae1c58e085e5a23dce98639ea99c0eb9b4319a4fba",
+      "seconds": 0.038728614017600194
+    }
+  ],
+  "schema_version": 1,
+  "stage": "cocoa_measure",
+  "threads": 8,
+  "timed": 10,
+  "warmups": 2
+}

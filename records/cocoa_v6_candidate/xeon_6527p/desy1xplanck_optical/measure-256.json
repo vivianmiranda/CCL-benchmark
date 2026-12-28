@@ -1,0 +1,391 @@
+{
+  "binary_sha256": "da686b2fed0932e4ddb11c029d67b55c326ba8fe579f269e2bd1365535a61202",
+  "blas_libraries": [
+    {
+      "name": "openblas",
+      "version": "0.3.23.dev"
+    },
+    {
+      "name": "openblas",
+      "version": "0.3.30"
+    },
+    {
+      "name": "openblas",
+      "version": "0.3.34"
+    }
+  ],
+  "blas_threads": 1,
+  "camb_calculation_timed": false,
+  "case": "desy1xplanck_optical",
+  "ccl_commit": "647ad4a401f646dec13cebcf32dd0b4d2164eb6b",
+  "ccl_module_sha256": "6f5b0900de9e7bacfffbd835a7f8c823efdd75413d095eeb72d89d14287b8dfc",
+  "ccl_settings": {
+    "correlation_method": "legendre",
+    "correlation_samples": 15000,
+    "dchi_integration": 5.0,
+    "dlogk_integration": 0.025,
+    "ell_max": 75000,
+    "fkem_Nchi": 1000,
+    "fkem_chi_min": null,
+    "high_ell_nodes": 256,
+    "integration_epsrel": 0.0001,
+    "kernel_samples": 256,
+    "limber_epsrel": 0.0001,
+    "limber_method": "qag_quad",
+    "limber_rule": 4,
+    "linear_reference": "lens_pivot",
+    "pt_nk_per_decade": 160,
+    "pt_z_samples": 301
+  },
+  "complete": true,
+  "controls_sha256": "4ec15c8073b533d591b6e2d32cd97ca90fd6fba0fe9682b7abaecc90cfd4f291",
+  "full_rows": 1809,
+  "implementation": {
+    "calculator": "34b85449e4f56bcf8654ff74413e8a3c03e4460a630a2dbf9f740839679d1dfb",
+    "ccl_side.py": "4d7e5ada511c3992cfeb5a0739c9ec55335aae6033e75f52e2c8414129649b8b",
+    "compare.py": "eb8a34d6759cdb8dd576fe36b4a9214b72ede3aa7e8fb32fb6f1d2c3faf93994",
+    "multipole_table.py": "e8c70de24f2ef1f57a3e20b14a4c1dc8a26f68023fa6b69f628cc9b16841f5dc",
+    "project_interpolation.py": "98316e400d558e8ad9d38323030a9dbb86102d60a8cf0855ea759ef34265dd72",
+    "project_timing.py": "c84e04fb2fce19f2ba8118aa10c430e7d803e17b9ae11cb84bb3e02baabaeaea",
+    "run.py": "325a2b32a0c10238b8f50ab0e6d95cbe25a3f554d9c340f2c77023758beb7ec8",
+    "settings.py": "49de9bd1051fd778381f2bfac262f067c2ad40394f2481d237517d54fe16d252"
+  },
+  "interpolation": {
+    "cap": 150,
+    "grid_sha256": "be6885119825b8cb7fa930a639bbf45c4436758d4e5ba95ed8702ed165026828",
+    "grid_size": 405,
+    "method": "signed cubic in ln(ell)",
+    "nodes": 256
+  },
+  "logical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "machine": {
+    "architecture": "x86_64",
+    "cpu_models": [
+      "Intel(R) Xeon(R) 6527P"
+    ],
+    "kernel": "6.8.0-139-generic",
+    "os": "Ubuntu 24.04.5 LTS"
+  },
+  "mask_sha256": "3416ca4d6bfda1e06705f7e7191bb611fb8423b78ecd47fdf748861cfcf0b6b5",
+  "max_delta_chi2": 0.024460278129553044,
+  "max_interpolation_delta_chi2": 0.0039134154707289774,
+  "mean_seconds": 7.176712844299618,
+  "median_seconds": 7.180000335996738,
+  "model": "TATT",
+  "passed": true,
+  "precision_sha256": "6922f57ad7a62444bd122d2328a0022fffbe112d47f0410984723f7833dcff1c",
+  "projection": "native CCL full-sky Legendre",
+  "provider": "CAMB",
+  "reference_identity": {
+    "camb_binary_sha256": "d24c0dcd61e096625741787b65e6e88b57a900815c8170023fa4cfe869804718",
+    "camb_revision": "6c978c716e163157c95191ee1c089e8b36c8adb9",
+    "camb_version": "1.6.7",
+    "cobaya_version": "3.6.2",
+    "covariance_sha256": "67fb19b6df5e2b5be76639cde49ee6f0548f96d57109532ce1ad0029c365b157",
+    "dataset_sha256": "5c3a9b8371c19f21ebfadd66058f388786fab1065613bd1fc043965261996b7a",
+    "defaults_sha256": "35eae89eaac695bb55cbe39d19ad163e3b281e956e646406326a0929684984db",
+    "evaluation_sha256": "2be55845d44037e1a8bd6860e1dfb7222a2920c8bea6ff09232b4234b6992ce8",
+    "exporter_sha256": "2cd63b6cafd724d778322d03e26832bddbef3cb57b0941ff9baf830ed9e31e15",
+    "interface_sha256": "959dec6ebb6cc7de79721fa89bfa5ef8b41eb5f8bd444b934c16f53a3021bb4d",
+    "lens_nz_sha256": "6981a3679c4f223c94d679146cbb4ec8987b11c3505f10ed5dc93ff78daeb862",
+    "likelihood_source_sha256": "bfef84262ca684b9a3c8e871cd0eecbf3d19e48000e7cfd928c0d5a2bee73134",
+    "mask_sha256": "fd9a3b27df82ca8f2dfce8f482596569e6fe13cb7109d38e05cce552a8836c16",
+    "mcmc_sha256": "90aac9cb121c91bed423384830429ccc5c7d0211cebeac1e121e84512452897a",
+    "observed_vector_sha256": "a325e53dce403a5583a5d94dd8b820db4d21e1c88657fc4eec89f5a7678432ae",
+    "source_nz_sha256": "c0dc83ea8dc125b2c8c6a9a852fda37fddff6c49ed41322119d7f7cb98880abb",
+    "tatt_fixture_sha256": "7243930ff1b4d3520519206f1b722a63a14601b0e07d201fc96a3ef4853fa5cc"
+  },
+  "reference_source": "project",
+  "references": [
+    {
+      "cosmology": "f2dee4e726734d337861e2da81e08e12d4b9019183486493573400d5015f44eb",
+      "index": 0,
+      "linear_sha256": "c2937364254f8a52f0d2fb1abfaad0cec807737419ea602238c3d4f2130060ce",
+      "phase": "warmup",
+      "point_sha256": "75c59020ae929804009b68333849af09fc2e18418d5623accd1de0ddda193a95",
+      "reference_sha256": "6805ae3f55e61f75a8e2a89e8d71e68ff68fbe0b575cf9a53444bee3368a2d55"
+    },
+    {
+      "cosmology": "7a4d67597efc19b6f310e087b95dfb5870197bea443acb7b97e0a785cf04b8bc",
+      "index": 1,
+      "linear_sha256": "bfee271a9b633e3d2f5ba6b82d7476c0668952cc837a79d7f8acc86a3eb0403f",
+      "phase": "warmup",
+      "point_sha256": "a8cd0c8ed10210398d3f36e90a92b048e40ae8c09c1107f4b1e7cf92161e4ee9",
+      "reference_sha256": "8d82cc58b6eee21ebf7e76071e6fc597a21b5014974d6905933161fc930445a9"
+    },
+    {
+      "cosmology": "894eec12ff5c629f4dfc42f83b2c2c79ec3cc3d852d55dab0a5c5e44264d29c3",
+      "index": 2,
+      "linear_sha256": "7692d1ab82a1c3344c1e9e27d2bef9d64daafe8257ff1a2fa02f12e960513e60",
+      "phase": "timed",
+      "point_sha256": "77a84246c6e9c9b032494d9563beade430f71e6fc9153f0928687c5e2fc2b589",
+      "reference_sha256": "27c1908b069390ac547823659baaf646feb2a98d08f013f9e1f632e5f724cbf0"
+    },
+    {
+      "cosmology": "c7ceaa473d76b75606417590c354ec37a1a0de425c1c8f0395bcf1e4fee216cd",
+      "index": 3,
+      "linear_sha256": "a97aff2a20b874e12bbabcd5cb9af225c3428263430591a1fbd99d495ca85eec",
+      "phase": "timed",
+      "point_sha256": "cddca94e42599dc07e0eccbd4305db6f526c396a530c98dd5549a7463c026b5c",
+      "reference_sha256": "ce6ab50fd5cd2b9a567ee0fbdaa2ba0c6d2cfe220eb1983bdae4619027b99f18"
+    },
+    {
+      "cosmology": "e701fad542abd35612016655b78a70f9b25d6bfd9b4e5fb55d2b7a193a417958",
+      "index": 4,
+      "linear_sha256": "940e18e83c4f9963cb0944a56a671976f66f3dddbd9bece0be89c95565461fc6",
+      "phase": "timed",
+      "point_sha256": "e8007ed6680eac0065c4dfcff82b9f26d0896cdb02a9ce6a2fe431b027ab8c9a",
+      "reference_sha256": "5796f7c7803388a5dc72cada7b2ea4c6834d5a2a2ab922f139cef1f2a80d0d80"
+    },
+    {
+      "cosmology": "b93e203f22b989125e4c2ba06d76f0e517beb1b62b2208a71c17152db58f7a42",
+      "index": 5,
+      "linear_sha256": "beab81fcb589b370c8b343cc55aa824cb97e3e990d586ec223eaf45b5c80f4b8",
+      "phase": "timed",
+      "point_sha256": "9900ccdb71543460e6dbd7489453bec35db492ac349e8583928f8496fd9ab49f",
+      "reference_sha256": "28b1998bd1ee25e5b0234588c1687105cb9c6ca288ca8880ef21f186852423f9"
+    },
+    {
+      "cosmology": "6420a66ca1ee161c4af1047440040aca191d8f16a7fc3add11cee539b453a11c",
+      "index": 6,
+      "linear_sha256": "25e390c5940928975d05c7b281861959941ccf0d0c3c7c3db571be6bed43cb41",
+      "phase": "timed",
+      "point_sha256": "17f07ce2b5ca23b83d45969664920469e73b9c6311e2df6cbcd3dd8d9586a456",
+      "reference_sha256": "0d82d91f7a93c3fd88ef60771fc67bd4cf285e891b0eff655c4da0873ff10bb2"
+    },
+    {
+      "cosmology": "7950bd6e116355b5ea85f21f75f82a8dedc9750cb86528d73c769841e10bd62c",
+      "index": 7,
+      "linear_sha256": "913954f97ed456a81c812c1b9b0ef874d145b8a6f28e16fd662d6a5352ea03fa",
+      "phase": "timed",
+      "point_sha256": "e706f6e1d01a0e556f6477f7138fcc64acde44b7ace6cf5c2295e85d168fb231",
+      "reference_sha256": "319878b6d0a8f71572130f5417e05c83dddc1682d75df9a217f1a59e55f3032b"
+    },
+    {
+      "cosmology": "29cf6501c96cfc4d07d9587c670e30f24e3e4704c3e8100cd610902394bda1df",
+      "index": 8,
+      "linear_sha256": "213f97eb563f2793cfad6e902b50952fcbcbcc09533b0f384ef748bb771f4408",
+      "phase": "timed",
+      "point_sha256": "f0f451554b3c6e3458448a0f5877324dd6e0c1476e018a50a76ac5c7f541a16f",
+      "reference_sha256": "d918b82fdb67f9abc5385da125b233aec029bd5be62b866cc4c44ce28b57899d"
+    },
+    {
+      "cosmology": "c0f9bd04312b18a993a7f00b243441cea5d04a0f3b381c20d17867b7e6b8eff6",
+      "index": 9,
+      "linear_sha256": "54d766cb351b2a12df3ba3017da489b6ca2b0e9f686656be3bb5b4c231c105df",
+      "phase": "timed",
+      "point_sha256": "274be3a5a1bd57489176a5b41183b1e27b5376c55fdeec09551d60efb3f5c3e7",
+      "reference_sha256": "665bfa48e5b21433fae0ab6e56ebf080759c1b37889c2487012bf9993300ba27"
+    },
+    {
+      "cosmology": "6e6f667643a45dd589dadc0c31e01e7ea6f32aff7b5130e64a73a99c5f6c1290",
+      "index": 10,
+      "linear_sha256": "034e3427d8f035391e40c3cca2c0f4192fe492f1f85c08e4769cd2c2de85e381",
+      "phase": "timed",
+      "point_sha256": "b8a223b44b58cb6f015a85f87ea308048301b4cb1dd610a96af91ed09ead1069",
+      "reference_sha256": "acf6cb0330bbd80383407a0b0e2b586d312ddb9510ff11f1e1071bf2e7aff4d5"
+    },
+    {
+      "cosmology": "e0f2c58efa065e94569aef9e1d6a35e8e58cf0ba32193222700b9c5ca6cefaf9",
+      "index": 11,
+      "linear_sha256": "a3cfb5cb5cfacc275576877bb0079ac26a90946c757b9a368fca460d9c8eda91",
+      "phase": "timed",
+      "point_sha256": "56b2acf225b2b3c800bb18d08ef234c35b8b2949ce0b3245ef4b5502342c5f1b",
+      "reference_sha256": "e293aeb853125e613a9182868f723bfb6c232f4fcb387e187ce443cbcb78f58c"
+    }
+  ],
+  "retained_rows": 635,
+  "rows": [
+    {
+      "cosmology": "f2dee4e726734d337861e2da81e08e12d4b9019183486493573400d5015f44eb",
+      "delta_chi2": 0.023916921450090577,
+      "dense_delta_chi2": 0.023915798575402845,
+      "dense_prediction_sha256": "addf0ad75b8ecdeab53515acd4e417e1e77bedb119668f3394f75833edb703b1",
+      "index": 0,
+      "interpolation_delta_chi2": 8.824255332357964e-06,
+      "linear_sha256": "c2937364254f8a52f0d2fb1abfaad0cec807737419ea602238c3d4f2130060ce",
+      "phase": "warmup",
+      "point_sha256": "75c59020ae929804009b68333849af09fc2e18418d5623accd1de0ddda193a95",
+      "prediction_sha256": "ec59192f560062ae08d45b3dfd718b866c8965514bf0f42a196cc306043fc443",
+      "reference_sha256": "6805ae3f55e61f75a8e2a89e8d71e68ff68fbe0b575cf9a53444bee3368a2d55",
+      "seconds": 7.492650467000203
+    },
+    {
+      "cosmology": "7a4d67597efc19b6f310e087b95dfb5870197bea443acb7b97e0a785cf04b8bc",
+      "delta_chi2": 0.023965312531541667,
+      "dense_delta_chi2": 0.023967095581277714,
+      "dense_prediction_sha256": "4774a86911baf2e25962981a4769fd4d5a911ffe1b468d94f216513c959df36b",
+      "index": 1,
+      "interpolation_delta_chi2": 8.142388853551668e-06,
+      "linear_sha256": "bfee271a9b633e3d2f5ba6b82d7476c0668952cc837a79d7f8acc86a3eb0403f",
+      "phase": "warmup",
+      "point_sha256": "a8cd0c8ed10210398d3f36e90a92b048e40ae8c09c1107f4b1e7cf92161e4ee9",
+      "prediction_sha256": "215a77cc373d605fa3209a672c3fe3dbcb54ac60a1cae607898cc8d47f81300b",
+      "reference_sha256": "8d82cc58b6eee21ebf7e76071e6fc597a21b5014974d6905933161fc930445a9",
+      "seconds": 7.199189196020598
+    },
+    {
+      "cosmology": "894eec12ff5c629f4dfc42f83b2c2c79ec3cc3d852d55dab0a5c5e44264d29c3",
+      "delta_chi2": 0.024017621527198052,
+      "dense_delta_chi2": 0.02401524752719635,
+      "dense_prediction_sha256": "5471a2ff272a1a34435433125064dd35e4c4381f1d0270cf79fd7fd3338fd72d",
+      "index": 2,
+      "interpolation_delta_chi2": 5.247237491336054e-06,
+      "linear_sha256": "7692d1ab82a1c3344c1e9e27d2bef9d64daafe8257ff1a2fa02f12e960513e60",
+      "phase": "timed",
+      "point_sha256": "77a84246c6e9c9b032494d9563beade430f71e6fc9153f0928687c5e2fc2b589",
+      "prediction_sha256": "d09105e7cd3baff5bd330c70ec5bb14835964778871894e7a463f0c194dbfb85",
+      "reference_sha256": "27c1908b069390ac547823659baaf646feb2a98d08f013f9e1f632e5f724cbf0",
+      "seconds": 7.1964476280263625
+    },
+    {
+      "cosmology": "c7ceaa473d76b75606417590c354ec37a1a0de425c1c8f0395bcf1e4fee216cd",
+      "delta_chi2": 0.024068762986680887,
+      "dense_delta_chi2": 0.024053103346957982,
+      "dense_prediction_sha256": "267e86e5b59d589f77919090423e14e5cf6c9e64c14ad80bd901c8e38f4072a7",
+      "index": 3,
+      "interpolation_delta_chi2": 6.570950581616126e-06,
+      "linear_sha256": "a97aff2a20b874e12bbabcd5cb9af225c3428263430591a1fbd99d495ca85eec",
+      "phase": "timed",
+      "point_sha256": "cddca94e42599dc07e0eccbd4305db6f526c396a530c98dd5549a7463c026b5c",
+      "prediction_sha256": "7d4e00b948d32eb746278cbbfdb97771c4edad16725c4c2886fa090221262118",
+      "reference_sha256": "ce6ab50fd5cd2b9a567ee0fbdaa2ba0c6d2cfe220eb1983bdae4619027b99f18",
+      "seconds": 7.184661856008461
+    },
+    {
+      "cosmology": "e701fad542abd35612016655b78a70f9b25d6bfd9b4e5fb55d2b7a193a417958",
+      "delta_chi2": 0.02411749604314748,
+      "dense_delta_chi2": 0.02421180576231681,
+      "dense_prediction_sha256": "1c165b82ba81af5a3aed92ed1073b25335ee42c1caa5e0b216ccb078d0aca213",
+      "index": 4,
+      "interpolation_delta_chi2": 7.861035497912433e-06,
+      "linear_sha256": "940e18e83c4f9963cb0944a56a671976f66f3dddbd9bece0be89c95565461fc6",
+      "phase": "timed",
+      "point_sha256": "e8007ed6680eac0065c4dfcff82b9f26d0896cdb02a9ce6a2fe431b027ab8c9a",
+      "prediction_sha256": "4717445735f09777d6af05b448a4c8897d605e7b414b6b0b41940c01512d36d1",
+      "reference_sha256": "5796f7c7803388a5dc72cada7b2ea4c6834d5a2a2ab922f139cef1f2a80d0d80",
+      "seconds": 7.173856420995435
+    },
+    {
+      "cosmology": "b93e203f22b989125e4c2ba06d76f0e517beb1b62b2208a71c17152db58f7a42",
+      "delta_chi2": 0.024162703527446577,
+      "dense_delta_chi2": 0.024190761998923695,
+      "dense_prediction_sha256": "91b9401be14ebc44caf1cf5b35f6115108d79e133aee20561200cb11d2cf5980",
+      "index": 5,
+      "interpolation_delta_chi2": 8.96356654683341e-06,
+      "linear_sha256": "beab81fcb589b370c8b343cc55aa824cb97e3e990d586ec223eaf45b5c80f4b8",
+      "phase": "timed",
+      "point_sha256": "9900ccdb71543460e6dbd7489453bec35db492ac349e8583928f8496fd9ab49f",
+      "prediction_sha256": "e5088fbfe43c2cd693a6e875141b955b873cee6a83b3e5e8ca0dcdfe0ae3a764",
+      "reference_sha256": "28b1998bd1ee25e5b0234588c1687105cb9c6ca288ca8880ef21f186852423f9",
+      "seconds": 7.160191255999962
+    },
+    {
+      "cosmology": "6420a66ca1ee161c4af1047440040aca191d8f16a7fc3add11cee539b453a11c",
+      "delta_chi2": 0.024211457905582143,
+      "dense_delta_chi2": 0.024236242392351517,
+      "dense_prediction_sha256": "610850ded1357d9f53e9e893fea80d0916d5a94e3a9d7b7d99b9ced294197816",
+      "index": 6,
+      "interpolation_delta_chi2": 8.852564229044076e-06,
+      "linear_sha256": "25e390c5940928975d05c7b281861959941ccf0d0c3c7c3db571be6bed43cb41",
+      "phase": "timed",
+      "point_sha256": "17f07ce2b5ca23b83d45969664920469e73b9c6311e2df6cbcd3dd8d9586a456",
+      "prediction_sha256": "eb16f1dd9526d3e50be68db43192181194b88dc598e7468f201cab4bbd2c84cc",
+      "reference_sha256": "0d82d91f7a93c3fd88ef60771fc67bd4cf285e891b0eff655c4da0873ff10bb2",
+      "seconds": 7.177756975986995
+    },
+    {
+      "cosmology": "7950bd6e116355b5ea85f21f75f82a8dedc9750cb86528d73c769841e10bd62c",
+      "delta_chi2": 0.024260070524143654,
+      "dense_delta_chi2": 0.024273686805578933,
+      "dense_prediction_sha256": "6e15df25fe7137f0149f887039644e5f6110cdee93e5cfe30a9a59a8a2b43668",
+      "index": 7,
+      "interpolation_delta_chi2": 9.422726795698174e-05,
+      "linear_sha256": "913954f97ed456a81c812c1b9b0ef874d145b8a6f28e16fd662d6a5352ea03fa",
+      "phase": "timed",
+      "point_sha256": "e706f6e1d01a0e556f6477f7138fcc64acde44b7ace6cf5c2295e85d168fb231",
+      "prediction_sha256": "553af781a230413704c9b02747be4caded308fab94a5a47adc3e826481526cec",
+      "reference_sha256": "319878b6d0a8f71572130f5417e05c83dddc1682d75df9a217f1a59e55f3032b",
+      "seconds": 7.182243696006481
+    },
+    {
+      "cosmology": "29cf6501c96cfc4d07d9587c670e30f24e3e4704c3e8100cd610902394bda1df",
+      "delta_chi2": 0.02431432711158019,
+      "dense_delta_chi2": 0.028061415311093636,
+      "dense_prediction_sha256": "a775075fe8fa2a0649d50e3204a4b8f694f19cfb6072e6d46d80eab996625615",
+      "index": 8,
+      "interpolation_delta_chi2": 0.0039134154707289774,
+      "linear_sha256": "213f97eb563f2793cfad6e902b50952fcbcbcc09533b0f384ef748bb771f4408",
+      "phase": "timed",
+      "point_sha256": "f0f451554b3c6e3458448a0f5877324dd6e0c1476e018a50a76ac5c7f541a16f",
+      "prediction_sha256": "ff02b13376c45a634b5224b1cda312ff40b7034e028e46a581ecf99602ce0937",
+      "reference_sha256": "d918b82fdb67f9abc5385da125b233aec029bd5be62b866cc4c44ce28b57899d",
+      "seconds": 7.189906703977613
+    },
+    {
+      "cosmology": "c0f9bd04312b18a993a7f00b243441cea5d04a0f3b381c20d17867b7e6b8eff6",
+      "delta_chi2": 0.024363537319808705,
+      "dense_delta_chi2": 0.02813830286268418,
+      "dense_prediction_sha256": "d646d1ae2cf0ad787fee1b4371f6c2c565b9d770096458d96aff83af295f95a9",
+      "index": 9,
+      "interpolation_delta_chi2": 0.0038842160800464914,
+      "linear_sha256": "54d766cb351b2a12df3ba3017da489b6ca2b0e9f686656be3bb5b4c231c105df",
+      "phase": "timed",
+      "point_sha256": "274be3a5a1bd57489176a5b41183b1e27b5376c55fdeec09551d60efb3f5c3e7",
+      "prediction_sha256": "dc1b446d03486ab94ef7ae5805ce3253b12ccc8b1a52214f639f31012a745400",
+      "reference_sha256": "665bfa48e5b21433fae0ab6e56ebf080759c1b37889c2487012bf9993300ba27",
+      "seconds": 7.16542267697514
+    },
+    {
+      "cosmology": "6e6f667643a45dd589dadc0c31e01e7ea6f32aff7b5130e64a73a99c5f6c1290",
+      "delta_chi2": 0.02441108456948132,
+      "dense_delta_chi2": 0.024424863570676695,
+      "dense_prediction_sha256": "7d070bedbc0435a0f2ad510802c50cf09e1e058d136d09308806391af9ded05f",
+      "index": 10,
+      "interpolation_delta_chi2": 1.8305563071195076e-06,
+      "linear_sha256": "034e3427d8f035391e40c3cca2c0f4192fe492f1f85c08e4769cd2c2de85e381",
+      "phase": "timed",
+      "point_sha256": "b8a223b44b58cb6f015a85f87ea308048301b4cb1dd610a96af91ed09ead1069",
+      "prediction_sha256": "4cbdd3cee0c18abbe9410fc33e574229a5133bdd3108576d29c41ba84fe93cc5",
+      "reference_sha256": "acf6cb0330bbd80383407a0b0e2b586d312ddb9510ff11f1e1071bf2e7aff4d5",
+      "seconds": 7.18477352001355
+    },
+    {
+      "cosmology": "e0f2c58efa065e94569aef9e1d6a35e8e58cf0ba32193222700b9c5ca6cefaf9",
+      "delta_chi2": 0.024460278129553044,
+      "dense_delta_chi2": 0.02457423993549713,
+      "dense_prediction_sha256": "26c6f27304ce021bc91664169bc263e9d356f0194a03e5e9c3a78fc5d62e2102",
+      "index": 11,
+      "interpolation_delta_chi2": 4.0271345081908626e-05,
+      "linear_sha256": "a3cfb5cb5cfacc275576877bb0079ac26a90946c757b9a368fca460d9c8eda91",
+      "phase": "timed",
+      "point_sha256": "56b2acf225b2b3c800bb18d08ef234c35b8b2949ce0b3245ef4b5502342c5f1b",
+      "prediction_sha256": "df537a8dcbd1e9c2567446b99a49cb216455730f8bc74f2e35d61fbcfb08ecd6",
+      "reference_sha256": "e293aeb853125e613a9182868f723bfb6c232f4fcb387e187ce443cbcb78f58c",
+      "seconds": 7.151867709006183
+    }
+  ],
+  "schema_version": 1,
+  "selection_sha256": "8043f86d925d44d8918c79fca3c5f766b58807e2e6bb80aa2af0470655c0a110",
+  "setting": "c0",
+  "stage": "measure",
+  "threads": 8,
+  "threshold": 0.2,
+  "timed": 10,
+  "versions": {
+    "fast-pt": "4.0.0",
+    "numpy": "1.26.4",
+    "python": "3.12.13",
+    "scipy": "1.17.1"
+  },
+  "warmups": 2
+}
