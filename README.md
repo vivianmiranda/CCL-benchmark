@@ -1,50 +1,63 @@
-# CCL settings against the CosmoLike LSST Y1 3x2pt prediction
+# CCL and CoCoA on five surveys and the LSST Y1 accuracy benchmark
 
 This repository tests which numerical settings of DESC-CCL (the LSST DESC
 Core Cosmology Library) reproduce the LSST Y1 real-space 3x2pt prediction
 of CosmoLike at its fixed `mcmc` settings. Only CCL settings change.
 CosmoLike's named settings `mcmc`, `post` and `fisher` are never modified.
+It also holds a [five-survey comparison](#five-surveys): the time CCL and
+CoCoA take for the same 3x2pt data vector of five CoCoA projects, at an
+accuracy that passes the same $`\Delta\chi^2 < 0.2`$ rule.
 
-**Status:** the full Test A, Test B and released flat-sky results are
-pending the three-environment campaign. No CCL setting is selected. The
-[local checks](#local-checks) test the code, the point samples and the
-projection; they are not a Test A or Test B result. A comparison on
+**Status:** the five-survey comparison is complete. The full Test A,
+Test B and released flat-sky results of the LSST Y1 benchmark are pending
+the three-environment campaign, and none of its CCL settings is selected.
+The [local checks](#local-checks) test the code, the point samples and
+the projection; they are not a Test A or Test B result. A comparison on
 [twelve focused points on one Xeon](#xeon-subset) is not one either.
 
-The main text states the question, the sample, the settings and the
-results. [Run the benchmark](#run) lists the commands of a normal run. The
+The main text first gives the five-survey comparison. It then states the
+question, the sample, the settings and the results of the LSST Y1
+benchmark. [Run the benchmark](#run) lists the commands of a normal run. The
 appendices hold the methods, the reference tables and a reproduction FAQ.
 
 ## Contents
 
-1. [The question](#question)
-2. [The LSST Y1 sample](#sample)
-3. [Fixed CosmoLike settings and varied CCL settings](#fixed-and-varied)
-4. [Results](#results)
-5. [Three Python environments](#environments)
-6. [Run the benchmark](#run)
+1. [CCL and CoCoA on five surveys](#five-surveys)
+2. [The question](#question)
+3. [The LSST Y1 sample](#sample)
+4. [Fixed CosmoLike settings and varied CCL settings](#fixed-and-varied)
+5. [Results](#results)
+6. [Three Python environments](#environments)
+7. [Run the benchmark](#run)
 
 ### Details in the appendices
 
-7. [Appendices about the sample](#appendix_sample)
+8. [Appendices about the five-survey comparison](#appendix_surveys)
+    1. [FAQ: How are the twelve inputs of a survey made?](#survey-inputs)
+    2. [FAQ: How does CCL sample the high multipoles?](#high-ell)
+    3. [FAQ: How does Roman Fourier apply the shear correction?](#fourier-endpoints)
+    4. [FAQ: What does the table generator check?](#table-checks)
+    5. [FAQ: How can users reproduce the five survey rows?](#five-surveys-run)
+    6. [FAQ: How do the outputs build Table 1?](#five-surveys-table)
+9. [Appendices about the sample](#appendix_sample)
     1. [FAQ: What is the sample center?](#fiducial)
     2. [FAQ: Which parameters do the forecasts vary?](#free-parameters)
     3. [FAQ: How do the nuisance parameters enter?](#nuisance)
-8. [Appendices about the methods](#appendix_methods)
+10. [Appendices about the methods](#appendix_methods)
     1. [FAQ: How do the three rows project the spectra to real space?](#shared-transform)
     2. [FAQ: What is the FKEM shear correction?](#shear)
     3. [FAQ: How does CosmoLike apply the shear correction?](#shear-cosmolike)
     4. [FAQ: Where does the harmonic export switch to Limber?](#harmonic-boundary)
     5. [FAQ: How does CCL apply the matched correction?](#shear-ccl)
     6. [FAQ: Do the two codes use the same numerical grid?](#numerical-grid)
-9. [Appendices with reference tables](#appendix_reference)
+11. [Appendices with reference tables](#appendix_reference)
     1. [FAQ: Which stages does the campaign run?](#stages)
     2. [FAQ: How are the forecasts and point samples made?](#sampling)
     3. [FAQ: What do the reference checks require?](#reference)
     4. [FAQ: Which CCL candidates does Test A compare?](#selection)
     5. [FAQ: What do the negative controls change?](#negative-controls)
     6. [FAQ: What does the completeness check compare?](#completeness)
-10. [Appendices about reproduction and troubleshooting](#appendix_reproduction)
+12. [Appendices about reproduction and troubleshooting](#appendix_reproduction)
     1. [FAQ: How do the scripts check the environments?](#environment-checks)
     2. [FAQ: How can users change the Slurm layout?](#slurm-layout)
     3. [FAQ: How does `--resume` choose the files it reuses?](#resume)
@@ -52,9 +65,95 @@ appendices hold the methods, the reference tables and a reproduction FAQ.
     5. [FAQ: What does the shear correction check test?](#fkem-check-details)
     6. [FAQ: What does the projection self-check test?](#self-check-details)
     7. [FAQ: How can users score a saved pair with the project covariance?](#project-covariance)
-11. [Appendices about the repository](#appendix_repository)
+13. [Appendices about the repository](#appendix_repository)
     1. [FAQ: Where is each part of the benchmark?](#layout)
     2. [FAQ: Where are the earlier studies?](#earlier)
+
+## CCL and CoCoA on five surveys <a name="five-surveys"></a>
+
+How long does CCL take to compute the same 3x2pt data vector as CoCoA, at
+an accuracy that passes the $`\Delta\chi^2 < 0.2`$ rule of
+[The question](#question)? This section answers that question for five
+CoCoA projects: LSST Y1, Roman Real, Roman Fourier, DES Y3 and DES ×
+Planck. Both codes start from the same CAMB tables and use TATT intrinsic
+alignments. Each project's own mask and covariance score the difference.
+
+**Table 1.** The mean time of one TATT data vector in each code, and the
+largest $`\Delta\chi^2`$ between the two codes. Intel Xeon 6527P under
+Ubuntu 24.04.5 LTS, eight OpenMP threads on eight physical cores, one
+BLAS thread.
+
+| Survey | CCL sampling | CoCoA (s) | CCL (s) | CCL / CoCoA | Max Δχ² |
+|---|---|---:|---:|---:|---:|
+| LSST Y1 | 64 high-ℓ nodes | 0.039 | 15.392 | 392.3× | 0.10368 |
+| Roman Real | 64 high-ℓ nodes | 0.050 | 27.769 | 554.5× | 0.01956 |
+| Roman Fourier | Band centers, FKEM endpoints | 0.080 | 4.264 | 53.6× | 0.02735 |
+| DES Y3 | 64 high-ℓ nodes | 0.035 | 6.376 | 182.5× | 0.03057 |
+| DES × Planck (optical) | 64 high-ℓ nodes | 0.034 | 6.029 | 175.9× | 0.02483 |
+
+**What the table shows.**
+
+- For the same data vector, CCL takes 53.6 to 554.5 times as long as
+  CoCoA.
+- All 60 CCL predictions, 12 per survey including the two warmups, agree
+  with CoCoA to $`\Delta\chi^2 < 0.2`$. The largest value, 0.10368, is
+  that of LSST Y1.
+- Roman Fourier is the shortest CCL calculation. It needs spectra only at
+  the band centers of the project, and no transform to angular bins.
+- The DES × Planck comparison covers the optical probes only.
+
+### What the times include <a name="five-surveys-scope"></a>
+
+Each code computes the twelve predictions of
+a survey in one process. The first two are warmups. Each time is the mean
+of the other ten, and the accuracy check includes all twelve.
+
+- CoCoA: the production data-vector call of the project likelihood, at the
+  settings of the project's CAMB MCMC example with TATT.
+- CCL: the calculator setup, TATT, the projection and any interpolation,
+  with CCL PR #1296 at `647ad4a4`. For every survey the first candidate of
+  the fixed order, `c0`, passed
+  ([FAQ: Which CCL candidates does Test A compare?](#selection)).
+- Neither time includes CAMB, reading the input files or the scoring.
+
+Each real-space CCL time uses 64 high-ℓ nodes, the fastest of three
+grids that passed
+([FAQ: How does CCL sample the high multipoles?](#high-ell)). Roman
+Fourier computes the shear correction only at the integer neighbors of
+its low band centers
+([FAQ: How does Roman Fourier apply the shear correction?](#fourier-endpoints)).
+
+**What the table does not show.**
+
+- The twelve inputs of a survey share one point of its parameter space,
+  except $`A_s`$, which steps by 0.1% from one input to the next
+  ([FAQ: How are the twelve inputs of a survey made?](#survey-inputs)).
+  The table measures time at that point. It is not an accuracy test
+  across the prior: the LSST Y1 benchmark of the next sections is.
+- The ratios compare the two codes at these settings only. CCL settings
+  coarser than `c0` were not tried.
+- The [CoCoA README](https://github.com/SBU-COSMOLIKE/cocoa) rounds the
+  CCL times to tenths of a second and lists them beside CoCoA release
+  times measured with EMUL2 inputs. Use the paired CAMB measurements in
+  Table 1 for CCL / CoCoA ratios.
+
+**The covariance column of that table.** It lists about 48 h for a TJPCov
+Roman Fourier covariance. That time is extrapolated from 102 timed blocks,
+34 for each of the Gaussian, SSC and cNG terms, and TJPCov's models differ
+from CoCoA's
+([the TJPCov estimate](https://github.com/vivianmiranda/tjcovbenchmark#roman-fourier)).
+No real-space TJPCov time is reported.
+
+To rebuild both tables from the [saved measurements](records/cocoa_v6_candidate/xeon_6527p/),
+run this command in the repository root. It uses only the Python standard
+library and checks the recorded predictions before printing the tables.
+
+```bash
+python3 scripts/render_performance_table.py
+```
+
+See [what the generator checks](#table-checks) and
+[how to repeat the measurements](#five-surveys-run).
 
 ## The question <a name="question"></a>
 
@@ -85,7 +184,7 @@ Here $`\delta_k`$ is the part of the difference that belongs to probe $`k`$,
 and $`C_{kk}`$ is that probe's block of the covariance. This is the
 $`\Delta\chi^2`$ the probe would have if it were analysed alone.
 
-**Table 1.** The three rows of the benchmark: the CCL build, the
+**Table 2.** The three rows of the benchmark: the CCL build, the
 real-space transform and the pass rule of each row.
 
 | Row | CCL build | Real-space transform | Pass rule |
@@ -115,7 +214,7 @@ sample. It follows the standalone LSST Y1 3x2pt example, and the TJPCov
 benchmark receives the same arrays. The forecast, operator and CosmoLike
 stages record the SHA-256 of `survey.py`, and the unit tests pin it.
 
-**Table 2.** The synthetic LSST Y1 sample of `survey.py`.
+**Table 3.** The synthetic LSST Y1 sample of `survey.py`.
 
 | Quantity | Value |
 |---|---|
@@ -176,9 +275,9 @@ $`\ell_\mathrm{cap}`$, CosmoLike's `lmax_nonlimber`
 $`w`$ and $`\gamma_t`$ are in
 [FAQ: Which CCL candidates does Test A compare?](#selection).
 
-CosmoLike runs at the three named settings of its pip package (Table 3).
+CosmoLike runs at the three named settings of its pip package (Table 4).
 
-**Table 3.** The named CosmoLike settings: where the benchmark uses each
+**Table 4.** The named CosmoLike settings: where the benchmark uses each
 one, its maximum multipole $`\ell_\mathrm{max}`$ and its cosmic-shear
 non-Limber tolerance.
 
@@ -194,11 +293,11 @@ $`\ell_\mathrm{cap} - 1`$
 ([FAQ: How does CosmoLike apply the shear correction?](#shear-cosmolike)).
 
 Test A compares four CCL candidates, `c0` to `c3`, in a fixed order of
-cost. Each candidate sets the eight CCL settings of Table 4. A larger value
+cost. Each candidate sets the eight CCL settings of Table 5. A larger value
 is finer and costs more, except for the two tolerances, where a smaller
 value is finer.
 
-**Table 4.** The eight CCL settings that the candidates vary.
+**Table 5.** The eight CCL settings that the candidates vary.
 
 | Setting | What it controls |
 |---|---|
@@ -220,7 +319,7 @@ separable spectrum and multipole range, on its own numerical grid
 
 ## Results <a name="results"></a>
 
-**Table 5.** The selected CCL setting of each row of Table 1, for each IA
+**Table 6.** The selected CCL setting of each row of Table 2, for each IA
 model.
 
 | Row | IA model | Selected CCL setting | Status |
@@ -256,7 +355,7 @@ A joint region of the Fisher forecast holds the stated probability for all
 free parameters together. The draws and their screens are in
 [FAQ: How are the forecasts and point samples made?](#sampling).
 
-**Table 6.** The points that enter each row, and the CosmoLike setting
+**Table 7.** The points that enter each row, and the CosmoLike setting
 that each score uses as its reference.
 
 | Row | Focused points | Broad points | Held points |
@@ -304,7 +403,7 @@ and per probe. It is advisory and changes no row of the report.
 
 This comparison scored CCL against CosmoLike at 12 focused points of
 each IA model, on one Intel Xeon machine. It is a partial check, not the
-Test B row of Table 5: Test B needs all 25 focused points of the
+Test B row of Table 6: Test B needs all 25 focused points of the
 campaign. The records are in
 [`records/lsst_y1_xeon_6527p_dec26/`](records/lsst_y1_xeon_6527p_dec26/).
 
@@ -325,7 +424,7 @@ What the comparison contains:
   ([`records/local_validation.json`](records/local_validation.json)).
   [The w(θ) covariance cushion](#cushion) applies to it.
 
-**Table 7.** The largest Δχ² of the 12 points, and the time of one
+**Table 8.** The largest Δχ² of the 12 points, and the time of one
 prediction in seconds, for each IA model.
 
 | | NLA | TATT |
@@ -367,7 +466,7 @@ The checks below ran locally on Apple arm64. They used two CosmoLike
 installations, recorded in
 [`records/local_validation.json`](records/local_validation.json).
 
-**Table 8.** The CosmoLike installation and the CAMB and NumPy versions of
+**Table 9.** The CosmoLike installation and the CAMB and NumPy versions of
 each local check.
 
 | Local check | CosmoLike installation | CAMB | NumPy |
@@ -384,7 +483,7 @@ every stage.
 
 The record is [`records/local_validation.json`](records/local_validation.json).
 
-**Table 9.** The local Fisher forecasts and point samples of NLA and TATT.
+**Table 10.** The local Fisher forecasts and point samples of NLA and TATT.
 
 | Quantity | NLA | TATT |
 |---|---:|---:|
@@ -409,7 +508,7 @@ the `fisher` key, whose non-Limber tolerance is zero, and the 959 retained
 entries. The TATT stress point has $`A_2 = -1.36`$, $`\eta_2 = -2.5`$ and
 $`b_\mathrm{TA} = 1`$ ([`tests/full_round_trip.py`](tests/full_round_trip.py)).
 
-**Table 10.** The Δχ² of the projection self-check at the NLA center, the
+**Table 11.** The Δχ² of the projection self-check at the NLA center, the
 TATT center and the TATT stress point. Each row is one comparison.
 
 | Comparison | Δχ², NLA center | Δχ², TATT center | Δχ², TATT stress point |
@@ -440,7 +539,7 @@ transform, and the installed wheel for CosmoLike. Both codes computed
 cosmic shear with the Limber approximation at every multipole. The pilot
 stays as the record of that Limber calculation.
 
-**Table 11.** The Δχ² of the single-point pilot at focused NLA point 0.
+**Table 12.** The Δχ² of the single-point pilot at focused NLA point 0.
 
 | Comparison | Δχ² |
 |---|---:|
@@ -489,7 +588,7 @@ one Python process. The CosmoLike wheel runs in a third environment.
 [`scripts/setup.sh`](scripts/setup.sh) builds all three from a local wheel
 folder and never downloads.
 
-**Table 12.** The three Python environments: the Python version, the
+**Table 13.** The three Python environments: the Python version, the
 packages and the stages of each one.
 
 | Environment | Python | Packages | Stages |
@@ -822,6 +921,281 @@ The optional cross-check of a saved pair with the LSST Y1 project
 covariance is in
 [FAQ: How can users score a saved pair with the project covariance?](#project-covariance).
 
+## Appendices about the five-survey comparison <a name="appendix_surveys"></a>
+
+### :interrobang: FAQ: How are the twelve inputs of a survey made? <a name="survey-inputs"></a>
+
+[`cclbench/project_export.py`](cclbench/project_export.py) runs in the
+activated CoCoA environment and reads the installed project:
+
+- the likelihood options of `mcmc/EXAMPLE_MCMC4.yaml`, or of
+  `mcmc/EXAMPLE_MCMC3.yaml` for Roman Fourier, with TATT switched on.
+  DES × Planck takes the options of its 6x2pt likelihood and keeps only
+  the optical rows;
+- the parameter values of `EXAMPLE_EVALUATE2.yaml`, the reference value
+  of the MCMC example for every other sampled parameter, and the
+  project's fixed TATT amplitudes in `tests/cocoa_test_utils.py`.
+
+The twelve inputs share that point, except the primordial amplitude
+$`A_s`$. Input $`i = 0, \dots, 11`$ uses
+
+```math
+A_{s,i} = A_s \left[1 + 0.001\,(i - 5.5)\right] ,
+```
+
+so neighboring inputs differ by 0.1% in $`A_s`$. Each input is a new
+cosmology for both codes, and the inputs stay close to one point.
+
+The export stops unless the project runs CAMB without emulators, the C
+FAST-PT TATT code with power-law redshift evolution, and the CAMB
+nonlinear power. It also requires the
+background that CCL's calculator receives: a flat universe,
+$`T_\mathrm{CMB} = 2.7255`$ K, $`N_\mathrm{eff} = 3.046`$ and one massive
+neutrino.
+
+For each input it saves:
+
+- CoCoA's data vector from the production likelihood;
+- the project mask and the inverse of the project covariance on the
+  retained entries;
+- the redshift distributions and biases from CoCoA's own readers;
+- the CAMB tables that CoCoA received. CCL builds its calculator from
+  these tables, so both codes use the same power spectra and background.
+
+Each $`\Delta\chi^2`$ of Table 1 uses that inverse covariance, not the
+synthetic covariance of the LSST Y1 benchmark.
+
+### :interrobang: FAQ: How does CCL sample the high multipoles? <a name="high-ell"></a>
+
+A real-space prediction needs $`C_\ell`$ at every integer $`\ell`$ up to
+$`\ell_\mathrm{max}`$, for CCL's full-sky bin-averaged Legendre transform.
+Here $`\ell_\mathrm{max}`$ is 50,000 to 100,000. The benchmark computes
+fewer multipoles and interpolates the rest
+([`cclbench/multipole_table.py`](cclbench/multipole_table.py)):
+
+1. It computes every $`\ell`$ below the non-Limber cap directly. These
+   multipoles carry the FKEM shear correction, so none of them is
+   interpolated.
+2. It computes $`N`$ nodes, spaced evenly in $`\ln\ell`$ from the cap to
+   $`\ell_\mathrm{max} - 1`$ and rounded to integers. Steps 1 and 2 are
+   `grid`.
+3. A cubic spline in $`\ln\ell`$ fills every integer between the nodes.
+   TATT cross-spectra can change sign, so the spline goes through the
+   signed values, not their logarithms.
+4. The same full-sky bin average as the dense calculation gives the
+   real-space vector. Steps 3 and 4 are `restore`.
+
+Each grid, $`N`$ = 64, 128 and 256, runs in a new process on the same
+twelve inputs. As in `run_series` of
+[`cclbench/project_timing.py`](cclbench/project_timing.py), the inputs
+run in order and a failure stops the series. A grid passes when every
+prediction has
+$`\Delta\chi^2 < 0.2`$ against CoCoA and against dense CCL. Dense CCL
+computes every integer $`\ell`$, outside the clock, and serves only as a
+control. `fastest_grid` takes the passing grid with the smallest mean
+time.
+
+**Table 14.** The interpolation scan of the four real-space surveys: the
+time of one CCL prediction and the largest $`\Delta\chi^2`$ of the twelve
+inputs against CoCoA and against dense CCL.
+
+| Survey | Cap | ℓ<sub>max</sub> | Nodes | CCL (s) | Max Δχ², CoCoA | Max Δχ², dense CCL |
+|---|---:|---:|---:|---:|---:|---:|
+| LSST Y1 | 225 | 65,000 | 64 | 15.392 | 0.10368 | 0.03384 |
+| LSST Y1 | 225 | 65,000 | 128 | 15.514 | 0.07006 | 0.00566 |
+| LSST Y1 | 225 | 65,000 | 256 | 15.904 | 0.06146 | 0.00025 |
+| Roman Real | 225 | 100,000 | 64 | 27.769 | 0.01956 | 0.00009 |
+| Roman Real | 225 | 100,000 | 128 | 27.851 | 0.01944 | 0.00001 |
+| Roman Real | 225 | 100,000 | 256 | 28.095 | 0.01948 | 0.00002 |
+| DES Y3 | 225 | 50,000 | 64 | 6.376 | 0.03057 | 0.00048 |
+| DES Y3 | 225 | 50,000 | 128 | 6.648 | 0.03055 | 0.00045 |
+| DES Y3 | 225 | 50,000 | 256 | 7.230 | 0.03053 | 0.00044 |
+| DES × Planck (optical) | 150 | 75,000 | 64 | 6.029 | 0.02483 | 0.00395 |
+| DES × Planck (optical) | 150 | 75,000 | 128 | 6.426 | 0.02489 | 0.00397 |
+| DES × Planck (optical) | 150 | 75,000 | 256 | 7.177 | 0.02446 | 0.00391 |
+
+Every grid passed for every survey, so 64 nodes, the fastest, enters
+Table 1. LSST Y1 depends most on the grid. Its largest
+$`\Delta\chi^2`$ against CoCoA is 0.06146 with 256 nodes and 0.10368
+with 64.
+
+### :interrobang: FAQ: How does Roman Fourier apply the shear correction? <a name="fourier-endpoints"></a>
+
+Roman Fourier needs spectra only at the band centers of the project, so it
+needs no interpolation scan. Below the non-Limber cap, CCL adds the FKEM
+shear correction. That correction interpolates linearly in $`\ell`$
+between integer multipoles, so only the two integer neighbors of a band
+center have weight (`fourier_fkem_modes`).
+
+The timed run therefore computes the correction only at those integers
+(`project_timing measure --fourier-brackets`). A dense control computes
+it at every integer multipole. `verify_fourier`, and again
+`same_fourier` in the table generator, accept the timed run only if all
+twelve masked vectors are bit for bit equal to those of the control.
+They are, so the shortcut changes no prediction. The control time is not
+used.
+
+### :interrobang: FAQ: What does the table generator check? <a name="table-checks"></a>
+
+[`scripts/render_performance_table.py`](scripts/render_performance_table.py)
+writes a cell of Table 1 only when its records pass these checks:
+
+- **CCL:** a complete TATT measurement with CAMB inputs and CCL PR #1296
+  at `647ad4a4`; two warmups and ten timed predictions of twelve distinct
+  cosmologies, in order; eight OpenMP threads and one BLAS thread; every
+  prediction below $`\Delta\chi^2 = 0.2`$; and a recorded mean equal to
+  the mean of its ten times.
+- **Real-space grids:** the complete 64, 128 and 256 node scan, with the
+  same inputs, settings, controls and machine for each grid, and the same
+  dense control vectors (`fastest_grid`, `official_measurements`).
+- **Roman Fourier:** a dense control and an endpoint run with identical
+  inputs and predictions (`same_fourier`).
+- **CoCoA:** the same model, inputs, warmups, threads, machine, CPUs, mask
+  and covariance as the CCL record. At each input, CoCoA's vector must
+  equal the reference vector that CCL was scored against (`render_pairs`).
+
+**An omitted survey leaves a gap.**
+
+- The CCL cell of a survey in the CoCoA performance table stays empty
+  when the survey has no qualifying CCL result: its files are not
+  passed, or no grid of its scan passes (`official_measurements`).
+- Table 1 omits the whole row of a survey unless both its CoCoA record
+  and its CCL result are present (`render_pairs`).
+- Roman Fourier enters only with its endpoint run. Its dense control
+  alone leaves it out.
+- With no input flags, the script reads all five saved surveys. Supplying
+  a new scan or control turns off this automatic selection, so new
+  measurements stay separate from the published timings.
+
+**A bad input stops the command.**
+
+- Every path passed must exist. A missing file stops the command.
+- Each `--scan` needs exactly three paths.
+- `--fourier-brackets` needs the Roman Fourier dense control in `--ccl`.
+- A record that fails any other check of this FAQ stops the command. A
+  grid that fails the 0.2 rule inside a complete scan is a normal
+  result, not a bad input.
+
+### :interrobang: FAQ: How can users reproduce the five survey rows? <a name="five-surveys-run"></a>
+
+Each survey needs one bank of twelve inputs. Both codes read the same
+bank: CoCoA through `cclbench/project_cocoa.py`, CCL through
+`scripts/compare_survey.py`. Run one survey at a time on a quiet Linux
+machine.
+
+The steps use LSST Y1. For another survey, replace `lsst_y1` with
+`roman_real`, `roman_fourier`, `des_y3` or `desy1xplanck_optical`, and
+give the `lsst-` outputs new names. Every output must be a new path,
+because no stage overwrites a file or a folder. You need an installed
+CoCoA with the project compiled, and the PR environment of
+[Build the environments](#build).
+
+**In the CoCoA terminal**
+
+**Step :one:**: open a terminal in CoCoA's `Cocoa/` folder and activate
+its Conda base. Replace `cocoa` if the installed base has another name.
+
+```bash
+conda activate cocoa
+```
+
+**Step :two:**: load CoCoA's runtime environment. It sets `ROOTDIR`.
+
+```bash
+source start_cocoa.sh
+```
+
+**Step :three:**: move to the `CCL-benchmark` folder, here a sibling of
+the `cocoa` checkout.
+
+```bash
+cd ../../CCL-benchmark
+```
+
+**Step :four:**: list the physical core of each CPU.
+
+```bash
+lscpu -e=CPU,CORE
+```
+
+The commands pin each process to CPUs 0 to 7. If two of them show the
+same core, replace `0-7` with eight CPUs on different cores, in both
+terminals.
+
+**Step :five:**: export the bank. `export` in
+[`cclbench/project_export.py`](cclbench/project_export.py) writes
+`runs/lsst-bank/`: the twelve inputs `lsst_y1-TATT-CAMB-00.npz` to
+`-11.npz` and `manifest.json`. It times nothing.
+
+```bash
+python -m cclbench.project_export --cocoa "$ROOTDIR" --project lsst_y1 --output runs/lsst-bank
+```
+
+**Step :six:**: time CoCoA on the bank. `measure_series` in
+[`cclbench/project_cocoa.py`](cclbench/project_cocoa.py) clocks only the
+production `get_datavector` call inside each `model.loglikes`. CAMB runs
+again at every input, outside the clock. The step writes
+`runs/lsst-native.json`, with the hash of each CoCoA vector.
+
+```bash
+OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0-7 python -m cclbench.project_cocoa --cocoa "$ROOTDIR" --output runs/lsst-native.json runs/lsst-bank/*-TATT-CAMB-??.npz
+```
+
+**In the CCL terminal**
+
+**Step :one:**: open a terminal in `CCL-benchmark` and paste the four
+`export` lines of [Build the environments](#build), Step 5.
+
+**Step :two:**: run CCL on the same bank.
+
+```bash
+PYTHONPATH="$BENCH_BRANCH_SOURCE:$PWD" "$BENCH_BRANCH_PY" scripts/compare_survey.py runs/lsst-bank runs/lsst-result --cpus 0-7 --cocoa-record runs/lsst-native.json
+```
+
+`main` in `compare_survey.py` sets the thread variables and starts each
+stage in a new process on the CPUs of `--cpus`:
+
+1. `project_timing select` tries the candidates in their fixed order,
+   untimed, until one passes. It writes `runs/lsst-result/select.json`
+   and the dense vectors of each candidate it tries, in
+   `runs/lsst-result/vectors/`.
+2. For a real-space survey, `project_interpolation measure` times the
+   64, 128 and 256 node grids. It writes `measure-64.json`,
+   `measure-128.json` and `measure-256.json` in the folder of the
+   selected setting, for example `runs/lsst-result/vectors/c0/`.
+3. For Roman Fourier, `project_timing measure` times the dense control
+   (`measure.json`) and then the endpoint run (`measure-brackets.json`).
+4. `render_performance_table.py` prints the tables with the row of this
+   survey.
+
+### :interrobang: FAQ: How do the outputs build Table 1? <a name="five-surveys-table"></a>
+
+After all five surveys, one call of
+[`scripts/render_performance_table.py`](scripts/render_performance_table.py)
+builds both tables from their outputs. The CoCoA performance table comes
+first and Table 1 second. The example paths are those of
+[FAQ: How can users reproduce the five survey rows?](#five-surveys-run),
+with `lsst-` replaced by `roman-real-`, `roman-fourier-`, `des-y3-` and
+`des-planck-` for the other surveys.
+
+```bash
+python3 scripts/render_performance_table.py --ccl runs/roman-fourier-result/measure.json --fourier-brackets runs/roman-fourier-result/measure-brackets.json --scan runs/lsst-result/vectors/c0/measure-64.json runs/lsst-result/vectors/c0/measure-128.json runs/lsst-result/vectors/c0/measure-256.json --scan runs/roman-real-result/vectors/c0/measure-64.json runs/roman-real-result/vectors/c0/measure-128.json runs/roman-real-result/vectors/c0/measure-256.json --scan runs/des-y3-result/vectors/c0/measure-64.json runs/des-y3-result/vectors/c0/measure-128.json runs/des-y3-result/vectors/c0/measure-256.json --scan runs/des-planck-result/vectors/c0/measure-64.json runs/des-planck-result/vectors/c0/measure-128.json runs/des-planck-result/vectors/c0/measure-256.json --cocoa runs/lsst-native.json runs/roman-real-native.json runs/des-y3-native.json runs/des-planck-native.json runs/roman-fourier-native.json --tjpcov records/cocoa_v6_candidate/tjpcov-roman_fourier.json
+```
+
+- Each `--scan` takes the three grid files of one real-space survey.
+  Replace `c0` if a `select.json` names another setting.
+- `--ccl` takes the Roman Fourier dense control and `--fourier-brackets`
+  its endpoint run.
+- `--cocoa` takes the five CoCoA records, and `--tjpcov` the TJPCov
+  record of the covariance column.
+- `--export PREFIX` also writes `PREFIX.md`, `PREFIX.csv`, `PREFIX.png`
+  and `PREFIX.pdf`. Only the Markdown file holds both tables. The CSV,
+  PNG and PDF files hold only the CoCoA performance table, so take
+  Table 1 and its ratios from the printed output or the Markdown file.
+- Leaving out the files of a survey leaves its cells empty or its row
+  out of Table 1. A wrong path stops the command
+  ([FAQ: What does the table generator check?](#table-checks)).
+
 ## Appendices about the sample <a name="appendix_sample"></a>
 
 ### :interrobang: FAQ: What is the sample center? <a name="fiducial"></a>
@@ -829,7 +1203,7 @@ covariance is in
 The Fisher forecasts are computed at the sample center
 ([FAQ: How are the forecasts and point samples made?](#sampling)).
 
-**Table 13.** The sample center, from `survey.py` and
+**Table 15.** The sample center, from `survey.py` and
 [`cclbench/points.py`](cclbench/points.py).
 
 | Parameter | Value |
@@ -1063,7 +1437,7 @@ the two CCL interpreters import the expected builds. Every output file is
 written whole or not at all, with a record of its inputs, settings and
 package identity.
 
-**Table 14.** The stages of the campaign, in the order of the driver: the
+**Table 16.** The stages of the campaign, in the order of the driver: the
 environment of each stage and the files it writes.
 
 | Order | Stage | Environment | Result |
@@ -1081,7 +1455,7 @@ environment of each stage and the files it writes.
 | 11 | `report` | `env_cosmolike` | the Test A, Test B and flat-sky rows |
 | 12 | `check` | `env_cosmolike` | the completeness check |
 
-The `report` stage scores the selected setting on the points of Table 6
+The `report` stage scores the selected setting on the points of Table 7
 ([How to read the scores](#reading)).
 
 ### :interrobang: FAQ: How are the forecasts and point samples made? <a name="sampling"></a>
@@ -1093,9 +1467,9 @@ derivative at half the step and requires a relative difference below 3%.
 
 `bank` draws three samples of 25 points with seed 1296: the focused, broad
 and held samples of [How to read the scores](#reading). Every draw must
-pass the screens of Table 15.
+pass the screens of Table 17.
 
-**Table 15.** The screens that every draw of the `bank` stage must pass.
+**Table 17.** The screens that every draw of the `bank` stage must pass.
 
 | Screen | Condition |
 |---|---|
@@ -1123,10 +1497,10 @@ The second confirms that the two finest CCL settings agree.
 
 `select` then scores four candidates, in this fixed order of cost, against
 CosmoLike `mcmc` on the 25 focused points
-([`cclbench/settings.py`](cclbench/settings.py)). Table 4 says what each
+([`cclbench/settings.py`](cclbench/settings.py)). Table 5 says what each
 setting controls.
 
-**Table 16.** The values of the eight varied CCL settings in each
+**Table 18.** The values of the eight varied CCL settings in each
 candidate, from the coarsest `c0` to the finest `c3`.
 
 | Setting | `fkem_Nchi` | `kernel_samples` | `integration_epsrel` | `limber_epsrel` | `limber_rule` | `pt_nk_per_decade` | `pt_z_samples` | `correlation_samples` |
@@ -1141,7 +1515,7 @@ selected, separately for NLA and TATT. If none passes, `select` stops with
 an error. Timing never selects a candidate. The selection is written to
 `runs/selection/nla.json` and `runs/selection/tatt.json`.
 
-**Table 17.** The CCL settings that all candidates share.
+**Table 19.** The CCL settings that all candidates share.
 
 | Setting | Value |
 |---|---|
@@ -1165,7 +1539,7 @@ For TATT, `report` also scores five changed predictions at the selected
 setting, with released CCL and the shared transform: four required
 negative controls and one diagnostic.
 
-**Table 18.** The four required negative controls and the bin 1 shear
+**Table 20.** The four required negative controls and the bin 1 shear
 diagnostic: the change each one makes and the point where it is scored.
 m is the shear calibration of a source bin (`LSST_M1` to `LSST_M5`).
 
@@ -1230,10 +1604,10 @@ The job file sets `BENCH_RANKS` to its Slurm task count and
 `BENCH_THREADS` to its Slurm CPUs per task.
 
 The driver sets `OMP_NUM_THREADS` to `BENCH_THREADS` and keeps the BLAS
-libraries at one thread. The variables of Table 19 change the parallel
+libraries at one thread. The variables of Table 21 change the parallel
 layout.
 
-**Table 19.** The variables of the parallel layout and their defaults.
+**Table 21.** The variables of the parallel layout and their defaults.
 
 | Variable | What it sets | Default |
 |---|---|---|
@@ -1370,9 +1744,9 @@ Before it scores, the command checks all 1560 entries:
   file was made with this synthetic archive and the current `survey.py`,
   and the CCL vector was built from this CosmoLike file.
 
-It prints one JSON line with the keys of Table 20.
+It prints one JSON line with the keys of Table 22.
 
-**Table 20.** The keys of the JSON line of the project-covariance
+**Table 22.** The keys of the JSON line of the project-covariance
 cross-check.
 
 | Key | Content |
@@ -1389,7 +1763,7 @@ $`\gamma_t`$ and $`w`$.
 
 ### :interrobang: FAQ: Where is each part of the benchmark? <a name="layout"></a>
 
-**Table 21.** The files and folders of the benchmark.
+**Table 23.** The files and folders of the benchmark.
 
 | Path | Content |
 |---|---|
@@ -1401,9 +1775,14 @@ $`\gamma_t`$ and $`w`$.
 | [`cclbench/settings.py`](cclbench/settings.py) | the four CCL candidates and the thresholds |
 | [`cclbench/run.py`](cclbench/run.py) | the stages and their file records |
 | [`cclbench/project_covariance.py`](cclbench/project_covariance.py) | the optional cross-check with the LSST Y1 project covariance |
+| [`cclbench/project_export.py`](cclbench/project_export.py) | the twelve inputs of a five-survey comparison, exported from an installed CoCoA project |
+| [`cclbench/project_cocoa.py`](cclbench/project_cocoa.py) | the CoCoA clock of a five-survey comparison |
+| [`cclbench/project_timing.py`](cclbench/project_timing.py) | the CCL selection and clock of a five-survey comparison |
+| [`cclbench/project_interpolation.py`](cclbench/project_interpolation.py), [`cclbench/multipole_table.py`](cclbench/multipole_table.py) | the high-ℓ interpolation scan and the Roman Fourier shear endpoints |
+| [`scripts/compare_survey.py`](scripts/compare_survey.py), [`scripts/render_performance_table.py`](scripts/render_performance_table.py) | the driver of one survey and the generator of Table 1 |
 | [`scripts/`](scripts/) | environment setup, the campaign driver, the completeness check and the Slurm file |
 | [`tests/`](tests/) | unit tests, smoke checks, the projection self-check and the two regression checks |
-| [`records/`](records/) | committed records of the local checks and of the Xeon comparison |
+| [`records/`](records/) | committed records of the local checks, of the Xeon comparison and of the five-survey comparison |
 | [`compile_ccl.sh`](compile_ccl.sh), [`set_installation_options.sh`](set_installation_options.sh), [`ccldev.yml`](ccldev.yml) | the PR build recipe that `setup.sh` reuses |
 
 The output folder `runs/` is not committed.
