@@ -445,9 +445,8 @@ def main():
 
     with (DATA / "cocoa.csv").open(encoding="utf-8", newline="") as f:
         baseline = list(csv.DictReader(f))
-    files = sorted(DATA.glob("ccl-*.json")) if args.ccl is None else args.ccl
     controls = {}
-    for path in files:
+    for path in args.ccl or []:
         result = json.loads(path.read_bytes())
         require("fourier_shear" not in result, "Use --fourier-brackets with a dense control")
         require("interpolation" not in result, "Use --scan for interpolation measurements")
@@ -457,10 +456,7 @@ def main():
     scans = [[json.loads(path.read_bytes()) for path in scan] for scan in args.scan]
     trial = json.loads(args.fourier_brackets.read_bytes()) if args.fourier_brackets else None
     ccl = official_measurements(controls, scans, trial)
-    tj = args.tjpcov or DATA / "tjpcov-roman_fourier.json"
-    estimate = None
-    if args.tjpcov or tj.is_file():
-        estimate = json.loads(tj.read_text(encoding="utf-8"))
+    estimate = json.loads(args.tjpcov.read_text(encoding="utf-8")) if args.tjpcov else None
     text = render(baseline, ccl, estimate)
     if args.cocoa:
         native = {}

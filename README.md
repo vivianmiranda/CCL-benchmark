@@ -144,7 +144,7 @@ from CoCoA's
 ([the TJPCov estimate](https://github.com/vivianmiranda/tjcovbenchmark#roman-fourier)).
 No real-space TJPCov time is reported.
 
-To rebuild both tables from the [saved measurements](records/cocoa_v6_candidate/xeon_6527p/),
+To rebuild both tables from the [saved measurements](records/cocoa_v6_candidate/),
 run this command in the repository root. It uses only the Python standard
 library and checks the recorded predictions before printing the tables.
 
@@ -979,11 +979,12 @@ fewer multipoles and interpolates the rest
 2. It computes $`N`$ nodes, spaced evenly in $`\ln\ell`$ from the cap to
    $`\ell_\mathrm{max} - 1`$ and rounded to integers. Steps 1 and 2 are
    `grid`.
-3. A cubic spline in $`\ln\ell`$ fills every integer between the nodes.
-   TATT cross-spectra can change sign, so the spline goes through the
-   signed values, not their logarithms.
-4. The same full-sky bin average as the dense calculation gives the
-   real-space vector. Steps 3 and 4 are `restore`.
+3. `restore` fills every integer between the nodes with a cubic spline
+   in $`\ln\ell`$. TATT cross-spectra can change sign, so the spline
+   interpolates the signed values.
+4. `correlation_vector` in [`cclbench/project_timing.py`](cclbench/project_timing.py)
+   applies the same full-sky bin-averaged Legendre transform as the dense
+   calculation to produce the real-space vector.
 
 Each grid, $`N`$ = 64, 128 and 256, runs in a new process on the same
 twelve inputs. As in `run_series` of
@@ -1052,7 +1053,8 @@ writes a cell of Table 1 only when its records pass these checks:
   inputs and predictions (`same_fourier`).
 - **CoCoA:** the same model, inputs, warmups, threads, machine, CPUs, mask
   and covariance as the CCL record. At each input, CoCoA's vector must
-  equal the reference vector that CCL was scored against (`render_pairs`).
+  equal the reference vector that CCL was scored against (`paired_seconds`,
+  called by `render_pairs`).
 
 **An omitted survey leaves a gap.**
 
@@ -1063,9 +1065,10 @@ writes a cell of Table 1 only when its records pass these checks:
   and its CCL result are present (`render_pairs`).
 - Roman Fourier enters only with its endpoint run. Its dense control
   alone leaves it out.
-- With no input flags, the script reads all five saved surveys. Supplying
-  a new scan or control turns off this automatic selection, so new
-  measurements stay separate from the published timings.
+- With no input flags, the script reads all five saved surveys and the
+  Roman Fourier TJPCov estimate. With any input flag, it uses only the
+  CCL controls, scans, CoCoA pairs and TJPCov estimate you supply.
+  The CoCoA release times always come from [`cocoa.csv`](records/cocoa_v6_candidate/cocoa.csv).
 
 **A bad input stops the command.**
 
@@ -1122,7 +1125,13 @@ The commands pin each process to CPUs 0 to 7. If two of them show the
 same core, replace `0-7` with eight CPUs on different cores, in both
 terminals.
 
-**Step :five:**: export the bank. `export` in
+**Step :five:** Create the parent directory for the survey outputs.
+
+```bash
+mkdir -p runs
+```
+
+**Step :six:** Export the bank. `export` in
 [`cclbench/project_export.py`](cclbench/project_export.py) writes
 `runs/lsst-bank/`: the twelve inputs `lsst_y1-TATT-CAMB-00.npz` to
 `-11.npz` and `manifest.json`. It times nothing.
@@ -1131,7 +1140,7 @@ terminals.
 python -m cclbench.project_export --cocoa "$ROOTDIR" --project lsst_y1 --output runs/lsst-bank
 ```
 
-**Step :six:**: time CoCoA on the bank. `measure_series` in
+**Step :seven:** Time CoCoA on the bank. `measure_series` in
 [`cclbench/project_cocoa.py`](cclbench/project_cocoa.py) clocks only the
 production `get_datavector` call inside each `model.loglikes`. CAMB runs
 again at every input, outside the clock. The step writes
@@ -1165,8 +1174,9 @@ stage in a new process on the CPUs of `--cpus`:
    selected setting, for example `runs/lsst-result/vectors/c0/`.
 3. For Roman Fourier, `project_timing measure` times the dense control
    (`measure.json`) and then the endpoint run (`measure-brackets.json`).
-4. `render_performance_table.py` prints the tables with the row of this
-   survey.
+4. `render_performance_table.py` prints the CoCoA performance table.
+   With `--cocoa-record`, the driver also prints the matched row in
+   Table 1 if the survey passes the checks.
 
 ### :interrobang: FAQ: How do the outputs build Table 1? <a name="five-surveys-table"></a>
 

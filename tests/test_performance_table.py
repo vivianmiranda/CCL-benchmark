@@ -3,11 +3,22 @@ from contextlib import redirect_stdout
 from copy import deepcopy
 import csv
 import io
+from pathlib import Path
+from shutil import copyfile
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from scripts import render_performance_table as table
+
+
+def run_table(*args):
+    output = io.StringIO()
+    with patch.object(sys, "argv", ["render_performance_table.py", *args]):
+        with redirect_stdout(output):
+            table.main()
+    return output.getvalue()
 
 
 def ccl_result():
@@ -74,14 +85,7 @@ class ProjectRows(unittest.TestCase):
         self.assertNotIn("![", text)
 
     def test_saved_comparison_and_explicit_inputs_stay_separate(self):
-        def run(*args):
-            output = io.StringIO()
-            with patch.object(sys, "argv", ["render_performance_table.py", *args]):
-                with redirect_stdout(output):
-                    table.main()
-            return output.getvalue()
-
-        release, paired = run().split("## Matched 3×2pt data vectors with TATT")
+        release, paired = run_table().split("## Matched 3×2pt data vectors with TATT")
         rows = [[s.strip() for s in line.split("|")[1:-1]]
                 for line in release.splitlines() if line.startswith("| ")][1:]
         self.assertEqual(len(rows), 15)
@@ -93,10 +97,24 @@ class ProjectRows(unittest.TestCase):
         self.assertIn("| LSST Y1 | 64 high-ℓ nodes | 0.039 | 15.392 |", paired)
         self.assertEqual(sum(line.startswith("| ") for line in paired.splitlines()), 6)
 
-        # A new, incomplete measurement must not silently pick up the saved CCL clocks.
-        explicit = run("--ccl")
+        explicit = run_table("--ccl")
         self.assertNotIn("## Matched", explicit)
         self.assertNotIn("15.4 s", explicit)
+        self.assertNotIn("≈48 h", explicit)
+        self.assertNotIn("tjcovbenchmark#roman-fourier", explicit)
+        cells = [line.split("|")[-2].strip()
+                 for line in explicit.splitlines() if line.startswith("| ")][1:]
+        self.assertEqual(cells, [""] * 15)
+
+    def test_fourier_brackets_require_an_explicit_dense_control(self):
+        saved = table.DATA / "xeon_6527p" / "roman_fourier"
+        with TemporaryDirectory() as directory:
+            data = Path(directory)
+            copyfile(table.DATA / "cocoa.csv", data / "cocoa.csv")
+            copyfile(saved / "measure.json", data / "ccl-roman_fourier.json")
+            with patch.object(table, "DATA", data):
+                with self.assertRaisesRegex(ValueError, "Supply the Roman Fourier control"):
+                    run_table("--fourier-brackets", str(saved / "measure-brackets.json"))
 
     def test_roman_fourier_sample_estimate_uses_hours(self):
         with (table.DATA / "cocoa.csv").open(encoding="utf-8") as src:

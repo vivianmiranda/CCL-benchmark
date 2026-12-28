@@ -3,6 +3,7 @@
 
 Prepare the inputs from the benchmark root in the activated CoCoA environment:
 
+    mkdir -p runs
     python -m cclbench.project_export --cocoa "$ROOTDIR" --project lsst_y1 --output runs/lsst-bank
 
 Time the production getter in that same CoCoA shell:
